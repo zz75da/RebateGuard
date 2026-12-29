@@ -1,6 +1,6 @@
-"""Paliers, optimisation, règle simple et exécution au volume réel. Aucune lecture de données ici.
+"""Tiers, optimisation, simple rule and execution at the real volume. No data is read here.
 
-Notations : U segments (produits), F fabricants, S scénarios. `x` : parts (U, F). `prix` : (U, F).
+Notation: U segments (products), F manufacturers, S scenarios. `x`: shares (U, F). `prix`: (U, F).
 """
 import heapq
 import time
@@ -11,16 +11,16 @@ from scipy.sparse import coo_matrix
 
 PART_MAX = 0.70
 POIDS_CVAR, ALPHA = 0.5, 0.9
-TOLERANCE = 1e-9  # relative, pour un cumul exactement au seuil
+TOLERANCE = 1e-9  # relative, for a total sitting exactly on the threshold
 
 
 def palier(cumul, seuils):
-    """0 sous le premier seuil, 3 au-dessus du dernier. `seuils` : (F, 3) ; `cumul` : (..., F)."""
+    """0 below the first threshold, 3 above the last. `seuils`: (F, 3); `cumul`: (..., F)."""
     return (np.asarray(cumul)[..., None] >= seuils * (1 - TOLERANCE)).sum(-1)
 
 
 def remise(cumul, seuils, taux):
-    """Remise en dollars, appliquée à tout le cumul annuel."""
+    """Discount in dollars, applied to the whole yearly total."""
     return cumul * np.asarray(taux)[palier(cumul, seuils)]
 
 
@@ -34,13 +34,13 @@ def cout_net(x, volumes, base, prix, seuils, taux):
 
 
 def regle_simple(volume, base, prix, admis, capacite, part_max=PART_MAX):
-    """Stratégie A. Les taux étant communs, le meilleur prix remisé affiché est le meilleur prix.
+    """Strategy A. Since the rates are shared, the best listed discounted price is simply the best price.
 
-    Renvoie None si la capacité ne permet pas de tout placer.
+    Returns None if capacity doesn't allow everything to be placed.
     """
     x, reste = np.zeros(prix.shape), np.maximum(capacite - base, 0.0)
     valeur = volume * np.nanmean(np.where(admis, prix, np.nan), axis=1)
-    for u in np.lexsort((-valeur, admis.sum(1))):  # les moins de fabricants d'abord, puis les plus gros
+    for u in np.lexsort((-valeur, admis.sum(1))):  # fewest manufacturers first, then the biggest
         a_placer = 1.0
         for f in np.argsort(np.where(admis[u], prix[u], np.inf), kind="stable")[:admis[u].sum()]:
             unite = volume[u] * prix[u, f]
@@ -52,11 +52,11 @@ def regle_simple(volume, base, prix, admis, capacite, part_max=PART_MAX):
 
 
 class _Programme:
-    """Programme en nombres entiers, pour des bornes de parts et des paliers donnés.
+    """Integer programme, for given share bounds and tiers.
 
-    Pour chaque scénario et chaque fabricant, un seul palier est choisi (variable binaire). Deux écritures
-    équivalentes : `simple`, qui répartit le cumul entre paliers ; `serree`, qui répartit chaque part de produit
-    entre paliers. La seconde est plus grosse, mais sa relaxation est bien plus proche de l'optimum.
+    For each scenario and manufacturer, exactly one tier is chosen (binary variable). Two equivalent ways to
+    write it: `simple`, which splits the total between tiers; `serree`, which splits each product share between
+    tiers. The second one is bigger, but its relaxation is much closer to the optimum.
     """
 
     def __init__(self, volumes, base, prix, admis, seuils, taux, capacite, cvar):
@@ -73,9 +73,9 @@ class _Programme:
 
     def resoudre(self, bas, haut, entier=False, serree=False, temps=60.0, ecart=1e-3, plafond=None, direction=None,
                  paliers=None):
-        """Résout avec `bas` <= x <= `haut`. `direction` remplace l'objectif ; `paliers` fixe le palier (S, F).
+        """Solves with `bas` <= x <= `haut`. `direction` replaces the objective; `paliers` fixes the tier (S, F).
 
-        Le coût net de chaque scénario est porté par une variable `c_s`.
+        The net cost of each scenario is carried by a variable `c_s`.
         """
         ns, nu, nf, v, b, p = self.ns, self.nu, self.nf, self.v, self.b, self.p
         mini, maxi = b + v @ (p * bas), b + v @ (p * haut)
@@ -95,7 +95,7 @@ class _Programme:
             m += 1
 
         def bloc(c, w, lo, hi):
-            """Plusieurs lignes d'un coup : `c` (lignes, termes), `w` de forme compatible."""
+            """Several rows at once: `c` (rows, terms), `w` of a compatible shape."""
             nonlocal m
             k, t = c.shape
             lig.append(np.repeat(np.arange(m, m + k), t))
@@ -110,7 +110,7 @@ class _Programme:
             ligne(ix[:, f], v.mean(0) * p[:, f], -np.inf, max(self.capacite[f] - b[:, f].mean(), 0.0))
         eps = 1e-9 * max(maxi.max(), 1.0)
         for s in range(ns):
-            cs, ws, fixe = [np.array([net[s]])], [np.array([-1.0])], 0.0  # somme des coûts - c_s = -fixe
+            cs, ws, fixe = [np.array([net[s]])], [np.array([-1.0])], 0.0  # sum of costs - c_s = -fixed
             for f in range(nf):
                 us = np.flatnonzero(haut[:, f] > 0)
                 w = v[s, us] * p[us, f]
@@ -127,7 +127,7 @@ class _Programme:
                     if paliers is not None and len(us):
                         ligne(ix[us, f], w, self.bornes[f, k] - b[s, f], self.bornes[f, k + 1] - b[s, f])
                     continue
-                large = len(us) if serree else 1  # variables continues par palier
+                large = len(us) if serree else 1  # continuous variables per tier
                 y = n + np.arange(len(ks) * (large + 1)).reshape(len(ks), large + 1)
                 n += y.size
                 z = y[:, -1]
@@ -135,7 +135,7 @@ class _Programme:
                 x_haut.append(np.tile(np.r_[haut[us, f] if serree else maxi[s, f] - b[s, f], 1.0], len(ks)))
                 binaire.append(np.tile(np.r_[np.zeros(large), 1.0], len(ks)))
                 ks = np.asarray(ks)
-                poids = np.append(w if serree else 1.0, b[s, f])  # contribution au cumul, base comprise
+                poids = np.append(w if serree else 1.0, b[s, f])  # contribution to the total, base included
                 cs.append(y.ravel())
                 ws.append(((1 - self.taux[ks])[:, None] * poids).ravel())
                 for limite, a, c in ((np.maximum(self.bornes[f, ks], mini[s, f]), 0, np.inf),
@@ -159,7 +159,7 @@ class _Programme:
             ligne(np.concatenate(cs), np.concatenate(ws), -fixe, -fixe)
         cout = np.zeros(n + (1 + ns if self.cvar else 0))
         cout[net] = (1 - POIDS_CVAR if self.cvar else 1.0) / ns
-        if self.cvar:  # eta, puis un dépassement par scénario
+        if self.cvar:  # eta, then one overrun per scenario
             cout[n] = POIDS_CVAR
             cout[n + 1:] = POIDS_CVAR / ((1 - ALPHA) * ns)
             x_bas.append(np.zeros(1 + ns))
@@ -180,8 +180,8 @@ class _Programme:
                     options={"mip_rel_gap": ecart, "time_limit": max(temps, 1.0)})
 
     def noeud(self, bas, haut):
-        """Borne inférieure du coût pour `bas` <= x <= `haut`, ou None si rien n'y est possible."""
-        for _ in range(3):  # les parts d'un produit totalisent 1
+        """Lower bound of the cost for `bas` <= x <= `haut`, or None if nothing is feasible there."""
+        for _ in range(3):  # a product's shares add up to 1
             haut = np.minimum(haut, 1 - (bas.sum(1, keepdims=True) - bas))
             bas = np.maximum(bas, 1 - (haut.sum(1, keepdims=True) - haut))
         if (bas > haut + 1e-9).any():
@@ -195,7 +195,7 @@ class _Programme:
         return r.fun, bas, haut, np.clip(r.x[: self.nu * self.nf].reshape(self.nu, self.nf), bas, haut)
 
     def separer(self, n):
-        """Coupe en deux la part qui laisse le plus de doute sur les paliers."""
+        """Splits in two the share that leaves the most doubt about the tiers."""
         _, bas, haut, x = n
         mini, maxi = self.b + self.v @ (self.p * bas), self.b + self.v @ (self.p * haut)
         doute = ((palier(maxi, self.seuils) - palier(mini, self.seuils)) * cumuls(x, self.v, self.b, self.p)).mean(0)
@@ -214,7 +214,7 @@ class _Programme:
         return x / x.sum(1, keepdims=True)
 
     def polir(self, x, bas, haut):
-        """Améliore `x` en gardant ses paliers, tant que le coût baisse."""
+        """Improves `x` while keeping its tiers, for as long as the cost goes down."""
         mieux = self.objectif(x)
         for _ in range(30):
             r = self.resoudre(bas, haut, paliers=palier(cumuls(x, self.v, self.b, self.p), self.seuils))
@@ -229,7 +229,7 @@ class _Programme:
 
 
 def _cvar(couts):
-    """Moyenne des 10 % pires scénarios, `couts` triés par ordre croissant (nombre non entier de scénarios admis)."""
+    """Average of the 10% worst scenarios, `couts` sorted in ascending order (a non-integer number of scenarios is fine)."""
     k = (1 - ALPHA) * len(couts)
     entier = int(k + 1e-9)
     total = couts[len(couts) - entier:].sum() + (k - entier) * couts[len(couts) - entier - 1]
@@ -238,15 +238,15 @@ def _cvar(couts):
 
 def optimiser(volumes, base, prix, admis, seuils, taux, capacite, cvar=False, ecart=1e-3, temps=1200,
               part_max=PART_MAX, departs=()):
-    """Renvoie (parts, valeur objectif recalculée, écart d'optimalité prouvé).
+    """Returns (shares, recalculated objective value, proven optimality gap).
 
-    Un seul scénario : programme en nombres entiers. Plusieurs scénarios : séparation et évaluation sur les
-    parts, chaque borne inférieure étant une relaxation linéaire résolue par HiGHS.
+    One scenario: integer programme. Several scenarios: branch and bound on the shares, where each lower bound
+    is a linear relaxation solved by HiGHS.
     """
     debut = time.monotonic()
     volumes, base = np.atleast_2d(volumes).astype(float), np.atleast_2d(base).astype(float)
     p = np.where(admis, np.nan_to_num(prix), 0.0)
-    # Mise à l'échelle : volumes en valeur, montants autour de 100
+    # Scaling: volumes as value, amounts around 100
     echelle = 100 / max((base.sum(1) + (volumes * p.max(1)).sum(1)).mean(), 1e-9)
     unite = np.where(p.max(1) > 0, p.max(1), 1.0)
     g = _Programme(volumes * unite * echelle, base * echelle, p / unite[:, None], admis, seuils * echelle, taux,
@@ -269,7 +269,7 @@ def optimiser(volumes, base, prix, admis, seuils, taux, capacite, cvar=False, ec
             minorant = max(minorant, min(r.mip_dual_bound, mieux))
         return x, mieux / echelle, max(mieux - minorant, 0.0) / mieux
 
-    # Recherche locale depuis des départs perturbés, à graine fixe
+    # Local search from perturbed starting points, fixed seed
     alea = np.random.default_rng(0)
     for _ in range(60):
         z = np.clip(x + alea.normal(0, 0.15, p.shape) * admis, 0, None)
@@ -278,7 +278,7 @@ def optimiser(volumes, base, prix, admis, seuils, taux, capacite, cvar=False, ec
         if r.x is not None:
             x, mieux = min((x, mieux), g.polir(g.parts(r), bas, haut), key=lambda a: a[1])
 
-    # Parts possibles pour toute solution au moins aussi bonne que la meilleure connue
+    # Possible shares for any solution at least as good as the best one known
     for u, f in zip(*np.nonzero(haut - bas > 1e-3), strict=True):
         d = np.zeros(p.shape)
         d[u, f] = 1
@@ -289,7 +289,7 @@ def optimiser(volumes, base, prix, admis, seuils, taux, capacite, cvar=False, ec
             elif r.status == 0:
                 haut[u, f] = min(haut[u, f], -r.fun + 1e-6)
 
-    # Séparation et évaluation. `coupe` : plus petite borne des nœuds abandonnés faute de pouvoir gagner `ecart`
+    # Branch and bound. `coupe`: lowest bound among nodes dropped because they couldn't gain `ecart`
     racine = g.noeud(bas, haut)
     file, numero, coupe = [(racine[0], 0, racine)] if racine else [], 0, np.inf
     while file and ecoule() < temps and file[0][0] < mieux * (1 - ecart):
@@ -313,7 +313,7 @@ def optimiser(volumes, base, prix, admis, seuils, taux, capacite, cvar=False, ec
 
 
 def realisable(volume, base, prix, admis, capacite, part_max=PART_MAX):
-    """Vrai si des parts respectent la part maximale et les capacités."""
+    """True if some shares respect the maximum share and the capacities."""
     nu, nf = prix.shape
     egal = np.kron(np.eye(nu), np.ones(nf))
     depense = volume[:, None] * np.where(admis, np.nan_to_num(prix), 0.0)
@@ -326,18 +326,18 @@ def realisable(volume, base, prix, admis, capacite, part_max=PART_MAX):
 
 
 def relever(volume, base, prix, admis, capacite, depart=0):
-    """Plus petit nombre de pas de 10 % rendant la règle A et l'optimisation possibles."""
+    """Smallest number of 10% steps that makes rule A and the optimisation feasible."""
     for k in range(depart, 500):
         c = capacite * (1 + 0.1 * k)
         if regle_simple(volume, base, prix, admis, c) is not None and realisable(volume, base, prix, admis, c):
             return k
-    raise RuntimeError("Aucune solution, même avec des capacités très relevées")
+    raise RuntimeError("No solution, even with much higher capacities")
 
 
 def executer(x, volume, base, prix, admis, capacite):
-    """Applique les parts au volume réel, puis déplace ce qui dépasse la capacité.
+    """Applies the shares to the real volume, then moves whatever exceeds capacity.
 
-    Renvoie (quantités (U, F), valeur en excédent restée sans preneur).
+    Returns (quantities (U, F), excess value that nobody could take).
     """
     p = np.where(admis, np.nan_to_num(prix), 0.0)
     q = volume[:, None] * x

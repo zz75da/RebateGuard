@@ -1,6 +1,6 @@
-"""Phase 2A : périmètre élargi et mesures utiles au protocole, jusqu'à 2012. Aucune stratégie n'est calculée.
+"""Phase 2A: wider scope and measures needed for the protocol, up to 2012. No strategy is calculated.
 
-python -m rebateguard.phase2a écrit dans outputs/phase2a (hors Git).
+python -m rebateguard.phase2a writes to outputs/phase2a (not in Git).
 """
 import numpy as np
 import pandas as pd
@@ -9,11 +9,11 @@ from rebateguard import analyses as an
 from rebateguard import donnees as dn
 
 SORTIE = dn.RACINE / "outputs" / "phase2a"
-DEBUT = 2007  # 2006 est incomplète ; elle sert seulement à prouver une livraison passée
+DEBUT = 2007  # 2006 is incomplete; it's only used to show that a past delivery took place
 
 
 def contrats(d, annee):
-    """Fabricants contractables pour `annee` : un produit arbitrable au moins, d'après l'historique seul."""
+    """Manufacturers that can get a contract for `annee`: at least one product open to choice, from history alone."""
     h = d[(d.annee < annee) & ~d.accessoire & ~d.prix_symbolique & ~d.marque_proprietaire
           & d.fabricant.ne(an.INCONNU)]
     n = h.groupby("produit").fabricant.nunique()
@@ -37,7 +37,7 @@ def cascade(d, m, direct):
 
 
 def cas_douteux(d, m):
-    """Effet sur l'arbitrable si le fabricant d'un site incertain était inconnu."""
+    """Effect on the value open to choice if the manufacturer of an uncertain site were unknown."""
     s = pd.read_csv(dn.REFERENCE / "sites.csv", sep=";", encoding="utf-8-sig")
     base = m[m.arbitrable].groupby("annee").valeur.sum()
     lignes = []
@@ -52,13 +52,13 @@ def cas_douteux(d, m):
 
 
 def calibration(m):
-    """Mesures passées : croissance, parts, prix. Elles justifient les paramètres du protocole."""
+    """Past measures: growth, shares, prices. They back up the protocol's settings."""
     x = m[m.annee >= DEBUT]
     v = x[x.fabricant.ne(an.INCONNU)].pivot_table(index="fabricant", columns="annee", values="valeur", aggfunc="sum",
                                                  fill_value=0)
     arb = x[x.arbitrable]
     croissance = []
-    # Volume à prix constant : quantités de N valorisées au prix de N-1, sur les produits vendus les deux années
+    # Volume at constant prices: N quantities valued at N-1 prices, for products sold in both years
     t = arb.groupby(["fabricant", "produit", "annee"])[["valeur", "quantite"]].sum()
     for a in range(DEBUT + 1, dn.ANNEE_MAX + 1):
         for f in sorted(set(arb.fabricant)):
@@ -73,7 +73,7 @@ def calibration(m):
     q = arb.groupby(["produit", "annee"]).quantite.sum().unstack(fill_value=0)
     toutes = x[x.produit.isin(q.index)].groupby(["produit", "annee"]).quantite.sum().unstack(fill_value=0)
     vol = (toutes / toutes.shift(axis=1)).stack().rename("rapport_volume").reset_index()
-    # Prix et taille : à produit, fabricant et année identiques, effet d'une ligne deux fois plus grosse
+    # Price and size: for the same product, manufacturer and year, effect of a line twice as big
     z = arb[arb.type_fournisseur.ne("distributeur")]
     cle = [z.produit, z.fabricant, z.annee]
     lp, lq = np.log(z.prix_pack), np.log(z.quantite)
@@ -99,7 +99,7 @@ def main():
         "ecarts_prix": an.ecarts_prix(x[x.arbitrable]), "cas_douteux": cas_douteux(d, m), **calibration(m)}
     for nom, t in tables.items():
         t.to_csv(SORTIE / f"{nom}.csv", sep=";", decimal=",", index=False, encoding="utf-8-sig")
-    print(f"{len(tables)} tables dans {SORTIE} | résidu : {tables['prix_volume_mix'].residu.abs().max():.6f} $")
+    print(f"{len(tables)} tables in {SORTIE} | residual: ${tables['prix_volume_mix'].residu.abs().max():.6f}")
 
 
 if __name__ == "__main__":

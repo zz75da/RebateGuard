@@ -1,4 +1,4 @@
-"""Analyses métier de la phase 1. Elles refusent toute donnée postérieure à 2012."""
+"""Phase 1 business analysis. Rejects any data after 2012."""
 import pandas as pd
 
 from rebateguard.donnees import ANNEE_MAX
@@ -7,17 +7,17 @@ INCONNU = "Non identifié"
 
 
 def limiter(d):
-    """Seul point d'entrée des analyses métier : 2013-2014 restent fermées jusqu'à la fin de la phase 2."""
+    """The only way into the business analysis: 2013-2014 stay closed until the end of phase 2."""
     return d[d.annee <= ANNEE_MAX].copy()
 
 
 def _verifier(d):
     if d.annee.max() > ANNEE_MAX:
-        raise ValueError(f"Analyse métier interdite après {ANNEE_MAX}")
+        raise ValueError(f"Business analysis not allowed after {ANNEE_MAX}")
 
 
 def fabricants_connus(d, annee, par_pays=False, depuis=None):
-    """Nombre de fabricants ayant livré chaque produit avant `annee` (strictement)."""
+    """Number of manufacturers that had delivered each product before `annee` (strictly)."""
     h = d[(d.annee < annee) & d.fabricant.ne(INCONNU)]
     if depuis is not None:
         h = h[h.annee >= depuis]
@@ -30,9 +30,9 @@ def _nombre(x, connus, par_pays=False):
 
 
 def marquer(d, elargi=False):
-    """Pose les étapes de la cascade sur chaque ligne ; chaque étape est incluse dans la précédente.
+    """Tags each line with the steps of the cascade; each step is contained in the previous one.
 
-    Périmètre : Direct Drop seul, ou Direct Drop et From RDC si `elargi`.
+    Scope: Direct Drop only, or Direct Drop and From RDC if `elargi`.
     """
     _verifier(d)
     direct = d if elargi else d[d.direct]
@@ -60,7 +60,7 @@ SENSIBILITES = [("Déjà livré dans le même pays", "arb_meme_pays"),
 
 
 def option_rdc(d):
-    """Lignes arbitrables si From RDC était ajouté, au niveau du fabricant (le fournisseur y est masqué)."""
+    """Lines open to choice if From RDC were added, at manufacturer level (the supplier is hidden there)."""
     _verifier(d)
     ouvert = ~d.accessoire & ~d.prix_symbolique & d.fabricant.ne(INCONNU) & ~d.marque_proprietaire
     return pd.concat([ouvert[d.annee == a] & (_nombre(d[d.annee == a], fabricants_connus(d, a)) >= 2)
@@ -68,7 +68,7 @@ def option_rdc(d):
 
 
 def cascade(d, m):
-    """Cascade par année et par famille, en M$ et en % du total de la même année et de la même famille."""
+    """Cascade by year and family, in $M and as a % of that year and family's total."""
     _verifier(d)
     elargi = option_rdc(d)
     lignes = []
@@ -88,14 +88,14 @@ def cascade(d, m):
                                "%_total": 100 * x.valeur.sum() / total if total else 0.0,
                                "%_direct": 100 * x.valeur.sum() / direct if direct and not nom.startswith(("1.", "Option")) else None,
                                "produits": x.produit.nunique(),
-                               # From RDC masque le fournisseur : pas de compte sur le total
+                               # From RDC hides the supplier: no count on the total
                                "fournisseurs": None if nom.startswith(("1.", "Option")) else x.groupe.nunique(),
                                "fabricants": x.fabricant[x.fabricant.ne(INCONNU)].nunique()})
     return pd.DataFrame(lignes)
 
 
 def concentration(x, cle):
-    """Parts, trois premiers et indice HHI (0 à 10 000) par année."""
+    """Shares, top three and HHI (0 to 10,000) by year."""
     _verifier(x)
     v = x.groupby(["annee", cle]).valeur.sum()
     p = v / v.groupby("annee").transform("sum")
@@ -113,7 +113,7 @@ def parts(x, cle="groupe"):
 
 
 def ecarts_prix(m):
-    """Prix moyens pondérés des fabricants pour un même produit et une même année, hors marques."""
+    """Weighted average prices of the manufacturers of one product in one year, brands excluded."""
     _verifier(m)
     x = m[~m.prix_symbolique & ~m.accessoire & ~m.marque_proprietaire & m.fabricant.ne(INCONNU)]
     f = x.groupby(["annee", "produit", "fabricant"]).agg(
@@ -136,7 +136,7 @@ def ecarts_prix(m):
 
 
 def prix_direct_rdc(d):
-    """Rapport des prix From RDC / Direct Drop, à produit, fabricant et année identiques, hors distributeurs."""
+    """From RDC / Direct Drop price ratio for the same product, manufacturer and year, distributors excluded."""
     _verifier(d)
     x = d[~d.prix_symbolique & ~d.accessoire & ~d.marque_proprietaire & d.fabricant.ne(INCONNU)
           & d.type_fournisseur.ne("distributeur")]
@@ -146,11 +146,11 @@ def prix_direct_rdc(d):
 
 
 def prix_volume_mix(x):
-    """Décompose l'écart de valeur entre années consécutives.
+    """Breaks down the change in value between two years in a row.
 
-    Les packs de familles différentes ne s'additionnent pas : le calcul se fait par sous-classe, puis se somme.
-    Produits présents les deux années : prix = q1 (p1 - p0) ; volume = q0 p0 (Q1/Q0 - 1) ; mix = (q1 - q0 Q1/Q0) p0.
-    Nouveaux, arrêtés et prix symboliques sont isolés. `residu` compare la somme des effets à l'écart mesuré à part.
+    You can't add up packs from different families, so it's worked out per sub-class, then summed.
+    Products present in both years: price = q1 (p1 - p0); volume = q0 p0 (Q1/Q0 - 1); mix = (q1 - q0 Q1/Q0) p0.
+    New products, stopped products and token prices are kept apart. `residu` compares the sum of the effects with the change measured separately.
     """
     _verifier(x)
     normal = x[~x.prix_symbolique]

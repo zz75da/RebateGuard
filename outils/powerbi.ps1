@@ -1,5 +1,5 @@
-﻿# Ouvre une copie temporaire du projet dans une fenêtre Power BI Desktop à part, actualise le modèle et exécute des requêtes DAX.
-# Les fenêtres déjà ouvertes ne sont jamais touchées : seul le processus lancé ici est fermé.
+﻿# Opens a temporary copy of the project in its own Power BI Desktop window, refreshes the model and runs DAX queries.
+# Windows that are already open are never touched: only the process started here gets closed.
 param([string]$Demande, [string]$Sortie)
 $ErrorActionPreference = "Stop"
 $bin = "C:\Program Files\Microsoft Power BI Desktop\bin"
@@ -14,7 +14,7 @@ $espace = $null; $resultats = @()
 try {
     $fin = (Get-Date).AddSeconds(90); $modele = $null
     while (-not $modele) {
-        if ((Get-Date) -gt $fin) { throw "Power BI Desktop n'a pas chargé le projet en 90 secondes" }
+        if ((Get-Date) -gt $fin) { throw "Power BI Desktop didn't load the project within 90 seconds" }
         Start-Sleep -Milliseconds 500
         $moteur = Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe' and ParentProcessId=$($fenetre.Id)"
         if (-not $moteur) { continue }
@@ -24,7 +24,7 @@ try {
         try {
             $serveur = New-Object Microsoft.AnalysisServices.Tabular.Server
             $serveur.Connect("Data Source=localhost:$port")
-            # Le modèle est prêt avant le rapport : actualiser avant la fin de l'ouverture fait échouer Power BI Desktop
+            # The model is ready before the report: refreshing before it has fully opened makes Power BI Desktop fail
             $fenetre.Refresh()
             if ($fenetre.MainWindowTitle -like "RebateGuard*" -and $serveur.Databases.Count -and $serveur.Databases[0].Model.Tables.Contains("Mesures")) {
                 Start-Sleep -Seconds 4
@@ -32,7 +32,7 @@ try {
             } else { $serveur.Disconnect() }
         } catch { }
     }
-    # En local, le moteur ne connaît que l'utilisateur Windows : le test donne l'adresse par CUSTOMDATA() à la place
+    # Locally the engine only knows the Windows user, so the test passes the address through CUSTOMDATA() instead
     foreach ($r in $modele.Roles) { foreach ($p in $r.TablePermissions) { if ($p.FilterExpression) { $p.FilterExpression = $p.FilterExpression.Replace("USERPRINCIPALNAME()", "CUSTOMDATA()") } } }
     foreach ($cas in $d.cas) {
         foreach ($p in $cas.parametres.PSObject.Properties) {
@@ -42,7 +42,7 @@ try {
         $modele.RequestRefresh([Microsoft.AnalysisServices.Tabular.RefreshType]::Full)
         [void]$modele.SaveChanges()
         $faux = @(foreach ($tb in $modele.Tables) { foreach ($m in $tb.Measures) { if ($m.ErrorMessage) { "$($m.Name) : $($m.ErrorMessage)" } } })
-        if ($faux) { throw ("Mesures en erreur : " + ($faux -join " ; ")) }
+        if ($faux) { throw ("Measures with errors: " + ($faux -join " ; ")) }
         $lot = @()
         foreach ($r in $cas.requetes) {
             $c = New-Object Microsoft.AnalysisServices.AdomdClient.AdomdConnection("Data Source=localhost:$port;Initial Catalog=$($serveur.Databases[0].Name);" + $r.connexion)

@@ -1,4 +1,4 @@
-"""Phase 1, déjà exécutée. Les contrôles lisent toutes les années : ne pas relancer avant la phase 2C."""
+"""Phase 1, already run. The checks read every year: don't run it again before phase 2C."""
 import pandas as pd
 
 from rebateguard import analyses as an
@@ -19,16 +19,16 @@ def main():
     reperes = ecrire(pd.DataFrame([{"controle": k, "attendu": v, "mesure": mesures[k], "ok": mesures[k] == v}
                                    for k, v in dn.REPERES.items()]), "reperes")
     if not reperes.ok.all():
-        raise SystemExit(f"Écart avec les repères, arrêt :\n{reperes[~reperes.ok]}")
+        raise SystemExit(f"Doesn't match the reference figures, stopping:\n{reperes[~reperes.ok]}")
     journal, signalees = dn.controler(d)
     ecrire(journal, "journal_anomalies")
     ecrire(signalees, "lignes_signalees")
     d = dn.rattacher(d)
     ecrire(d, "achats_propres")
     if len(d) != dn.REPERES["lignes"]:
-        raise SystemExit("Des lignes ont été perdues")
+        raise SystemExit("Some lines were lost")
 
-    d = an.limiter(d)  # rien de ce qui suit ne voit 2013 ou après
+    d = an.limiter(d)  # nothing below this line sees 2013 or later
     m = an.marquer(d)
     v = m.groupby("fournisseur").valeur.agg(["size", "sum"])
     f = pd.read_csv(dn.REFERENCE / "fournisseurs.csv", sep=";", encoding="utf-8-sig")
@@ -46,11 +46,11 @@ def main():
     ecrire(an.parts(arb, "produit"), "parts_produits_arbitrables")
     ecrire(an.ecarts_prix(m), "ecarts_prix")
     pvm = ecrire(an.prix_volume_mix(m), "prix_volume_mix")
-    # Même calcul sans les distributeurs : isole les baisses de prix dues au changement de canal
+    # Same calculation without distributors: isolates price drops caused by the change of channel
     ecrire(an.prix_volume_mix(m[m.type_fournisseur.ne("distributeur")]), "prix_volume_mix_hors_distributeurs")
     ecrire(an.prix_direct_rdc(d), "prix_direct_rdc")
-    print(f"Repères : {reperes.ok.sum()}/{len(reperes)} | résidu prix-volume-mix max : {pvm.residu.abs().max():.6f} $")
-    print(f"Résultats : {SORTIE}")
+    print(f"Reference figures: {reperes.ok.sum()}/{len(reperes)} | largest price-volume-mix residual: ${pvm.residu.abs().max():.6f}")
+    print(f"Results: {SORTIE}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Contrôles 1, 6 et 7 du plan, avant l'étiquette. Aucun gain de stratégie. Données jusqu'à 2012."""
+"""Checks 1, 6 and 7 of the plan, before the tag. No strategy saving. Data up to 2012."""
 import numpy as np
 import pandas as pd
 
@@ -8,7 +8,7 @@ from rebateguard import reglages as rg
 
 
 def jointures(p):
-    """1a : lignes, valeur et quantités conservées à chaque étape."""
+    """1a: lines, value and quantities are preserved at every step."""
     brut = dn.charger()
     d = dn.rattacher(brut)
     x = pr.lignes_utiles(d)
@@ -31,7 +31,7 @@ def jointures(p):
 
 
 def anomalies(x):
-    """1b : unités ; 1c : poids des doublons possibles et des prix atypiques dans la valeur arbitrable."""
+    """1b: units; 1c: weight of possible duplicates and odd prices in the value open to choice."""
     unites = int(x[x.libre].groupby("produit")[["dosage", "forme", "unites_par_pack"]].nunique().max().max())
     _, signalees = dn.controler(x)
     t = []
@@ -47,10 +47,10 @@ def anomalies(x):
 
 
 def dependance(x, p):
-    """6b : corrélation moyenne entre produits des rapports réel / prévu, historique contre scénarios.
+    """6b: average correlation between products of the actual / planned ratios, history against scenarios.
 
-    Historique : corrélation entre pays, transition par transition, produits présents dans au moins 5 pays.
-    Scénarios : 2 000 tirages, mêmes produits. Les deux mesures ne sont pas strictement de même nature.
+    History: correlation across countries, one transition at a time, products present in at least 5 countries.
+    Scenarios: 2,000 draws, same products. The two measures aren't strictly the same kind of thing.
     """
     t = []
     for a in rg.ANNEES:
@@ -70,9 +70,9 @@ def dependance(x, p):
 
 
 def prix_caches(x):
-    """7a et 7b : chaque prix observé en N est caché, estimé avec les autres, puis comparé.
+    """7a and 7b: each price observed in N is hidden, estimated from the others, then compared.
 
-    Un fabricant est dit « choisi » s'il a le prix de décision le plus bas du produit.
+    A manufacturer counts as "chosen" if it has the lowest decision price for the product.
     """
     t = []
     for a in rg.ANNEES:
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     unites, anom = anomalies(x)
     caches = prix_caches(x)
     print("1a\n", rg.ecrire(jointures(p), "controle_1a").round(2).to_string())
-    print("1b : combinaisons d'unités par produit :", unites)
+    print("1b: unit combinations per product:", unites)
     print("1c\n", rg.ecrire(anom, "controle_1c").round(2).to_string())
     print("6b\n", rg.ecrire(dependance(x, p), "controle_6b").round(2).to_string())
     rg.ecrire(caches, "controle_7_couples")

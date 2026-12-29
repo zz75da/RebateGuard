@@ -1,4 +1,4 @@
-"""Coût d'une décision au volume réel, et décomposition par pays et par produit pour les contrôles de robustesse."""
+"""Cost of a decision at the real volume, and breakdown by country and product for the robustness checks."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -8,7 +8,7 @@ from rebateguard import preparation as pr
 
 
 def evaluer(x, volume, base, prix_decision, prix, admis, capacite, seuils, taux, estime=None):
-    """Exécute les parts, puis calcule cumuls, paliers et remises aux prix `prix`."""
+    """Carries out the shares, then works out totals, tiers and discounts at the prices in `prix`."""
     q, bloque = mo.executer(x, volume, base, prix_decision, admis, capacite)
     valeur = q * np.where(admis, np.nan_to_num(prix), 0.0)
     cumul = base + valeur.sum(0)
@@ -19,7 +19,7 @@ def evaluer(x, volume, base, prix_decision, prix, admis, capacite, seuils, taux,
 
 
 def historique(r, seuils, taux):
-    """Répartition réellement observée, aux mêmes paliers simulés. Repère hors verdict."""
+    """The split actually observed, with the same simulated tiers. A benchmark, outside the verdict."""
     cumul = r["base"] + r["historique"]
     rem = mo.remise(cumul, seuils, taux)
     brut = cumul.sum() + r["historique_hors_contrat"]
@@ -28,13 +28,13 @@ def historique(r, seuils, taux):
 
 @dataclass
 class Detail:
-    """Mêmes grandeurs que le problème, éclatées par pays (colonnes) ou par produit."""
+    """Same quantities as the problem, split by country (columns) or by product."""
     pays: list
-    volume: np.ndarray           # (U, P) réel
-    base: np.ndarray             # (F, P) réel
+    volume: np.ndarray           # (U, P) actual
+    base: np.ndarray             # (F, P) actual
     cumul: np.ndarray            # (F, P) N-1
     total: np.ndarray            # (P,) N-1
-    prevu: np.ndarray            # (U, P) valeur prévue
+    prevu: np.ndarray            # (U, P) planned value
     cumul_produit: np.ndarray    # (F, U) N-1
 
 
@@ -59,7 +59,7 @@ def detailler(x, pb, methode, pays):
 
 
 def reponderer(d, k, poids=None, sans=None):
-    """Volumes, cumuls, seuils et capacités recalculés avec des poids par pays, ou sans un produit."""
+    """Volumes, totals, thresholds and capacities recalculated with country weights, or without a product."""
     w = np.ones(len(d.pays)) if poids is None else poids
     garde = np.ones(len(d.volume))
     cumul, total = d.cumul @ w, d.total @ w

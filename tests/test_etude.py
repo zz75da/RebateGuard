@@ -37,7 +37,7 @@ def test_decision_parfaite_jamais_plus_chere(etudie):
 
 
 def test_plafond_connait_les_vrais_volumes_et_respecte_les_capacites(etudie):
-    """Chaque plafond est refait ici, puis confronté à d'autres décisions possibles qui ne doivent pas le battre."""
+    """Each "ceiling" is redone here, then set against other possible decisions that must not beat it."""
     _, cas, _ = etudie
     t = etude.plafonds(cas, ("centrale",)).set_index(["annee", "plafond"])
     taux = calcul.GRILLES["centrale"]
@@ -95,5 +95,5 @@ def test_final_verrouille_sans_lire_de_donnees(tmp_path):
     if test_final.dn.BRUT.exists():
         test_final.verrouiller(bon, verrou, git)
         assert json.loads(verrou.read_text(encoding="utf-8"))["commit"] == "abc"
-        with pytest.raises(SystemExit, match="déjà"):
+        with pytest.raises(SystemExit, match="already"):
             test_final.verrouiller(bon, verrou, git)

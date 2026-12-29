@@ -1,4 +1,4 @@
-"""Exécution des optimisations en parallèle, avec un cache indexé par le contenu exact des entrées."""
+"""Runs the optimisations in parallel, with a cache keyed on the exact content of the inputs."""
 import hashlib
 import os
 import pickle
@@ -36,7 +36,7 @@ def _executer(tache):
 
 
 def lancer(taches):
-    """`taches` : liste de (arguments, options) de `modele.optimiser`. Résultats dans le même ordre."""
+    """`taches`: list of (arguments, options) for `modele.optimiser`. Results come back in the same order."""
     if len(taches) <= 1 or PROCESSUS <= 1:
         return [_executer(t) for t in taches]
     with ProcessPoolExecutor(PROCESSUS) as pool:

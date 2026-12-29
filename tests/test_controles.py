@@ -1,4 +1,4 @@
-"""Contrôles 2, 3 et 4 du plan : fuites, cas connus, coût recalculé à part."""
+"""Checks 2, 3 and 4 of the plan: leaks, known cases, cost recalculated separately."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -18,7 +18,7 @@ CHAMPS = {"éligibilité": "admis", "prix": "prix", "scénarios": "volumes", "va
 
 
 def achats(graine=0):
-    """Achats synthétiques 2007-2012 : 5 produits, 4 fabricants, 6 pays, dont un produit à fabricant unique."""
+    """Synthetic purchases 2007-2012: 5 products, 4 manufacturers, 6 countries, one product with a single manufacturer."""
     r, t = np.random.default_rng(graine), []
     for a in range(2007, 2013):
         for i, p in enumerate("ABCDE"):
@@ -33,7 +33,7 @@ def achats(graine=0):
 
 
 def perturber(d, annee):
-    """Change tout ce qui suit la date de décision : volumes, prix, fabricants, pays, et lignes supprimées."""
+    """Changes everything after the decision date: volumes, prices, manufacturers, countries, and lines removed."""
     r, futur = np.random.default_rng(1), d.annee >= annee
     z = d.copy()
     z.loc[futur, "quantite"] = d.quantite[futur] * 50 + 7
@@ -45,16 +45,16 @@ def perturber(d, annee):
 
 def verifier_absence_de_fuite(d, annee):
     a, b = (rg.probleme(pr.lignes_utiles(z), annee, P) for z in (d, perturber(d, annee)))
-    assert a[0].produits == b[0].produits and a[0].fabricants == b[0].fabricants, "éligibilité"
+    assert a[0].produits == b[0].produits and a[0].fabricants == b[0].fabricants, "eligibility"
     for nom, champ in CHAMPS.items():
         assert np.array_equal(getattr(a[0], champ), getattr(b[0], champ), equal_nan=champ == "prix"), nom
-    assert a[1] == b[1] and np.array_equal(a[2], b[2]), "relèvement"
+    assert a[1] == b[1] and np.array_equal(a[2], b[2]), "capacity increase"
     decisions = []
     for pb, _, cap in (a, b):
         v, w = pb.volumes.mean(0), pb.base.mean(0)
         decisions.append((mo.regle_simple(v, w, pb.prix, pb.admis, cap),
                           mo.optimiser(v, w, pb.prix, pb.admis, pb.seuils, TAUX, cap)[0]))
-    assert all(np.array_equal(x, y) for x, y in zip(*decisions, strict=True)), "décision"
+    assert all(np.array_equal(x, y) for x, y in zip(*decisions, strict=True)), "decision"
 
 
 @pytest.mark.parametrize("annee", [2009, 2012])
@@ -69,7 +69,7 @@ def test_2_le_futur_ne_change_rien_donnees_reelles(annee):
 
 
 def test_2_historique_contenant_l_annee_refuse():
-    with pytest.raises(ValueError, match="Fuite"):
+    with pytest.raises(ValueError, match="leak"):
         pr.preparer(pr.lignes_utiles(achats()), 2012, "dernière année", 2.0)
 
 
@@ -129,7 +129,7 @@ def test_3c_remises_plus_fortes_ou_contraintes_plus_souples_jamais_plus_cher(cha
 
 
 def pres_d_un_seuil(bruit):
-    """Un produit, deux fabricants au même prix, palier à 50 chacun pour un volume moyen de 100."""
+    """One product, two manufacturers at the same price, a tier at 50 each for an average volume of 100."""
     r = np.random.default_rng(0)
     def tirer(n):
         z = np.clip(1 + r.normal(0, bruit, (n, 1)), 0, None)
@@ -152,7 +152,7 @@ def test_3e_demande_stable_c_n_apporte_rien():
 
 
 def verifier_cout(x, annee, p):
-    """4a et 4b : décision B, évaluée par le code principal puis par la réécriture indépendante."""
+    """4a and 4b: decision B, evaluated by the main code then by the independent rewrite."""
     pb, k, cap = rg.probleme(x, annee, p)
     r = pr.realite(x[x.annee < annee], x[x.annee == annee], pb)
     v, b = pb.volumes.mean(0), pb.base.mean(0)

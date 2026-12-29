@@ -6,7 +6,7 @@ from rebateguard import donnees as dn
 
 
 def lignes(*r):
-    """(année, pays, produit, fabricant, quantité, prix) : données entièrement synthétiques."""
+    """(year, country, product, manufacturer, quantity, price): entirely synthetic data."""
     d = pd.DataFrame(r, columns=["annee", "pays", "produit", "fabricant", "quantite", "prix_pack"])
     return d.assign(valeur=d.quantite * d.prix_pack, direct=True, accessoire=False, famille="Médicaments",
                     prix_symbolique=d.prix_pack <= 0.01, marque_proprietaire=d.produit.str.startswith("M"),
@@ -18,7 +18,7 @@ def test_pvm_cas_calcule_a_la_main():
                (2011, "X", "A", "F", 30, 3.0), (2011, "X", "B", "F", 10, 4.0), (2011, "X", "D", "F", 2, 7.0),
                (2011, "X", "A", "F", 100, 0.01))
     r = an.prix_volume_mix(d).iloc[0]
-    # Q : 20 -> 40. Volume 60 x (2-1) = 60 ; mix (30-20)x2 + (10-20)x4 = -20 ; prix 30 x 1 = 30
+    # Q: 20 -> 40. Volume 60 x (2-1) = 60; mix (30-20)x2 + (10-20)x4 = -20; price 30 x 1 = 30
     assert [r.prix, r.volume, r.mix, r.nouveaux, r.arretes, r.symbolique] == pytest.approx([30, 60, -20, 14, -5, 1])
     assert r.residu == pytest.approx(0)
 
@@ -32,7 +32,7 @@ def test_arbitrable_utilise_seulement_le_passe():
     base = [(2008, "X", "A", "F1", 1, 1.0), (2009, "X", "A", "F2", 1, 1.0), (2010, "X", "A", "F1", 1, 1.0)]
     m = an.marquer(lignes(*base)).set_index("annee").arbitrable
     assert m.to_dict() == {2008: False, 2009: False, 2010: True}
-    # Un fabricant qui apparaît en 2011 ne change rien aux années précédentes
+    # A manufacturer that shows up in 2011 changes nothing in earlier years
     m2 = an.marquer(lignes(*base, (2011, "X", "A", "F3", 1, 1.0))).set_index("annee").arbitrable
     assert m2[m2.index <= 2010].to_dict() == m.to_dict()
 
@@ -52,7 +52,7 @@ def test_periode_de_test_fermee():
     assert an.limiter(d).annee.max() == 2012
 
 
-reel = pytest.mark.skipif(not dn.BRUT.exists(), reason="données réelles absentes")
+reel = pytest.mark.skipif(not dn.BRUT.exists(), reason="real data not available")
 
 
 @pytest.fixture(scope="module")
@@ -87,11 +87,11 @@ def test_cascade_emboitee_et_pvm_qui_boucle(achats):
 def test_abbott_abbvie_et_distributeurs_separes(achats):
     g = achats[achats.direct].groupby("groupe")
     assert set(achats.groupe.dropna()) >= {"Abbott (diagnostic)", "AbbVie (médicaments)"}
-    assert (g.type_fournisseur.nunique() == 1).all()  # jamais un distributeur dans le groupe d'un fabricant
+    assert (g.type_fournisseur.nunique() == 1).all()  # never a distributor in a manufacturer's group
 
 
 def test_lecture_et_rattachement_synthetiques(tmp_path):
-    """Aucune ligne perdue ou dupliquée, conditionnements séparés, années fermées écartées."""
+    """No line lost or duplicated, pack sizes kept apart, closed years left out."""
     base = dict.fromkeys(dn.COLONNES, "") | {
         "PQ First Sent to Client Date": "1-Jan-10", "PO Sent to Vendor Date": "Date Not Captured", "Brand": "Generic",
         "Item Description": "X 10mg", "Dosage": "10mg", "Dosage Form": "Tablet", "Vendor": "V", "Pack Price": "2",
@@ -109,5 +109,5 @@ def test_lecture_et_rattachement_synthetiques(tmp_path):
     assert (len(d), d.valeur.sum(), d.quantite.sum()) == (3, 30, 15)
     assert d.id.is_unique and set(d.fabricant) == {"F"} and set(d.groupe) == {"G"}
     (tmp_path / "sites.csv").write_text("site_origine;fabricant\nS;F\nS;F\n", encoding="utf-8-sig")
-    with pytest.raises(ValueError, match="double"):
+    with pytest.raises(ValueError, match="duplicated"):
         dn.rattacher(brut, tmp_path)

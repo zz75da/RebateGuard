@@ -1,4 +1,4 @@
-"""Construit le problème de décision de l'année N à partir de l'historique, et la réalité de N à part."""
+"""Builds the decision problem for year N from history, and what really happened in N separately."""
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -27,20 +27,20 @@ class Options:
 @dataclass
 class Probleme:
     annee: int
-    produits: list          # produit de chaque segment
-    pays: list              # pays de chaque segment (None : tous)
+    produits: list          # product of each segment
+    pays: list              # country of each segment (None: all)
     fabricants: list
     admis: np.ndarray
     prix: np.ndarray
     volumes: np.ndarray     # (S, U)
-    base: np.ndarray        # (S, F) valeur non arbitrable
+    base: np.ndarray        # (S, F) value not open to choice
     seuils: np.ndarray
     capacite: np.ndarray
     cumul_precedent: np.ndarray
 
 
 def lignes_utiles(d, options=None):
-    """Lignes du périmètre, avec l'année d'achat. Les prix symboliques sortent du calcul."""
+    """Lines in scope, with the year of purchase. Token prices are left out."""
     o = options or Options()
     x = d[~d.prix_symbolique & (d.direct if o.direct_seul else True)].copy()
     if o.decalage:
@@ -51,7 +51,7 @@ def lignes_utiles(d, options=None):
 
 
 def _prix_annuels(x):
-    """Prix moyen (produit, fabricant) × année. Les ventes de distributeurs ne servent qu'à défaut d'autre vente."""
+    """Average price (product, manufacturer) × year. Distributor sales are only used if there's no other sale."""
     x = x[x.libre]
     cle = ["produit", "fabricant", "annee"]
     dist = x.type_fournisseur.eq("distributeur")
@@ -63,7 +63,7 @@ def _prix_annuels(x):
 
 
 def _evolution(p, a):
-    """Évolution médiane du prix de chaque produit entre a-1 et a, chez les fabricants présents les deux années."""
+    """Median change in each product's price between a-1 and a, at manufacturers present in both years."""
     if a not in p or a - 1 not in p:
         return pd.Series(dtype=float)
     return (p[a] / p[a - 1]).dropna().groupby("produit").median()
@@ -82,7 +82,7 @@ def prix_decision(h, annee):
 
 
 def prix_evaluation(h, reel, annee, decision):
-    """Prix observés en N, sinon prix de décision corrigé de l'évolution médiane. Renvoie (prix, estimé ?)."""
+    """Prices observed in N, or else the decision price adjusted by the median change. Returns (price, estimated?)."""
     p = _prix_annuels(pd.concat([h[h.annee == annee - 1], reel]))
     observe = p[annee].dropna() if annee in p else pd.Series(dtype=float)
     evol = _evolution(p, annee)
@@ -92,7 +92,7 @@ def prix_evaluation(h, reel, annee, decision):
 
 
 def prevoir(q, t, methode, croissance):
-    """Prévision de l'année t+1 avec les colonnes d'années jusqu'à t."""
+    """Forecast for year t+1 from the columns of years up to t."""
     if methode == "moyenne 2 ans" and t > DEBUT:
         return (q[t] + q[t - 1]) / 2
     if methode == "tendance":
@@ -106,13 +106,13 @@ def _croissance(h, produits):
 
 
 def _admissibles(h, annee, o):
-    """Couples (produit, fabricant) admissibles, tous pays confondus."""
+    """Eligible (product, manufacturer) pairs, all countries together."""
     livres = h[h.libre].groupby(["produit", "fabricant"]).size().index
     if o.fda is None:
         return set(livres)
     limite = pd.Timestamp(annee - 1, 12, 31)
     if o.fda.date_disponibilite.isna().any():
-        raise ValueError("Donnée externe sans date de disponibilité")
+        raise ValueError("External data without an availability date")
     f = o.fda[(o.fda.date_disponibilite <= limite) & o.fda.fabricant.isin(h.fabricant.unique())]
     return set(zip(f.produit, f.fabricant, strict=True))
 
@@ -123,10 +123,10 @@ def _table(x, valeur, annees):
 
 
 def preparer(h, annee, methode, largeur, n_scenarios=50, graine=0, options=None, plafonner=False):
-    """Problème de l'année `annee`. `h` ne doit contenir aucune ligne de cette année ou d'après."""
+    """Problem for year `annee`. `h` must not contain any line from that year or later."""
     o = options or Options()
     if h.annee.max() >= annee:
-        raise ValueError("Fuite temporelle : l'historique contient l'année à décider")
+        raise ValueError("Data leak: the history contains the year being decided")
     t, annees = annee - 1, list(range(DEBUT, annee))
     couples = _admissibles(h, annee, o)
     livres = h[h.libre].groupby("produit").fabricant.nunique()
@@ -136,7 +136,7 @@ def preparer(h, annee, methode, largeur, n_scenarios=50, graine=0, options=None,
     q = _table(q, "quantite", annees)
     prev = prevoir(q, t, methode, croissance)
 
-    # Segments : un par produit, ou un par produit et pays si l'éligibilité est locale
+    # Segments: one per product, or one per product and country if eligibility is local
     segments = []
     if o.meme_pays:
         local = h[h.libre].groupby(["produit", "pays"]).fabricant.unique()
@@ -158,10 +158,10 @@ def preparer(h, annee, methode, largeur, n_scenarios=50, graine=0, options=None,
         connus = dec[s[0]]
         for j, f in enumerate(fabricants):
             if admis[u, j]:
-                prix[u, j] = connus.get(f, connus.max())  # autorisé mais jamais vu : prix le plus élevé
+                prix[u, j] = connus.get(f, connus.max())  # approved but never seen: highest price
     prevu = np.array([s[3] for s in segments])
 
-    # Valeur non arbitrable de chaque fabricant : tout ce qui n'est pas dans un segment
+    # Each manufacturer's value not open to choice: everything outside a segment
     reste = _hors_segments(h[h.fabricant.isin(fabricants) & (h.annee >= DEBUT)], segments)
     b = _table(reste.assign(unite=reste.fabricant), "valeur", annees)
     prev_b = prevoir(b, t, methode, croissance).groupby("unite").sum().reindex(fabricants, fill_value=0.0).to_numpy()
@@ -187,7 +187,7 @@ def preparer(h, annee, methode, largeur, n_scenarios=50, graine=0, options=None,
 
 
 def recentrer(r, largeur, n_produits, plafonner=False):
-    """Moyenne 1 par colonne : les scénarios portent l'incertitude, pas la prévision."""
+    """Mean of 1 per column: the scenarios carry the uncertainty, not the forecast."""
     if plafonner:
         r = np.clip(r, *np.quantile(r[:, :n_produits], [0.05, 0.95]))
 
@@ -206,13 +206,13 @@ def _hors_segments(x, segments):
 
 
 def _rapports(h, q, b, produits, fabricants, annee, methode, croissance, n, graine):
-    """Rapports réel / prévu, par tirage d'une transition passée puis de pays entiers."""
+    """Actual / planned ratios, by drawing a past transition then whole countries."""
     rng = np.random.default_rng([graine, annee])
     med = h[h.famille.eq("Médicaments")].assign(unite=lambda z: z.produit)
     mq = _table(med, "quantite", q.columns)
     transitions = []
     for t in range(DEBUT, annee - 1):
-        # Les années postérieures à t+1 ne servent pas ; la croissance utilisée est celle connue en t
+        # Years after t+1 aren't used; the growth is the one known in t
         fq, fb = prevoir(q, t, methode, croissance), prevoir(b, t, methode, croissance)
         pays = sorted(set(q.index.get_level_values("pays")) | set(b.index.get_level_values("pays"))
                       | set(mq.index.get_level_values("pays")))
@@ -239,7 +239,7 @@ def _rapports(h, q, b, produits, fabricants, annee, methode, croissance, n, grai
 
 
 def _substituer(h, segments, fabricants, volumes, base, annee, taux, dec):
-    """Hypothèse OMS : une part du volume prévu passe aux traitements recommandés. Un pack vaut un mois."""
+    """WHO assumption: part of the planned volume moves to the recommended treatments. One pack is one month."""
     if annee < 2010:
         return volumes, base
     infos = h.drop_duplicates("produit").set_index("produit")[["molecule", "sous_classe"]]
@@ -258,7 +258,7 @@ def _substituer(h, segments, fabricants, volumes, base, annee, taux, dec):
     if recoit.any():
         cle = volumes[:, recoit].mean(0)
         volumes[:, recoit] += np.outer(deplace, cle / cle.sum())
-    else:  # combinaison recommandée non arbitrable : le volume va à ses fabricants actuels
+    else:  # recommended combination not open to choice: the volume goes to its current manufacturers
         x = h[(h.annee == annee - 1) & h.libre & h.molecule.str.contains("Tenofovir") & h.molecule.str.contains(
             "Efavirenz")].groupby("fabricant")[["valeur", "quantite"]].sum().reindex(fabricants, fill_value=0.0)
         if x.quantite.sum() > 0:
@@ -267,7 +267,7 @@ def _substituer(h, segments, fabricants, volumes, base, annee, taux, dec):
 
 
 def realite(h, reel, pb):
-    """Volumes, valeurs non arbitrables et prix de l'année N, pour évaluer. Jamais transmis à la décision."""
+    """Volumes, values not open to choice and prices for year N, for evaluation. Never passed to the decision."""
     x = reel[reel.libre]
     par = x.groupby(["produit", "pays"]).quantite.sum()
     segments = list(zip(pb.produits, pb.pays, strict=True))
@@ -282,7 +282,7 @@ def realite(h, reel, pb):
     v, e = prix_evaluation(h, reel, pb.annee, dec)
     prix = np.array([[v.get((p, f), np.nan) for f in pb.fabricants] for p in pb.produits])
     estime = np.array([[bool(e.get((p, f), False)) for f in pb.fabricants] for p in pb.produits])
-    # Répartition historique : ce que chaque fabricant a réellement livré dans les segments
+    # Historical split: what each manufacturer really delivered in the segments
     dedans = x[~x.index.isin(hors.index)].groupby("fabricant").valeur.sum()
     return {"volume": volume, "base": base, "prix": np.where(pb.admis, prix, np.nan), "estime": estime & pb.admis,
             "historique": dedans.reindex(pb.fabricants, fill_value=0.0).to_numpy(),

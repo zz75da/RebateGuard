@@ -1,8 +1,11 @@
-"""Phase 2B après l'étiquette : plafond, gains 2009-2012, sensibilités et contrôles B. Jamais 2013-2014.
+"""Phase 2B after the tag: "ceiling", 2009-2012 savings, sensitivities and B checks. Never 2013-2014.
 
-Le verdict vient du plafond seul. Tout le reste est « exploratoire, après verdict », dans un dossier à part.
+The verdict comes from the "ceiling" alone. Everything else is "exploratory, after the verdict", in its own folder.
 
-python -m rebateguard.phase2b [plafond | gains | sensibilites | controles]
+python -m rebateguard.phase2b [plafond 
+ gains 
+ sensibilites 
+ controles]
 """
 import subprocess
 import sys
@@ -16,11 +19,11 @@ from rebateguard import reglages as rg
 
 
 def etiquette(nom="protocole-v1"):
-    """Refuse de calculer un gain sur volumes réels tant que le protocole n'est pas figé."""
+    """Refuses to calculate a saving on real volumes until the protocol is frozen."""
     r = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", nom], cwd=dn.RACINE, capture_output=True, text=True,
                        check=True)
     if not r.stdout.strip():
-        raise SystemExit(f"Étiquette {nom} absente : aucun gain n'est calculé.")
+        raise SystemExit(f"Tag {nom} is missing: no saving is calculated.")
 
 
 def principal(x, p):
@@ -55,9 +58,9 @@ def controles(x, p):
     print(parfaite.round(3).to_string())
     dec = rg.ecrire(etude.decomposer(cas, d), "decomposition")
     s = dec.groupby(["annee", "grille"]).agg(somme=("gain", "sum"), total=("total", "first"), cout=("cout", "first"))
-    print("8b, plus grand écart en % du coût :", (100 * (s.somme - s.total).abs() / s.cout).max())
+    print("8b, largest gap as a % of cost:", (100 * (s.somme - s.total).abs() / s.cout).max())
     if not parfaite.ok.all() or not np.allclose(s.somme, s.total, atol=1e-4 * s.cout.min()):
-        raise SystemExit("BLOCAGE : contrôle 8 échoué")
+        raise SystemExit("STOP: check 8 failed")
     print(rg.ecrire(etude.retraits(x, cas, d, p), "controle_9a").round(3).to_string())
     print(rg.ecrire(etude.reechantillonner(x, cas, d, p), "controle_9b").round(3).to_string())
 

@@ -1,6 +1,12 @@
-"""Vérifications inspirées de méthodes publiées. « Exploratoire, après verdict ». Références : docs/methodes.md.
+"""Checks inspired by published methods. "Exploratory, after the verdict". References: docs/methods.md.
 
-python -m rebateguard.methodes [malediction | shapley | signes | bornes | multivers | information | solution]
+python -m rebateguard.methodes [malediction 
+ shapley 
+ signes 
+ bornes 
+ multivers 
+ information 
+ solution]
 """
 import itertools
 import math
@@ -22,14 +28,14 @@ GRAINE = 2026
 
 
 def _large(c, qa, cap, prix=None):
-    """Capacités et part maximale de la variante (b) : celles du plafond, élargies à ce que A a réellement fait."""
+    """Capacities and maximum share for variant (b): those of the "ceiling", widened to what A really did."""
     p, v = np.nan_to_num(c.pb.prix if prix is None else prix), c.reel["volume"]
     return (np.maximum(cap, c.reel["base"] + (qa * p).sum(0)) * (1 + 1e-9),
             min(1.0, max(mo.PART_MAX, (qa[v > 0] / v[v > 0, None]).max() + 1e-9)))
 
 
 def _decisions(cas, taux=TAUX):
-    """Quantités de A, du plafond officiel et du plafond de la variante (b)."""
+    """Quantities for A, the official "ceiling" and the variant (b) "ceiling"."""
     r = []
     for c in cas:
         qa = etude.evaluer(c, ex.regle_a(c), "centrale")["quantites"]
@@ -41,10 +47,10 @@ def _decisions(cas, taux=TAUX):
 
 
 def malediction(cas, melanges=5000):
-    """Smith et Winkler (2006) : les prix retenus parce qu'ils étaient bas remontent-ils plus que les autres ?
+    """Smith and Winkler (2006): do prices picked because they were low go back up more than the others?
 
-    Mesure : hausse de prix entre décision et achat, par rapport à la moyenne du même produit la même année,
-    pondérée par les achats. Seuls les prix observés comptent. Comparaison : fabricants échangés au hasard.
+    Measure: price rise between decision and purchase, compared with the same product's average in the same year,
+    weighted by purchases. Only observed prices count. Comparison: manufacturers swapped at random.
     """
     lignes = []
     for c, qa, qp, _ in _decisions(cas):
@@ -68,7 +74,7 @@ def malediction(cas, melanges=5000):
 
 
 def shapley(cas):
-    """Shorrocks (2013) : part de chaque facteur, moyenne sur tous les ordres. Somme exacte."""
+    """Shorrocks (2013): share of each factor, averaged over every order. Adds up exactly."""
     noms, lignes = ("remises", "prix qui changent", "capacités du plafond"), []
     par_taux = {actif: _decisions(cas, TAUX if actif else [0, 0, 0, 0]) for actif in (False, True)}
     for i, c in enumerate(cas):
@@ -91,9 +97,9 @@ def shapley(cas):
 
 
 def signes(cas, tirages=200_000):
-    """Canay, Romano et Shaikh (2017) : changements de signe par groupe, ici les pays, puis les années.
+    """Canay, Romano and Shaikh (2017): sign changes by group, here countries, then years.
 
-    Écart de chaque groupe au seuil de 1 %. La remise de chaque fabricant est répartie au prorata des achats.
+    Each group's distance to the 1% limit. Each manufacturer's discount is split in proportion to purchases.
     """
     pays, det = etude._details(rg.lignes(), cas, rg.parametres())
     ecarts = {n: np.zeros((len(cas), len(pays))) for n in ("officiel", "variante b")}
@@ -122,10 +128,10 @@ def signes(cas, tirages=200_000):
 
 
 def bornes(cas):
-    """Manski : sans hypothèse sur l'erreur des prix estimés, sinon son amplitude, jusqu'où va le gain ?
+    """Manski: assuming nothing about the error on estimated prices except its size, how far can the saving go?
 
-    Chaque prix estimé peut valoir le bas ou le haut des erreurs mesurées. Recherche prix par prix : les bornes
-    trouvées sont donc des valeurs atteintes, peut-être pas les plus extrêmes.
+    Each estimated price can sit at the bottom or top of the measured errors. The search goes price by price, so the
+    bounds found are values that can be reached, maybe not the most extreme ones.
     """
     r, t = 1 / rb._erreurs().rapport, []
     for nom, (bas, haut) in (("P25-P75", np.quantile(r, [0.25, 0.75])), ("P5-P95", np.quantile(r, [0.05, 0.95])),
@@ -140,7 +146,7 @@ def bornes(cas):
                     def nets(f, c=c, qa=qa, q=q):
                         prix = np.where(c.reel["estime"], c.reel["prix"] * f, c.reel["prix"])
                         return np.array([ex.facture(c, m, TAUX, prix)["net"] for m in (qa, q)])
-                    # Coût de référence fixe : le but est l'écart en dollars
+                    # Fixed reference cost: the aim is the gap in dollars
                     cellules = [i for i in zip(*np.nonzero(c.reel["estime"]), strict=True) if qa[i] + q[i] > 0]
                     f[tuple(np.array(cellules).T)] = [bas if (qa[i] - q[i]) * sens < 0 else haut for i in cellules] \
                         if cellules else []
@@ -162,7 +168,7 @@ def bornes(cas):
 
 
 def multivers(cas):
-    """Steegen et al. (2016) : toutes les combinaisons de choix raisonnables, pas seulement la nôtre."""
+    """Steegen et al. (2016): every combination of reasonable choices, not just ours."""
     cas, _, det, bases = rb.problemes()
     biais = pd.read_csv(rg.SORTIE / "controle_7.csv", sep=";", decimal=",").set_index("groupe")["biais_pondere_%"] / 100
     t = []
@@ -203,10 +209,10 @@ def multivers(cas):
 
 
 def _parfait(c, v, b, capacite):
-    """Coût minimal connaissant le scénario.
+    """Lowest cost when the scenario is known.
 
-    HiGHS ne fournit pas de borne quand le prétraitement suffit à résoudre. Si le statut est « optimal », la borne
-    est alors la valeur trouvée. Corrigé ici, sans toucher au solveur figé par l'étiquette.
+    HiGHS gives no bound when presolve is enough to solve the problem. If the status is "optimal", the bound is
+    then the value found. Fixed here, without touching the solver frozen by the tag.
     """
     origine = mo.milp
     def complet(*args, **options):
@@ -222,9 +228,9 @@ def _parfait(c, v, b, capacite):
 
 
 def information(cas, n=100):
-    """Birge (1982) : valeur de la solution stochastique (B - C) et de l'information parfaite, avant de connaître N.
+    """Birge (1982): value of the stochastic solution (B - C) and of perfect information, before N is known.
 
-    Moyennes sur les scénarios du modèle, aux prix de décision : elles ne dépendent pas des volumes réels de N.
+    Averages over the model's scenarios, at decision prices: they don't depend on N's real volumes.
     """
     d = etude.decider(cas, ("centrale",), calcul.PRINCIPAL, "BC")
     t = []
@@ -232,7 +238,7 @@ def information(cas, n=100):
         x = {s: d[c.annee, "centrale", s][0] for s in "ABC"}
         v, b, p = c.juge.volumes, c.juge.base, np.nan_to_num(c.pb.prix)
         net = {s: mo.cout_net(z, v, b, p, c.pb.seuils, TAUX) for s, z in x.items()}
-        # Limites élargies à ce que C fait dans chaque scénario : le coût de l'information parfaite est une borne basse
+        # Limits widened to what C does in each scenario: the cost with perfect information is a lower bound
         ws = np.array([_parfait(c, v[s], b[s], np.maximum(c.capacite, mo.cumuls(x["C"], v[s], b[s], p))) for s in range(n)])
         ecart = net["C"][:n] - ws
         t.append({"annee": c.annee, "cout_A": net["A"].mean(), "C_contre_A_%": 100 * (1 - net["C"].mean() / net["A"].mean()),
@@ -243,7 +249,7 @@ def information(cas, n=100):
 
 
 def solution(cas, lots=8):
-    """Mak, Morton et Wood (1999) : écart maximal entre notre décision C et la vraie meilleure, mêmes tirages."""
+    """Mak, Morton and Wood (1999): largest gap between our C decision and the true best one, same draws."""
     p, x = rg.parametres(), rg.lignes()
     d = etude.decider(cas, ("centrale",), calcul.PRINCIPAL, "C")
     cles = [(c, g) for c in cas for g in range(101, 101 + lots)]

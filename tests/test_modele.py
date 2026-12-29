@@ -20,7 +20,7 @@ def test_palier_avant_au_seuil_et_apres():
     s = np.array([[100.0, 120.0, 150.0]])
     valeurs = [99.99, 100.0, 100.01, 119.99, 120.0, 149.99, 150.0, 1000.0]
     assert [int(mo.palier([v], s)[0]) for v in valeurs] == [0, 1, 1, 1, 2, 2, 3, 3]
-    # La remise porte sur tout le cumul, pas seulement sur la tranche
+    # The discount applies to the whole total, not just to the bracket
     assert mo.remise(np.array([120.0]), s, TAUX)[0] == pytest.approx(3.6)
     assert mo.remise(np.array([99.99]), s, TAUX)[0] == 0
 
@@ -31,7 +31,7 @@ def test_optimum_verifie_par_enumeration(graine):
     x, obj, _ = mo.optimiser(volumes, base, prix, admis, seuils, TAUX, np.full(2, np.inf), ecart=1e-5)
     pas = np.linspace(0.3, 0.7, 401)
     grille = np.array(list(itertools.product(pas, pas)))
-    parts = np.stack([grille, 1 - grille], -1)  # (essais, produits, fabricants)
+    parts = np.stack([grille, 1 - grille], -1)  # (trials, products, manufacturers)
     cumul = base[None] + np.einsum("su,uf,euf->esf", volumes, prix, parts)
     meilleur = (cumul - mo.remise(cumul, seuils, TAUX)).sum(-1).mean(-1).min()
     assert obj <= meilleur * (1 + 2e-5)

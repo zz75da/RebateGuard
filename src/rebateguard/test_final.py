@@ -1,4 +1,4 @@
-"""Test final unique sur 2013-2014 (phase 2C). NE PAS LANCER sans accord explicite.
+"""One-off final test on 2013-2014 (phase 2C). DO NOT RUN without explicit approval.
 
 python -m rebateguard.test_final --lancer-le-test-final-unique
 """
@@ -23,15 +23,15 @@ def _git(*args):
 
 
 def verrouiller(arguments, verrou=VERROU, git=_git):
-    """Toutes les vérifications passent avant la moindre lecture de données."""
+    """Every check happens before any data is read."""
     if arguments != [OPTION]:
-        raise SystemExit(f"Test final non lancé : l'option {OPTION} est obligatoire.")
+        raise SystemExit(f"Final test not run: the {OPTION} option is required.")
     if verrou.exists():
-        raise SystemExit("Test final déjà lancé : il ne se relance pas.")
+        raise SystemExit("Final test already run: it can't be run twice.")
     if not git("tag", "--merged", "HEAD", "--list", "protocole-v1"):
-        raise SystemExit("Étiquette protocole-v1 absente.")
+        raise SystemExit("Tag protocole-v1 is missing.")
     if git("status", "--porcelain"):
-        raise SystemExit("Des modifications ne sont pas enregistrées dans Git.")
+        raise SystemExit("There are uncommitted changes in Git.")
     verrou.parent.mkdir(parents=True, exist_ok=True)
     with verrou.open("x", encoding="utf-8") as f:
         json.dump({"date": datetime.now().isoformat(timespec="seconds"), "commit": git("rev-parse", "HEAD"),
@@ -51,7 +51,7 @@ def executer():
     rg.ecrire(etude.gains(m, "B"), "gains_contre_B")
     rg.ecrire(etude.plafonds(cas, etude.GRILLES), "plafonds")
     rg.ecrire(etude.prix_estimes(cas, d), "sensibilite_prix")
-    # Seule la sensibilité « 6 mois » lit les lignes d'entrepôt de janvier à juin 2015
+    # Only the "6 months" sensitivity reads the warehouse lines from January to June 2015
     juin = complet[(complet.annee <= 2014) | (~complet.direct & (complet.date_livraison < "2015-07-01"))]
     rg.ecrire(etude.sensibilites(juin, ANNEES, p, derniere_annee=2015), "sensibilites")
 

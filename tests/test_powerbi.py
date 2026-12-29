@@ -1,4 +1,4 @@
-"""Le modèle Power BI, chargé dans le vrai moteur, comparé à un calcul pandas écrit à part."""
+"""The Power BI model, loaded in the real engine, against a pandas calculation written separately."""
 
 import json
 import re
@@ -81,9 +81,9 @@ def _requetes(t):
 
 @pytest.fixture(scope="session")
 def powerbi():
-    """Une seule ouverture de Power BI Desktop pour les deux sources."""
+    """Power BI Desktop is opened just once for both sources."""
     if not MOTEUR.exists() or not shutil.which("powershell.exe"):
-        pytest.skip("Power BI Desktop absent : modèle non vérifié")
+        pytest.skip("Power BI Desktop not found: model not checked")
     tables = {q: lire(q) for q in ("demo", "reel") if (pb.DOSSIERS[q] / "livraisons.csv").exists()}
     r = pb.interroger({q: _requetes(t) for q, t in tables.items()})
     return {q: (q, t, r[q]) for q, t in tables.items()}
@@ -92,7 +92,7 @@ def powerbi():
 @pytest.fixture(params=["demo", "reel"])
 def cas(request, powerbi):
     if request.param not in powerbi:
-        pytest.skip(f"Données « {request.param} » absentes")
+        pytest.skip(f"'{request.param}' data not available")
     return powerbi[request.param]
 
 
@@ -103,7 +103,7 @@ def table(r, *cles):
 
 
 def effets(liv, a):
-    """Prix-volume-mix par boucles simples, écrit à part de `analyses.prix_volume_mix`."""
+    """Price-volume-mix with plain loops, written separately from `analyses.prix_volume_mix`."""
     e = dict.fromkeys([*ANNUELLES[2:8], "Dont changement de fabricant"], 0.0)
     n, p = liv[liv.annee == a], liv[liv.annee == a - 1]
     e["Effet prix symboliques"] = n[n.PrixValide == 0].Valeur.sum() - p[p.PrixValide == 0].Valeur.sum()
@@ -146,7 +146,7 @@ def annuel(liv, a):
 
 
 def comparer(obtenu, attendu, tolerance=CENT):
-    """Même vide ou même valeur à la tolérance près. Les taux sont comparés à un millionième."""
+    """Both empty, or same value within tolerance. Rates are compared to one millionth."""
     for m, x in attendu.items():
         o = obtenu[m]
         assert not pd.isna(o), (m, x)
@@ -167,11 +167,11 @@ def test_totaux_annuels_et_prix_volume_mix(cas):
 
 
 def test_une_seule_definition_du_prix_volume_mix(cas):
-    """Power BI et `analyses.prix_volume_mix` (phase 2A, décision 11) : mêmes effets, année par année."""
+    """Power BI and `analyses.prix_volume_mix` (phase 2A, decision 11): same effects, year by year."""
     quoi, t, r = cas
     if quoi == "reel":
         x, decalage = dn.rattacher(dn.charger()), 0
-    else:  # les années inventées sont décalées : la fonction refuse toute année après 2012
+    else:  # the made-up years are shifted: the function rejects any year after 2012
         liv, decalage = t["livraisons"], 15
         x = pd.DataFrame({"annee": liv.annee - decalage, "sous_classe": liv.sous_classe, "produit": liv.CleProduit, "quantite": liv.Quantite,
                           "valeur": liv.Valeur, "prix_symbolique": liv.PrixValide == 0})
@@ -188,7 +188,7 @@ def test_une_seule_definition_du_prix_volume_mix(cas):
 
 
 def test_filtre_annee_des_pages(cas):
-    """Le filtre des pages (« Dernière année », 2011...) donne exactement les mêmes chiffres que l'année elle-même."""
+    """The page filter ("Dernière année", 2011...) gives exactly the same figures as the year itself."""
     r = cas[2]
     o, x = table(r["annee"], "Année"), table(r["annee_choisie"], "Choix de l'année")
     x.index = [o.index.max() if c == "Dernière année" else int(c) for c in x.index]
@@ -226,7 +226,7 @@ def test_contrats_et_paliers(cas):
         assert z.Situation == situation
         vus += 1
     assert vus == o["Achats du contrat"].notna().sum()
-    # Le contrat porte sur tous les pays et toute l'année, même si la page est filtrée sur un pays et un mois
+    # A contract covers every country and the whole year, even if the page is filtered on one country and one month
     fin, un = liv.annee.max(), table(r["contrat_un_pays"], "CleFabricant")["Achats du contrat"].dropna()
     assert len(un) and all(abs(x - v.get((fin, f), 0.0)) <= CENT for f, x in un.items())
 
@@ -263,7 +263,7 @@ def test_retards(cas):
         else:
             assert o.loc[k, "Rang de retard"] == 1 + (grands.part > z.part + 1e-12).sum()
     assert (x.n < pb.LIGNES_MIN).any()
-    # Les deux circuits mélangés : aucun retard affiché, mais le nombre de lignes reste
+    # Both routes mixed: no delay shown, but the number of lines stays
     z = table(r["retard_total"]).iloc[0]
     assert pd.isna(z["Retard médian (jours)"]) and pd.isna(z["Part en retard"]) and z["Lignes livrées"] == len(t["livraisons"])
 
@@ -290,7 +290,7 @@ def _pct(x):
 
 
 def titre_synthese(liv, a):
-    """Phrase attendue, reconstruite sans Power BI."""
+    """Expected sentence, rebuilt without Power BI."""
     v = liv.groupby("annee").Valeur.sum()
     if a not in v:
         return "Aucun achat dans cette sélection"
@@ -366,7 +366,7 @@ def test_titre_contrats_toujours_vrai(cas):
 
 
 def test_titres_des_retards(cas):
-    """Toutes les années, quel que soit le filtre Année ; nombre de lignes et médiane à côté de la part en retard."""
+    """Every year, whatever the Year filter; number of lines and median next to the share delivered late."""
     _, t, r = cas
     liv, noms, o = t["livraisons"], t["fabricants"].set_index("CleFabricant").Fabricant, table(r["titre retards"], "Année")
     assert (o.nunique() == 1).all()
@@ -399,7 +399,7 @@ def test_utilisateur_inconnu_ne_voit_rien(cas):
 
 
 def test_chemins_detournes_fermes(cas):
-    """Statistiques de stockage refusées ; statistiques de colonnes (minimum, maximum, nombre) limitées au pays."""
+    """Storage statistics refused; column statistics (minimum, maximum, count) limited to the country."""
     _, t, r = cas
     for k in t["pays"].ClePays:
         x = t["livraisons"][t["livraisons"].ClePays == k]
@@ -413,7 +413,7 @@ def test_chemins_detournes_fermes(cas):
 
 
 def _rangs(r):
-    """Origine déduite des dépendances : tout ce qui lit un seuil, un taux ou un résultat de l'étude est SIMULÉ."""
+    """Origin worked out from dependencies: anything that reads a threshold, a rate or a study result is SIMULÉ."""
     liens = {}
     for m, genre, tb, o in r["dependances"]["lignes"]:
         liens.setdefault(m, set()).add((genre, tb, o))
@@ -438,7 +438,7 @@ def test_provenance(cas):
 
 
 def test_demo_inventee():
-    """Aucun nom, aucune ligne et aucun résultat réel dans demo/, et des fichiers identiques à chaque fabrication."""
+    """No real name, line or result in demo/, and the files come out identical every time."""
     textes = "\n".join(f.read_text(encoding="utf-8") for f in pb.DOSSIERS["demo"].glob("*.csv"))
     assert not re.search(r"0\.0063|0\.0046|0\.0075|0\.0059|USAID|SCMS|private-user", textes)
     for nom, x in pb.demo().items():
@@ -451,7 +451,7 @@ def test_demo_inventee():
 
 
 def test_pages_du_rapport():
-    """Trois pages, cinq visuels de données au plus, champs existants, titres écrits par des mesures, couleurs choisies."""
+    """Three pages, at most five data visuals, fields that exist, titles written by measures, chosen colours."""
     texte = (dn.RACINE / "powerbi" / "RebateGuard.Report" / "report.json").read_text(encoding="utf-8")
     champs = {}
     for f in (pb.MODELE / "tables").glob("*.tmdl"):

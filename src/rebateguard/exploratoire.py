@@ -1,6 +1,12 @@
-"""Analyses « exploratoires, après verdict ». Aucune ne modifie le verdict : critère d'arrêt atteint, 0,63 %.
+""""Exploratory, after the verdict" analyses. None of them changes the verdict: stopping rule reached, 0.63%.
 
-python -m rebateguard.exploratoire [equite | rentabilite | information | prix | cas | reperes | suivi]
+python -m rebateguard.exploratoire [equite 
+ rentabilite 
+ information 
+ prix 
+ cas 
+ reperes 
+ suivi]
 """
 import sys
 
@@ -25,12 +31,12 @@ def ecrire(t, nom):
 
 
 def regle_a(c):
-    """Parts de A, identiques pour toutes les grilles."""
+    """A's shares, the same for every grid."""
     return mo.regle_simple(c.pb.volumes.mean(0), c.pb.base.mean(0), c.pb.prix, c.pb.admis, c.capacite)
 
 
 def facture(c, q, taux, prix):
-    """Coût de quantités données : (net, brut, remises par fabricant, cumuls, paliers)."""
+    """Cost of given quantities: (net, gross, discounts by manufacturer, totals, tiers)."""
     cumul = c.reel["base"] + (q * np.nan_to_num(prix)).sum(0)
     r = mo.remise(cumul, c.pb.seuils, taux)
     return {"net": cumul.sum() - r.sum(), "brut": cumul.sum(), "remise": r, "cumul": cumul,
@@ -38,12 +44,12 @@ def facture(c, q, taux, prix):
 
 
 def ramener(c, q, capacite):
-    """Variante (a) : déplace le moins de valeur possible pour que A respecte capacités et part maximale."""
+    """Variant (a): moves as little value as possible so that A respects capacities and the maximum share."""
     p, v = np.nan_to_num(c.pb.prix), c.reel["volume"]
     nu, nf = p.shape
     n = nu * nf
     prix = p.ravel()
-    # Variables : ajouts puis retraits, en quantité, par produit et fabricant
+    # Variables: additions then removals, in quantity, by product and manufacturer
     somme = np.kron(np.eye(nu), np.ones(nf))
     depense = np.hstack([np.diag(p[u]) for u in range(nu)])
     a_ub = np.vstack([np.hstack([depense, -depense]), np.hstack([np.eye(n), -np.eye(n)])])
@@ -58,7 +64,7 @@ def ramener(c, q, capacite):
 
 
 def plafond(c, taux, prix=None, capacite=None, part=mo.PART_MAX):
-    """Entrées de la décision qui connaît les vrais volumes. Par défaut, celle du verdict."""
+    """Inputs of the decision that knows the real volumes. By default, the one behind the verdict."""
     prix = c.pb.prix if prix is None else prix
     if capacite is None:
         k = mo.relever(c.reel["volume"], c.reel["base"], prix, c.pb.admis, c.capacite)
@@ -68,7 +74,7 @@ def plafond(c, taux, prix=None, capacite=None, part=mo.PART_MAX):
 
 
 def equite(cas):
-    """Plafond officiel, variantes (a) et (b), et passage de A au plafond, dont la somme est exacte."""
+    """Official "ceiling", variants (a) and (b), and the steps from A to the "ceiling", which add up exactly."""
     cles, taches = [], []
     for c in cas:
         x = regle_a(c)
@@ -98,13 +104,13 @@ def equite(cas):
             "annee": c.annee, "grille": g, "cout_A": a["net"], "plafond": p["net"], "gain_officiel": a["net"] - p["net"],
             "cout_A_ramenee": a2["net"], "gain_a": a2["net"] - p["net"], "plafond_large": b["net"],
             "gain_b": a["net"] - b["net"],
-            # Passage de A au plafond officiel
+            # From A to the official "ceiling"
             "effet_prix_de_base": a0["brut"] - b0["brut"], "effet_remises": b0["remise"].sum() - a0["remise"].sum(),
             "effet_capacites": b0["net"] - p0["net"],
             "effet_prix_changes": (a["net"] - a0["net"]) - (p["net"] - p0["net"]),
             "dont_changes_avant_remise": (a["brut"] - a0["brut"]) - (p["brut"] - p0["brut"]),
             "dont_changes_remises": (p["remise"] - p0["remise"]).sum() - (a["remise"] - a0["remise"]).sum(),
-            # À prix, volumes et contraintes identiques : jamais négatif
+            # Same prices, volumes and constraints: never negative
             "test_a": a20["net"] - p0["net"], "test_b": a0["net"] - b0["net"], "test_c": a["net"] - f(qr, reel)["net"],
             "valeur_deplacee": np.maximum(qa2 - qa, 0).ravel() @ np.nan_to_num(dec).ravel(),
             "depassement_A": np.maximum(a0["cumul"] - c.capacite, 0).sum(),
@@ -139,12 +145,12 @@ def _equite(cas):
               "dont_changes_avant_remise", "dont_changes_remises", "plafond", "residu"]] / 1e6).round(3).to_string())
     print((m[["test_a", "test_b", "test_c", "valeur_deplacee", "depassement_A", "arbitrable_A"]] / 1e6).round(3).to_string())
     if not ok:
-        raise SystemExit("ARRÊT : à prix, volumes et contraintes identiques, le plafond coûte plus que A.")
-    print("Test d'équité : le plafond coûte au plus autant que A dans tous les cas.")
+        raise SystemExit("STOP: with the same prices, volumes and constraints, the 'ceiling' costs more than A.")
+    print("Fairness test: the 'ceiling' never costs more than A.")
 
 
 def _rentabilite(cas, facteurs=(0.5, 1, 1.2, 1.3, 1.4, 1.5, 2, 3)):
-    """Plafond officiel avec la grille centrale multipliée. Une courbe, pas un nouveau verdict."""
+    """Official "ceiling" with the central grid scaled up or down. A curve, not a new verdict."""
     cles = [(c, m) for c in cas for m in facteurs]
     r = calcul.lancer([plafond(c, m * np.array(calcul.GRILLES["centrale"])) for c, m in cles])
     t = []
@@ -159,7 +165,7 @@ def _rentabilite(cas, facteurs=(0.5, 1, 1.2, 1.3, 1.4, 1.5, 2, 3)):
 
 
 def _information(cas):
-    """Valeur de connaître les volumes, les prix, ou les deux. Personne ne connaît les prix futurs."""
+    """What it's worth to know the volumes, the prices, or both. Nobody knows future prices."""
     cles, taches = [], []
     for c in cas:
         v, b = c.pb.volumes.mean(0), c.pb.base.mean(0)
@@ -187,7 +193,7 @@ def _information(cas):
 
 
 def _prix(cas):
-    """Gains recalculés après correction des biais de prix estimés mesurés aux contrôles 7a et 7b."""
+    """Savings recalculated after correcting the estimated-price biases measured in checks 7a and 7b."""
     t = pd.read_csv(rg.SORTIE / "controle_7.csv", sep=";", decimal=",").set_index("groupe")["biais_pondere_%"] / 100
     d = {k: v for k, v in etude.decider(cas, etude.GRILLES, calcul.PRINCIPAL).items() if k[1] == "centrale"}
     parfaits = calcul.lancer([plafond(c, calcul.GRILLES["centrale"]) for c in cas])
@@ -211,7 +217,7 @@ def _prix(cas):
 
 
 def _cas(cas):
-    """Trois cas réels. Un cas : un produit et une année, tous les autres choix étant ceux du plafond."""
+    """Three real cases. A case is one product in one year, with every other choice taken from the "ceiling"."""
     taux, tous = calcul.GRILLES["centrale"], []
     r = calcul.lancer([plafond(c, taux) for c in cas])
     for c, (x, _, _) in zip(cas, r, strict=True):
@@ -248,13 +254,13 @@ def _cas(cas):
             d[f"cout_{s}"] = cumul - d[f"remise_{s}"]
         assert np.isclose(d.cout_A.sum() - d.cout_plafond.sum(), z.gain, atol=1e-3)
         ecrire(d.assign(annee=z.annee, produit=z.produit), f"cas_{nom}")
-        print(f"\n{nom} : {z.annee}, {z.produit}, gain {z.gain:,.0f} $, valeur {z.valeur:,.0f} $")
+        print(f"\n{nom}: {z.annee}, {z.produit}, saving ${z.gain:,.0f}, value ${z.valeur:,.0f}")
         utile = d.admissible | (d.cout_A != d.cout_plafond)
         print(d[utile].T.to_string())
 
 
 def _reperes(cas):
-    """Dénominateurs, biais de prévision par année et origine de ce biais."""
+    """Denominators, forecast bias by year and where that bias comes from."""
     x, p = rg.lignes(), rg.parametres()
     t = []
     for c in cas:
@@ -283,7 +289,7 @@ def _reperes(cas):
 
 
 def _suivi(cas):
-    """Paliers visés et obtenus par B, C et le plafond, contrat par contrat, là où C surprend."""
+    """Tiers aimed for and reached by B, C and the "ceiling", contract by contract, where C is surprising."""
     d, t = etude.decider(cas, etude.GRILLES, calcul.PRINCIPAL), []
     for c in cas:
         for g in ("centrale", "forte"):
@@ -306,18 +312,18 @@ def _suivi(cas):
 
 
 def _retraits_b(cas):
-    """Contrôle 9a appliqué à B : sans un pays, un produit ou un fabricant."""
+    """Check 9a applied to B: without a country, a product or a manufacturer."""
     x, p = rg.lignes(), rg.parametres()
     d = etude.decider(cas, ("centrale",), calcul.PRINCIPAL, "B")
     t = ecrire(etude.retraits(x, cas, d, p, strategie="B"), "controle_9a_B")
     print(t[t.nature != "pays"].round(3).to_string())
     z = t[t.nature == "pays"].sort_values("gain_%")
     print(pd.concat([z.head(5), z.tail(3)]).round(3).to_string())
-    print("signes changés :", t[t["gain_%"] < 0].retire.tolist())
+    print("sign changes:", t[t["gain_%"] < 0].retire.tolist())
 
 
 def _part_estimee(cas):
-    """Part de l'effet des prix qui repose sur des prix estimés, et achats estimés selon l'information connue."""
+    """Share of the price effect that rests on estimated prices, and estimated purchases by information known."""
     z = pd.read_csv(SORTIE / "effet_prix_detail.csv", sep=";", decimal=",")
     z["estime"] = z.estime.astype(str).eq("True")
     a = z[z.nature == "achats"]
@@ -344,7 +350,7 @@ def _part_estimee(cas):
 
 
 def _evolution_prix(cas):
-    """Évolution annuelle des prix observés, à produit et fabricant identiques, entre N-1 et N."""
+    """Yearly change in observed prices, for the same product and manufacturer, between N-1 and N."""
     x = rg.lignes()
     p = pr._prix_annuels(x)
     achats = x[x.libre].groupby(["produit", "fabricant", "annee"]).valeur.sum().unstack("annee")

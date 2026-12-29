@@ -1,4 +1,4 @@
-"""Extrait la liste FDA PEPFAR : couples produit-fabricant et date de disponibilité. Sensibilité seulement."""
+"""Extracts the FDA PEPFAR list: product-manufacturer pairs and availability date. Sensitivity only."""
 import re
 
 import pandas as pd
@@ -7,7 +7,7 @@ from lxml import html
 from rebateguard import donnees as dn
 
 PAGE = dn.RACINE / "data" / "external" / "fda_2026-12-29" / "base_pepfar.html"
-DELAI = pd.Timedelta(days=30)  # date de mise en ligne inconnue : marge de prudence
+DELAI = pd.Timedelta(days=30)  # we don't know when it went online: safety margin
 FABRICANTS = {"aurobindo": "Aurobindo", "cipla": "Cipla", "emcure": "Emcure", "hetero": "Hetero",
               "macleods": "Macleods", "micro labs": "Micro Labs", "mylan": "Mylan (ex-Matrix)",
               "matrix": "Mylan (ex-Matrix)", "ranbaxy": "Ranbaxy", "sun pharma": "Ranbaxy", "strides": "Strides",
@@ -35,7 +35,7 @@ def _nombres(t):
 
 
 def _dosages(t, n_molecules):
-    """Dosages possibles. Une virgule sépare des variantes d'un même produit."""
+    """Possible dosages. A comma separates variants of the same product."""
     if n_molecules == 1:
         return [[n] for n in _nombres(t)]
     return [_nombres(x) for x in re.split(r",|;| and (?=\d+\s*mg\s*/)", t)] + [_nombres(t)]
@@ -57,7 +57,7 @@ def charger(page=PAGE):
 
 
 def rattacher(liste, d):
-    """Couples (produit, fabricant) des données ayant une autorisation, avec leur première date de disponibilité."""
+    """(product, manufacturer) pairs in the data that have an approval, with their first availability date."""
     x = d[(d.groupe_produit == "ARV") & ~d.marque_proprietaire].drop_duplicates("produit")
     lignes = []
     for r in x.itertuples():

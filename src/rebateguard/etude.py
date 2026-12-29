@@ -1,4 +1,4 @@
-"""Décisions et gains d'une liste d'années. Utilisé en réglage (2009-2012) puis, une seule fois, au test final."""
+"""Decisions and savings for a list of years. Used for tuning (2009-2012), then just once for the final test."""
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -22,7 +22,7 @@ class Cas:
     pas: int
     capacite: np.ndarray
     reel: dict
-    juge: pr.Probleme     # 2 000 nouveaux scénarios, pour les pires cas
+    juge: pr.Probleme     # 2,000 fresh scenarios, for the worst cases
 
 
 def construire(x, annees, p, options=None):
@@ -36,7 +36,7 @@ def construire(x, annees, p, options=None):
 
 
 def decider(cas, grilles, budget, strategies="BCD"):
-    """{(année, grille, stratégie): (parts, écart prouvé)}. La réalité de N n'est jamais transmise."""
+    """{(year, grid, strategy): (shares, proven gap)}. What really happened in N is never passed in."""
     cles = [(c, g, s) for c in cas for g in grilles for s in strategies]
     r = calcul.lancer([rg.tache(c.pb, c.capacite, g, s, budget) for c, g, s in cles])
     d = {(c.annee, g, s): (x, e) for (c, g, s), (x, _, e) in zip(cles, r, strict=True)}
@@ -54,7 +54,7 @@ def evaluer(c, x, grille, prix=None, capacite=None):
 
 
 def mesurer(cas, decisions, prix=None):
-    """Une ligne par année, grille et stratégie. `prix` : table d'évaluation de remplacement, par année."""
+    """One row per year, grid and strategy. `prix`: replacement evaluation table, by year."""
     t = []
     for c in cas:
         v, b, p = c.pb.volumes.mean(0), c.pb.base.mean(0), c.pb.prix
@@ -81,9 +81,9 @@ def mesurer(cas, decisions, prix=None):
 
 
 def plafonds(cas, grilles):
-    """Décision qui connaît les vrais volumes : 1 au prix de décision (critère d'arrêt), 2 au prix d'évaluation.
+    """Decision that knows the real volumes: 1 at decision prices (stopping criterion), 2 at evaluation prices.
 
-    Les capacités sont relevées si besoin, car elles peuvent être impossibles à tenir au volume réel.
+    Capacities are raised if needed, because they may be impossible to meet at the real volume.
     """
     cles, taches = [], []
     for c in cas:
@@ -104,14 +104,14 @@ def plafonds(cas, grilles):
 
 
 def avec_cumul(t, cles):
-    """Ajoute la ligne « cumul » et le gain face à A."""
+    """Adds the "cumul" (total) row and the saving against A."""
     s = t.groupby(cles, as_index=False, sort=False)[["net_A", "net"]].sum().assign(annee="cumul")
     t = pd.concat([t, s], ignore_index=True)
     return t.assign(**{"gain_M$": (t.net_A - t.net) / 1e6, "gain_%": 100 * (1 - t.net / t.net_A)})
 
 
 def gains(m, reference="A"):
-    """Gain face à la référence, par année et cumulé, avec sa décomposition exacte."""
+    """Saving against the reference, by year and in total, with its exact breakdown."""
     sommes = ["net", "brut", "remise", "bloque", "estime", "promis", "scenarios", "pires", "net_prix_decision",
               "paliers_vises", "paliers_atteints", "paliers_manques", "contrats", "remise_petits", "total", "arbitre"]
     cumul = m.groupby(["grille", "strategie"], as_index=False, sort=False)[sommes].sum().assign(annee="cumul")
@@ -142,7 +142,7 @@ def gains(m, reference="A"):
 
 
 def sensibilites(d, annees, p, budget=calcul.SENSIBILITE, derniere_annee=None):
-    """Une modification à la fois, grille centrale. `d` : données rattachées. `derniere_annee` : dernière lue."""
+    """One change at a time, central grid. `d`: matched data. `derniere_annee`: last year read."""
     liste = fda.rattacher(fda.charger(), d)
     variantes = {"Direct Drop seul": pr.Options(direct_seul=True), "Même pays": pr.Options(meme_pays=True),
                  "Seuils en dollars": pr.Options(seuils_dollars=True), "FDA": pr.Options(fda=liste),
@@ -151,18 +151,18 @@ def sensibilites(d, annees, p, budget=calcul.SENSIBILITE, derniere_annee=None):
                  "OMS 30 %": pr.Options(oms=0.30)}
     t = []
     for nom, o in variantes.items():
-        # Décalage de 6 mois : l'année N demande les livraisons d'entrepôt de janvier à juin N+1
+        # 6-month shift: year N needs the warehouse deliveries from January to June of N+1
         retenues = [a for a in annees if not o.decalage or a < derniere_annee]
         cas = construire(pr.lignes_utiles(d, o), retenues, p, o)
-        # « Même pays » : jusqu'à 94 décisions au lieu de 20. C et D dépassent le temps permis, seule B est calculée
+        # "Same country": up to 94 decisions instead of 20. C and D run out of time, so only B is calculated
         d_ = decider(cas, ["centrale"], budget, "B" if o.meme_pays else "BCD")
         t.append(gains(mesurer(cas, d_)).assign(sensibilite=nom))
-        print("  sensibilité terminée :", nom, flush=True)
+        print("  sensitivity done:", nom, flush=True)
     return pd.concat(t, ignore_index=True)
 
 
 def prix_estimes(cas, decisions):
-    """Prix d'évaluation estimés, et eux seuls, à ± 5 %. Décisions inchangées."""
+    """Estimated evaluation prices, and only those, at ± 5%. Decisions unchanged."""
     d = {k: v for k, v in decisions.items() if k[1] == "centrale"}
     return pd.concat([gains(mesurer(cas, d, {c.annee: c.reel["prix"] * np.where(c.reel["estime"], f, 1.0)
                                              for c in cas})).assign(sensibilite=f"Prix estimés {n}")
@@ -170,7 +170,7 @@ def prix_estimes(cas, decisions):
 
 
 def decision_parfaite(cas, decisions):
-    """8a : optimum aux vrais volumes et prix d'évaluation, avec des limites couvrant toutes les stratégies."""
+    """8a: optimum at the real volumes and evaluation prices, with limits wide enough for every strategy."""
     groupes = {}
     for (a, g, s), (x, _) in decisions.items():
         c = next(c for c in cas if c.annee == a)
@@ -193,7 +193,7 @@ def decision_parfaite(cas, decisions):
 
 
 def decomposer(cas, decisions, reference="A", strategie="C"):
-    """8b : gain par produit (prix avant remise) et par fabricant (remise). Leur somme doit égaler le total."""
+    """8b: saving by product (price before discount) and by manufacturer (discount). They must add up to the total."""
     t = []
     for c in cas:
         for g in sorted({g for a, g, _ in decisions if a == c.annee}):
@@ -217,7 +217,7 @@ def _net(c, d, x, taux, **k):
 
 
 def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE, strategie="C"):
-    """9a : sans un pays, sans un des 10 plus gros produits (parts gardées), sans un fabricant (décisions refaites)."""
+    """9a: without a country, without one of the 10 biggest products (shares kept), without a manufacturer (decisions redone)."""
     pays, det = _details(x, cas, p)
     taux, t = calcul.GRILLES[grille], []
     parts = {c.annee: [decisions[c.annee, grille, s][0] for s in ("A", strategie)] for c in cas}
@@ -235,7 +235,7 @@ def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE,
     for n in valeur.nlargest(10).index:
         ajouter("produit", n, [[_net(c, det[c.annee], z, taux, sans=c.pb.produits.index(n) if n in c.pb.produits
                                      else None) for z in parts[c.annee]] for c in cas])
-    # Fabricant retiré : ses volumes vont ailleurs ; un produit sans second fabricant sort de la comparaison
+    # Manufacturer removed: its volumes go elsewhere; a product with no second manufacturer leaves the comparison
     essais = []
     for n in sorted(set().union(*(c.pb.fabricants for c in cas))):
         for c in cas:
@@ -260,7 +260,7 @@ def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE,
 
 
 def reechantillonner(x, cas, decisions, p, grille="centrale", tirages=2000, graine=2026):
-    """9b : pays tirés avec remise, les mêmes pour toutes les années et stratégies. Seuils recalculés."""
+    """9b: countries drawn with replacement, the same ones for every year and strategy. Thresholds recalculated."""
     pays, det = _details(x, cas, p)
     rng, taux, t = np.random.default_rng(graine), calcul.GRILLES[grille], []
     for _ in range(tirages):

@@ -1,4 +1,4 @@
-"""Vérifie le plafond 1 par le calcul indépendant et montre d'où il vient. N'évalue ni B, ni C, ni D."""
+"""Checks "ceiling" 1 with the independent calculation and shows where it comes from. Doesn't evaluate B, C or D."""
 import numpy as np
 import pandas as pd
 
@@ -16,7 +16,7 @@ for c in etude.construire(x, rg.ANNEES, p):
     a = mo.regle_simple(c.pb.volumes.mean(0), c.pb.base.mean(0), c.pb.prix, c.pb.admis, c.capacite)
     for g in etude.GRILLES:
         taux = calcul.GRILLES[g]
-        # Mêmes entrées que `etude.plafonds` : résultat repris du cache
+        # Same inputs as `etude.plafonds`: result taken from the cache
         z = calcul.lancer([((v, b, c.pb.prix, c.pb.admis, c.pb.seuils, taux, c.capacite * (1 + 0.1 * k)),
                             {"ecart": 1e-4, "temps": 1200})])[0][0]
         libre = np.full(len(b), np.inf)

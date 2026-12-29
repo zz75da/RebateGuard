@@ -1,7 +1,9 @@
-"""Prépare les fichiers lus par le modèle Power BI, et recalcule chaque mesure en Python pour le rapprochement.
+"""Prepares the files the Power BI model reads, and recalculates each measure in Python to compare.
 
-python -m rebateguard.powerbi demo   -> demo/powerbi     (inventé, public)
-python -m rebateguard.powerbi reel   -> outputs/powerbi  (réel jusqu'en 2012, hors Git)
+python -m rebateguard.powerbi demo   -> demo/powerbi     (made up, public)
+python -m rebateguard.powerbi reel   -> outputs/powerbi  (real data up to 2012, not in Git)
+
+The values written to the files stay in French, like the report.
 """
 
 import datetime as dt
@@ -24,7 +26,7 @@ CIRCUITS = pd.DataFrame([("Direct Drop", "Livraison directe : fabricant, transpo
                          ("From RDC", "Entrepôt : ne pas attribuer au fabricant")], columns=["Circuit", "Retard à attribuer à"])
 TAUX = calcul.GRILLES["centrale"][1:]
 LIGNES_MIN = 30
-# Mesure affichée -> rang d'origine avec de vraies données (1 = SIMULÉ ... 4 = CALCULÉ)
+# Measure shown -> origin rank with real data (1 = SIMULÉ ... 4 = CALCULÉ)
 PROVENANCE = {
     "Achats": 4, "Achats année précédente": 4, "Variation": 4, "Variation %": 4, "Quantité": 4, "Prix moyen": 4,
     "Part du fabricant": 4, "Concentration": 4, "Fabricants équivalents": 4, "Part du premier fabricant": 4,
@@ -40,7 +42,7 @@ def _provenance():
 
 
 def _paliers(contrats):
-    """Trois paliers par fabricant et par année : 1, 1,2 et 1,5 fois l'année précédente."""
+    """Three tiers per manufacturer and year: 1, 1.2 and 1.5 times the year before."""
     return pd.DataFrame([(f, a, k + 1, round(float(s), 2), TAUX[k]) for f, a, seuils in contrats for k, s in enumerate(seuils)],
                         columns=["CleFabricant", "Annee", "Palier", "Seuil", "Taux"])
 
@@ -48,7 +50,7 @@ def _paliers(contrats):
 def reel():
     d = dn.rattacher(dn.charger())
     if d.annee.max() > 2012:
-        raise ValueError("2013-2014 sont fermées")
+        raise ValueError("2013-2014 are closed")
     cle = {c: {v: i + 1 for i, v in enumerate(sorted(d[c].unique()))} for c in ("produit", "fabricant", "pays")}
     liv = pd.DataFrame({"Id": d.id, "DateLivraison": d.date_livraison.dt.date, "DatePrevue": d.date_prevue.dt.date,
                         "CleProduit": d.produit.map(cle["produit"]), "CleFabricant": d.fabricant.map(cle["fabricant"]),
@@ -74,7 +76,7 @@ def reel():
 
 
 def demo():
-    """Données entièrement inventées, toujours identiques. Les pays et les fabricants n'existent pas."""
+    """Entirely made-up data, always the same. The countries and manufacturers don't exist."""
     g = np.random.default_rng(20261229)
     pays = ["Lumia", "Nordia", "Ostrie", "Sudéa", "Valoria"]
     fabricants = ["Alpha", "Bêta", "Delta", "Epsilon", "Gamma"]
@@ -129,7 +131,7 @@ SOURCES = {"demo": "Démonstration", "reel": "Réel"}
 
 
 def interroger(lots, projet=PROJET):
-    """Ouvre une copie du projet dans Power BI Desktop et exécute, par source, des requêtes (nom, connexion, dax)."""
+    """Opens a copy of the project in Power BI Desktop and runs queries (name, connection, dax) for each source."""
     with tempfile.TemporaryDirectory() as t:
         entree, sortie = Path(t) / "demande.json", Path(t) / "reponse.json"
         cas = [{"nom": q, "parametres": {"DossierProjet": str(dn.RACINE), "SourceDonnees": SOURCES[q]},
@@ -138,7 +140,7 @@ def interroger(lots, projet=PROJET):
         r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(dn.RACINE / "outils" / "powerbi.ps1"),
                             str(entree), str(sortie)], check=False, capture_output=True, timeout=240)
         if not sortie.exists():
-            raise RuntimeError("Power BI Desktop a refusé le projet : " + r.stderr.decode("cp850", "replace"))
+            raise RuntimeError("Power BI Desktop rejected the project: " + r.stderr.decode("cp850", "replace"))
         return {c["nom"]: {x["nom"]: x for x in c["requetes"]} for c in json.loads(sortie.read_text(encoding="utf-8-sig"))["cas"]}
 
 

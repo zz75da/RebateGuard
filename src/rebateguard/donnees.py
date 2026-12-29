@@ -1,4 +1,4 @@
-"""Ingestion, typage et contrôles. Aucune ligne n'est supprimée : les anomalies sont signalées et journalisées."""
+"""Loading, typing and checks. No line is dropped: anomalies are flagged and logged."""
 from pathlib import Path
 
 import pandas as pd
@@ -6,9 +6,9 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parents[2]
 BRUT = RACINE / "data" / "raw" / "SCMS_Delivery_History_Dataset_20150929.csv"
 REFERENCE = RACINE / "data" / "reference"
-ANNEE_MAX = 2012  # 2013 et après restent fermées jusqu'au test unique (phase 2C)
-PRIX_SYMBOLIQUE = 0.01  # prix du pack au plus égal à ce montant : don ou prix nominal
-SEUIL_PRIX_ATYPIQUE = 5  # rapport à la médiane du produit la même année
+ANNEE_MAX = 2012  # 2013 and later stay closed until the one-off test (phase 2C)
+PRIX_SYMBOLIQUE = 0.01  # pack price at or below this amount: donation or nominal price
+SEUIL_PRIX_ATYPIQUE = 5  # ratio to the product's median in the same year
 
 COLONNES = {
     "ID": "id", "Project Code": "projet", "PQ #": "pq", "PO / SO #": "commande", "ASN/DN #": "expedition",
@@ -31,13 +31,13 @@ REPERES = {"lignes": 10324, "colonnes": 33, "valeur_M$": 1627.6, "pays": 43, "de
 
 
 def charger(chemin=BRUT, annee_max=ANNEE_MAX):
-    """Lit le fichier brut et type les colonnes. Le texte d'origine des dates, du poids et du fret est gardé.
+    """Reads the raw file and types the columns. The original text of dates, weight and freight is kept.
 
-    Les lignes postérieures à `annee_max` sont écartées dès la lecture. `None` ouvre toutes les années.
+    Lines after `annee_max` are dropped on reading. `None` opens every year.
     """
     brut = pd.read_csv(chemin, encoding="latin-1", dtype=str, keep_default_na=False)
     if list(brut.columns) != list(COLONNES):
-        raise ValueError("Colonnes inattendues dans le fichier brut")
+        raise ValueError("Unexpected columns in the raw file")
     d = brut.rename(columns=COLONNES)
     if annee_max is not None:
         annee = pd.to_datetime(d["date_livraison"], format="mixed").dt.year
@@ -74,7 +74,7 @@ def mesurer_reperes(d):
 
 
 def controler(d):
-    """Renvoie (journal, lignes signalées). Le journal garde aussi les contrôles sans anomalie."""
+    """Returns (log, flagged lines). The log also keeps the checks that found nothing."""
     ecart = (d.valeur - d.quantite * d.prix_pack).abs()
     normal = d[~d.prix_symbolique]
     ratio = normal.prix_pack / normal.groupby(["produit", "annee"]).prix_pack.transform("median")
@@ -124,11 +124,11 @@ def controler(d):
 
 
 def rattacher(d, reference=REFERENCE):
-    """Ajoute le groupe fournisseur et le fabricant réel ; échoue si un nom manque dans les référentiels."""
+    """Adds the supplier group and the real manufacturer; fails if a name is missing from the matching tables."""
     f = pd.read_csv(reference / "fournisseurs.csv", sep=";", encoding="utf-8-sig").set_index("nom_origine")
     s = pd.read_csv(reference / "sites.csv", sep=";", encoding="utf-8-sig").set_index("site_origine")
     manquants = sorted(set(d.fournisseur[d.direct]) - set(f.index)) + sorted(set(d.site) - set(s.index))
     if manquants or not f.index.is_unique or not s.index.is_unique:
-        raise ValueError(f"Référentiel incomplet ou en double : {manquants}")
+        raise ValueError(f"Matching table incomplete or duplicated: {manquants}")
     return d.assign(groupe=d.fournisseur.map(f.groupe), type_fournisseur=d.fournisseur.map(f.type),
                     fabricant=d.site.map(s.fabricant))

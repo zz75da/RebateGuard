@@ -1,6 +1,7 @@
-"""Seuls réglages permis : prévision, largeur, nombre de scénarios. Aucun gain n'est calculé ici.
+"""The only settings allowed: forecast, spread, number of scenarios. No saving is calculated here.
 
-python -m rebateguard.reglages [prevision | stabilite]
+python -m rebateguard.reglages [prevision 
+ stabilite]
 """
 import json
 import sys
@@ -31,7 +32,7 @@ def ecrire(t, nom):
 
 
 def previsions(x, annee, methode):
-    """Prévu et réel par (produit, pays), pour les produits arbitrables fin N-1, valorisés au prix de décision."""
+    """Planned and actual by (product, country), for products open to choice at the end of N-1, valued at decision prices."""
     h = x[x.annee < annee]
     livres = h[h.libre].groupby("produit").fabricant.nunique()
     produits = sorted(livres[livres >= 2].index)
@@ -67,7 +68,7 @@ def choisir_prevision(x):
 
 
 def couverture(x, methode, largeur, plafonner, n=2000):
-    """Part des volumes réels entre P10 et P90, et distribution du volume total rapporté à la prévision."""
+    """Share of real volumes between P10 and P90, and distribution of total volume against the forecast."""
     dedans, dist = [], []
     for a in ANNEES:
         h = x[x.annee < a]
@@ -91,7 +92,7 @@ def etape_prevision():
     x = lignes()
     erreurs, methode = choisir_prevision(x)
     ecrire(erreurs, "erreurs_prevision")
-    print(erreurs.round(3).to_string(), "\n-> prévision :", methode)
+    print(erreurs.round(3).to_string(), "\n-> forecast:", methode)
     plafonner = False
     while True:
         essais = {g: couverture(x, methode, g, plafonner) for g in LARGEURS}
@@ -99,8 +100,8 @@ def etape_prevision():
         largeur = min(LARGEURS, key=lambda g: abs(taux[g] - 0.8))
         dedans, dist = essais[largeur]
         hors = dist[(dist.volume == "Total") & ~dist.mediane.between(0.9, 1.1)]
-        print("plafonnement", plafonner, "| couverture", {g: round(float(t), 3) for g, t in taux.items()},
-              "| largeur", largeur, "| médianes hors 0,9-1,1 :", hors.annee.tolist())
+        print("capping", plafonner, "| coverage", {g: round(float(t), 3) for g, t in taux.items()},
+              "| spread", largeur, "| medians outside 0.9-1.1:", hors.annee.tolist())
         if plafonner or hors.empty:
             break
         plafonner = True
@@ -116,7 +117,7 @@ def parametres():
 
 
 def probleme(x, annee, p, options=None, graine=None, n=None):
-    """Problème de l'année et relèvement commun des capacités. `x` est coupé à N-1 ici même."""
+    """The year's problem and the shared capacity increase. `x` is cut at N-1 right here."""
     pb = pr.preparer(x[x.annee < annee], annee, p["methode"], p["largeur"], n or p["scenarios"],
                      p["graine"] if graine is None else graine, options, p["plafonner"])
     k = mo.relever(pb.volumes.mean(0), pb.base.mean(0), pb.prix, pb.admis, pb.capacite)

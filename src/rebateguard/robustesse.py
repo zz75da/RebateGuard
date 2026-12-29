@@ -1,6 +1,11 @@
-"""Tests de solidité du plafond, « exploratoires, après verdict ». Cherchent à contredire « moins de 1 % ».
+"""Tests of how solid the "ceiling" is, "exploratory, after the verdict". They try to contradict "less than 1%".
 
-python -m rebateguard.robustesse [pays | annees | prix | constantes | biais | effet_prix]
+python -m rebateguard.robustesse [pays 
+ annees 
+ prix 
+ constantes 
+ biais 
+ effet_prix]
 """
 import itertools
 import sys
@@ -27,7 +32,7 @@ def problemes():
     cas = etude.construire(x, rg.ANNEES, p)
     pays, det = etude._details(x, cas, p)
     bases = {}
-    for c in cas:  # valeur hors arbitrage de N-1, par fabricant et pays : la prévision de l'année N
+    for c in cas:  # N-1 value not open to choice, by manufacturer and country: the forecast for year N
         h = pr._hors_segments(x[x.annee == c.annee - 1], list(zip(c.pb.produits, c.pb.pays, strict=True)))
         bases[c.annee] = h.astype({"valeur": float}).pivot_table(
             index="fabricant", columns="pays", values="valeur", aggfunc="sum", fill_value=0.0).reindex(
@@ -36,7 +41,7 @@ def problemes():
 
 
 def comparer(c, prevu, base_prevue, volume, base, seuils, capacite, part=mo.PART_MAX):
-    """Refait la règle A et le plafond officiel. Renvoie leurs coûts nets."""
+    """Redoes rule A and the official "ceiling". Returns their net costs."""
     pb = c.pb
     kw = {"part_max": part}
     def pas(v, b, cap):
@@ -59,7 +64,7 @@ def comparer(c, prevu, base_prevue, volume, base, seuils, capacite, part=mo.PART
 
 
 def refaire(c, d, base_n1, w):
-    """Une année avec des pays pondérés : volumes, seuils, capacités et décisions sont tous refaits."""
+    """One year with weighted countries: volumes, thresholds, capacities and decisions are all redone."""
     volume, base, seuils, capacite = etude.ev.reponderer(d, 0, w)
     prevu = (d.prevu @ w) / np.nanmean(c.pb.prix, axis=1)
     return comparer(c, prevu, base_n1 @ w, volume, base, seuils, capacite)
@@ -79,7 +84,7 @@ def _tirage(w):
 
 def _lancer(poids):
     with ProcessPoolExecutor(3, initializer=_initialiser) as pool:
-        return np.array(list(pool.map(_tirage, poids, chunksize=4)))  # (tirages, années, A puis plafond)
+        return np.array(list(pool.map(_tirage, poids, chunksize=4)))  # (draws, years, A then "ceiling")
 
 
 def _gain(r):
@@ -100,7 +105,7 @@ def pays(tirages=400):
     poids += [np.bincount(rng.integers(n, size=n), minlength=n).astype(float) for _ in range(tirages)]
     r = _lancer(poids)
     g = _gain(r)
-    print("sans modification :", g[0].round(4), "par année", (100 * (1 - r[0, :, 1] / r[0, :, 0])).round(3))
+    print("unchanged:", g[0].round(4), "by year", (100 * (1 - r[0, :, 1] / r[0, :, 0])).round(3))
     sans = ex.ecrire(pd.DataFrame({"pays_retire": noms, "gain_%": g[1:n + 1]}).sort_values("gain_%"), "robustesse_sans_un_pays")
     print(pd.concat([sans.head(3), sans.tail(5)]).round(3).to_string())
     t = [_resume("Pays tirés au hasard, décisions refaites", g[n + 1:])]
@@ -117,12 +122,12 @@ def annees():
     for nom, gain, cout in (("officiel", "gain_officiel", "cout_A"), ("a", "gain_a", "cout_A_ramenee"),
                             ("b", "gain_b", "cout_A")):
         a, c = e[gain].to_numpy(), e[cout].to_numpy()
-        ecart = a - 0.01 * c  # écart au seuil de 1 %, en dollars
+        ecart = a - 0.01 * c  # distance to the 1% limit, in dollars
         signes = np.array(list(itertools.product((1, -1), repeat=4)))
         t.append({"version": nom, **{f"sans_{y}_%": 100 * (a.sum() - a[i]) / (c.sum() - c[i])
                                     for i, y in enumerate(e.annee)},
                   "annees_sous_1_%": int((ecart < 0).sum()),
-                  # part des 16 combinaisons de signes au moins aussi loin sous 1 % ; minimum possible 1/16
+                  # share of the 16 sign combinations at least as far below 1%; smallest possible 1/16
                   "test_des_signes": np.mean((signes * ecart).sum(1) <= ecart.sum() + 1e-6)})
     print(ex.ecrire(pd.DataFrame(t), "robustesse_annees").round(3).to_string())
 
@@ -133,7 +138,7 @@ def _erreurs():
 
 
 def prix(tirages=2000):
-    """Chaque prix estimé est divisé par une erreur tirée parmi celles mesurées. Décisions inchangées."""
+    """Each estimated price is divided by an error drawn from those measured. Decisions unchanged."""
     cas, e, rng = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres()), _erreurs(), np.random.default_rng(GRAINE)
     parts = calcul.lancer([ex.plafond(c, TAUX) for c in cas])
     g = {"toutes erreurs": [], "erreurs selon le rang de prix": []}
@@ -154,7 +159,7 @@ def prix(tirages=2000):
 
 
 def constantes():
-    """Constantes arbitraires modifiées ensemble : part maximale, hausse de capacité, seuils."""
+    """Arbitrary constants changed together: maximum share, capacity increase, thresholds."""
     cas, noms, det, bases = problemes()
     un, t = np.ones(len(noms)), []
     for part, hausse, multiples in itertools.product((0.6, 0.7, 0.8), (1.4, 1.6, 2.0, 5.0),
@@ -172,11 +177,11 @@ def constantes():
                   "gain_%": 100 * (1 - s[1] / s[0])})
     t = ex.ecrire(pd.DataFrame(t), "robustesse_constantes")
     print(t.pivot(index=["part_max", "seuils"], columns="hausse_max", values="gain_%").round(2).to_string())
-    print("combinaisons sous 1 % :", int((t["gain_%"] < SEUIL).sum()), "sur", len(t))
+    print("combinations under 1%:", int((t["gain_%"] < SEUIL).sum()), "out of", len(t))
 
 
 def biais(tirages=5000):
-    """Solidité des biais de prix 7a et 7b : produits tirés entiers, puis étiquettes « moins cher » mélangées."""
+    """How solid price biases 7a and 7b are: whole products drawn, then "cheapest" labels shuffled."""
     e, rng = _erreurs(), np.random.default_rng(GRAINE)
     groupes = [z for _, z in e.groupby("produit")]
     def mesures(z):
@@ -195,7 +200,7 @@ def biais(tirages=5000):
 
 
 def effet_prix():
-    """Effet des prix qui changent, à capacités égales (variante b) et officiel : par produit, fabricant, estimation."""
+    """Effect of prices changing, with equal capacities (variant b) and official: by product, manufacturer, estimate."""
     cas, cellules, etapes = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres()), [], []
     for c in cas:
         qa = etude.evaluer(c, ex.regle_a(c), "centrale")["quantites"]
@@ -233,7 +238,7 @@ def effet_prix():
     print((z.groupby(["annee", "fabricant"]).effet.sum().unstack() / 1e6).round(2).to_string())
     s = (z[z.nature == "achats"].groupby("produit").effet.sum() / 1e6).sort_values()
     print(pd.concat([s.head(6), s.tail(4)]).round(2).to_string())
-    print("top 5 couples année-fabricant-nature\n", (z.groupby(["annee", "fabricant", "nature"]).effet.sum() / 1e6)
+    print("top 5 year-manufacturer-type combinations\n", (z.groupby(["annee", "fabricant", "nature"]).effet.sum() / 1e6)
           .sort_values().head(8).round(2).to_string())
 
 

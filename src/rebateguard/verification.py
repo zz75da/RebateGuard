@@ -1,13 +1,13 @@
-"""Coût d'une décision réécrit à part, en Python simple, pour contrôler le code principal.
+"""Cost of a decision rewritten separately, in plain Python, to check the main code.
 
-N'importe volontairement aucun autre module du projet : seules les règles du protocole sont communes.
+Deliberately imports no other module of the project: only the protocol's rules are shared.
 """
 from collections import defaultdict
 from statistics import mean, median
 
 
 def _prix(lignes):
-    """(produit, fabricant, année) -> prix moyen. Distributeurs seulement à défaut d'autre vente."""
+    """(product, manufacturer, year) -> average price. Distributors only if there's no other sale."""
     s = defaultdict(lambda: [0.0, 0.0])
     for r in lignes:
         if r["libre"]:
@@ -15,7 +15,7 @@ def _prix(lignes):
             c[0] += r["valeur"]
             c[1] += r["quantite"]
     prix = {}
-    for dist in (True, False):  # les ventes hors distributeur écrasent les autres
+    for dist in (True, False):  # non-distributor sales overwrite the others
         prix.update({cle[:3]: v / q for cle, (v, q) in s.items() if cle[3] == dist})
     return prix
 
@@ -26,15 +26,15 @@ def _hausse(prix, produit, a):
 
 
 def cout(lignes, annee, parts, pas, taux):
-    """Coût net de `parts` {(produit, fabricant): part} en `annee`, à partir des lignes brutes du périmètre.
+    """Net cost of `parts` {(product, manufacturer): share} in `annee`, from the raw lines in scope.
 
-    `pas` : nombre de relèvements de 10 % de la capacité. Renvoie (coût net, produits, fabricants attendus).
+    `pas`: number of 10% capacity increases. Returns (net cost, expected products, expected manufacturers).
     """
     passe = [r for r in lignes if r["annee"] < annee]
     present = [r for r in lignes if r["annee"] == annee]
     avant = [r for r in passe if r["annee"] == annee - 1]
 
-    # Qui peut vendre quoi, et que prévoit-on (dernière année) ?
+    # Who can sell what, and what's the forecast (last year)?
     vendeurs, prevu = defaultdict(set), defaultdict(float)
     for r in passe:
         if r["libre"]:
@@ -45,7 +45,7 @@ def cout(lignes, annee, parts, pas, taux):
     produits = {p for p, f in vendeurs.items() if len(f) >= 2 and prevu[p] > 0}
     fabricants = {f for p in produits for f in vendeurs[p]}
 
-    # Prix de décision puis prix d'évaluation
+    # Decision prices, then evaluation prices
     anciens = _prix(passe)
     recents = _prix(avant + present)
     decision, evaluation = {}, {}
@@ -58,13 +58,13 @@ def cout(lignes, annee, parts, pas, taux):
             decision[p, f] = v
             evaluation[p, f] = recents.get((p, f, annee), v * _hausse(recents, p, annee))
 
-    # Seuils et capacités
+    # Thresholds and capacities
     cumul_avant = {f: sum(r["valeur"] for r in avant if r["fabricant"] == f) for f in fabricants}
     total_avant = sum(r["valeur"] for r in avant)
     depense = sum(prevu[p] * mean(decision[p, f] for f in vendeurs[p]) for p in produits)
     capacite = {f: max(1.6 * cumul_avant[f], 0.05 * depense) * (1 + 0.1 * pas) for f in fabricants}
 
-    # Volumes réels : ce qui suit la décision, et ce qui est repris à l'identique
+    # Real volumes: what follows the decision, and what is copied as is
     volume, base = defaultdict(float), defaultdict(float)
     for r in present:
         if r["libre"] and r["produit"] in produits:
@@ -72,7 +72,7 @@ def cout(lignes, annee, parts, pas, taux):
         elif r["fabricant"] in fabricants:
             base[r["fabricant"]] += r["valeur"]
 
-    # Dépassements de capacité, au prix de décision
+    # Capacity overruns, at decision prices
     q = {c: volume[c[0]] * parts.get(c, 0.0) for c in decision}
     retire, place = {}, {}
     for f in fabricants:
@@ -94,7 +94,7 @@ def cout(lignes, annee, parts, pas, taux):
             for c in siens:
                 q[c] += retire[c] * reste / retire_p
 
-    # Paliers et remises sur tout le cumul de l'année, au prix d'évaluation
+    # Tiers and discounts on the whole yearly total, at evaluation prices
     net = 0.0
     for f in fabricants:
         cumul = base[f] + sum(q[c] * evaluation[c] for c in q if c[1] == f)

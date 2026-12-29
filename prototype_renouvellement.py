@@ -1,11 +1,11 @@
-"""Prototype : allocation de volumes d'un groupement d'achat avec remises de fin d'annee par paliers.
+"""Prototype: splitting a buying group's volumes when suppliers give tiered year-end discounts.
 
-DONNEES 100 % SYNTHETIQUES. Compare trois facons de decider, sur plusieurs marches fictifs :
-  A. regle simple : 70 % au fournisseur a la meilleure remise affichee, 30 % au suivant
-  B. optimisation sur le volume MOYEN prevu
-  C. optimisation sur de nombreux scenarios de volume (stochastique)
-Toutes sont evaluees sur des volumes jamais vus par les optimiseurs.
-Usage : python prototype_renouvellement.py [nb_marches]
+100% SYNTHETIC DATA. Compares three ways of deciding, on several fictional markets:
+  A. simple rule: 70% to the supplier with the best listed discount, 30% to the next one
+  B. optimisation on the AVERAGE planned volume
+  C. optimisation over many volume scenarios (stochastic)
+All of them are evaluated on volumes the optimisers have never seen.
+Usage: python prototype_renouvellement.py [number_of_markets]
 """
 import sys
 import numpy as np
@@ -13,15 +13,15 @@ import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
-C, S, K = 6, 5, 4            # categories, fournisseurs, paliers
-W_TRAIN, W_TEST = 30, 5000   # scenarios d'optimisation / de test
-MAX_SHARE = 0.70             # au moins deux sources par categorie
+C, S, K = 6, 5, 4            # categories, suppliers, tiers
+W_TRAIN, W_TEST = 30, 5000   # scenarios for optimising / testing
+MAX_SHARE = 0.70             # at least two sources per category
 SD_COMMON, SD_CAT = 0.08, 0.10
 
 
 def market(rng):
-    mean = rng.uniform(5, 30, C)                       # M EUR par categorie
-    price = rng.uniform(0.96, 1.04, (C, S))            # indice de prix avant remise
+    mean = rng.uniform(5, 30, C)                       # EUR M per category
+    price = rng.uniform(0.96, 1.04, (C, S))            # price index before discount
     ref = mean.sum() / S
     thr = np.zeros((S, K))
     thr[:, 1:] = ref * np.array([0.7, 1.1, 1.6]) * rng.uniform(0.8, 1.2, (S, 1))
@@ -37,9 +37,9 @@ def volumes(rng, mean, n):
 
 
 def net_cost(x, vol, price, thr, rate):
-    spend = vol @ (price * x)                          # (scenarios, fournisseurs)
+    spend = vol @ (price * x)                          # (scenarios, suppliers)
     tier = (spend[:, :, None] >= thr[None] - 1e-7).sum(2) - 1
-    return (spend * (1 - rate[np.arange(S), tier])).sum(1)   # remise sur tout le volume
+    return (spend * (1 - rate[np.arange(S), tier])).sum(1)   # discount on the whole volume
 
 
 def simple_rule(price, rate):
@@ -100,7 +100,7 @@ for seed in range(int(sys.argv[1]) if len(sys.argv) > 1 else 20):
     xb, promised, _ = optimise(mean[None], *p)
     xc, _, gap = optimise(train, *p)
     a, b, c = (net_cost(x, test, *p) for x in (xa, xb, xc))
-    q = lambda v: np.sort(v)[-W_TEST // 10:].mean()    # cout moyen des 10 % pires cas
+    q = lambda v: np.sort(v)[-W_TEST // 10:].mean()    # average cost of the 10% worst cases
     rows.append(dict(marche=seed, volume=mean.sum(), A=a.mean(), B=b.mean(), C=c.mean(), B_promis=promised,
                      A_pire=q(a), B_pire=q(b), C_pire=q(c), gap_C=gap))
     print(seed, "ok", flush=True)
@@ -116,5 +116,5 @@ print(d[cols].describe().round(3).to_string())
 boot = np.random.default_rng(0)
 for col in cols[:4]:
     m = [boot.choice(d[col], len(d)).mean() for _ in range(5000)]
-    print(col, "moyenne", round(d[col].mean(), 2), "IC95", np.percentile(m, [2.5, 97.5]).round(2))
-print("C meilleur que B :", (d.C < d.B).sum(), "/", len(d), "| B pire que A :", (d.B > d.A).sum())
+    print(col, "mean", round(d[col].mean(), 2), "95% CI", np.percentile(m, [2.5, 97.5]).round(2))
+print("C better than B:", (d.C < d.B).sum(), "/", len(d), "| B worse than A:", (d.B > d.A).sum())
