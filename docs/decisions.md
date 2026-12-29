@@ -24,7 +24,9 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 18 | 2026-12-29 | Aspen | Fabricant réel lu ligne par ligne dans `Manufacturing Site` | Aspen revend aussi Janssen et GSK. | Validée |
 | 19 | 2026-12-29 | Années de réglage | Décisions 2009 à 2012, historique depuis 2007 | 2009 est assez couverte sur le périmètre élargi. | Retenue, selon la règle fixée |
 | 20 | 2026-12-29 | Fermeture de 2013-2014 | Le chargement s'arrête à 2012 par défaut. Le contrôle des repères, qui lit toutes les années, est désactivé jusqu'à la phase 2C. | Aucun calcul, même descriptif, avant le test unique. | Retenue |
-| 21 | 2026-12-29 | Protocole | [protocole_test.md](protocole_test.md), version 1 | Écrit avant tout calcul de stratégie. | À valider |
+| 21 | 2026-12-29 | Protocole | [protocole_test.md](protocole_test.md), version 1 | Écrit avant tout calcul de stratégie. Ajustements demandés intégrés avant le code. | Validée |
+| 22 | 2026-12-29 | Taux de remise | Grilles 1/2/3, 2/3/5 et 4/7/10 %, identiques pour tous les fabricants | Exemples pédagogiques d'autres secteurs. On teste une méthode, pas l'existence de ces remises. | Validée |
+| 23 | 2026-12-29 | Mesures agrégées du protocole | Gardées dans Git en local, à lister avant toute publication | Licence à confirmer. | Validée |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
