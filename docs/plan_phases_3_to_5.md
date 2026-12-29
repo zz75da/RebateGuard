@@ -1,6 +1,6 @@
 # Plan for phases 3 to 5
 
-**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README reviewed. Step 2: [quality page](quality.md), [20-line extract](../demo/extract/README.md), property tests and GitHub Actions file written, waiting for my review. Nothing published yet.
+**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README reviewed. Step 2: [quality page](quality.md), [20-line extract](../demo/extract/README.md), property tests and GitHub Actions file written, waiting for my review. Nothing public yet.
 
 The example in this plan uses the range measured on real deliveries; the public workbook uses ± 20%, SIMULATED. The workbook also differs from the plan in three ways: `INDEX` and `MATCH` instead of `XLOOKUP`, "firm price" instead of "observed price", and a stricter answer rule, written in the Decision sheet.
 

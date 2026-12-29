@@ -37,6 +37,6 @@ What could go wrong, how I tested it, and what the tests said, failures first. I
 
 ## What runs where
 
-GitHub will run the style check, the demo and its tests, the package check and the search for passwords ([checks.yml](../.github/workflows/checks.yml)). It has never run there yet. Excel, Power BI and real-data tests stay on my PC. **Coverage on GitHub: 37%, or 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the removal test now have automated tests on made-up data. A few side results still have **none**. See the [full list](checks.md#d-what-the-github-tests-dont-run).
+On every push, GitHub runs the style check, the demo and its tests, the package check and the search for passwords ([checks.yml](../.github/workflows/checks.yml)). Excel, Power BI and real-data tests stay on my PC. **Coverage on GitHub: 42%, or 75% for the modules the demo loads.** The fair comparison, hidden-price check and removal test are included. Some side results still have **no test**. See the [full list](checks.md#d-what-the-github-tests-dont-run).
 
 **The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole is in `ImageMath`, which nothing here uses: not the code, not python-pptx, not matplotlib. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.

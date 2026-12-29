@@ -95,7 +95,7 @@ A sub-agent that didn't write the code gets the protocol, the code and the data 
 
 Measured on 2026-12-29. No file is left out to make the number look better.
 
-**How much of the code the GitHub tests run: 37%.** For the nine modules the demo loads, it's 74%. What they miss:
+**How much of the code the GitHub tests run: 42%.** For the nine modules the demo loads, it's 75%. What they miss:
 
 | Not run by the GitHub tests | Tested on my PC? |
 |---|---|

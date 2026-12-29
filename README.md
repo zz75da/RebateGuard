@@ -94,15 +94,15 @@ The `Pays` role only shows purchases for the user's own country, and hides tiers
 
 Tests that need the real data are skipped if it isn't there. The two files left out need Excel, PowerShell 7 or Power BI Desktop, so they only run on a Windows PC that has them, never on GitHub. The Power BI test opens its own window on a copy, then closes it.
 
-**Why you'll see fewer tests than I do.** A fresh copy runs 70 tests: 53 pass and 17 are skipped. My PC runs 175. Counted on 29 December 2026:
+**Why you'll see fewer tests than I do.** A fresh copy runs 74 tests: 58 pass and 16 are skipped. My PC runs 179. Counted on 29 December 2026:
 
 | Group | Tests | Fresh copy | My PC |
 |---|---|---|---|
-| Demo and invented data | 53 | Run | Run |
-| Real data or real results | 17 | Skipped, the data isn't here | Run |
+| Demo and invented data | 58 | Run | Run |
+| Real data or real results | 16 | Skipped, the data isn't here | Run |
 | Excel workbook | 68 | Left out | Run |
 | Power BI report | 37 | Left out | Run |
-| **Total** | **175** | **53 run, 17 skipped** | **175 run** |
+| **Total** | **179** | **58 run, 16 skipped** | **179 run** |
 
 One more test reads 2013 and later, so it's switched off everywhere.
 
