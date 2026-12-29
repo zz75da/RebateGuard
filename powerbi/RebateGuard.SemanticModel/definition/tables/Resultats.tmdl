@@ -1,0 +1,41 @@
+/// Grain : un résultat de l'étude 2B. Calculé tous pays confondus : masqué aux utilisateurs d'un pays.
+table Resultats
+	lineageTag: 58d35ad1-464d-5b1e-9ed7-fe5933d4bad1
+
+	column Ordre
+		dataType: int64
+		isHidden
+		lineageTag: d6a9e493-d065-5e42-ad7e-5fcf975fdcbd
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column 'Résultat'
+		dataType: string
+		lineageTag: 340c5c80-c05f-5dd5-ab12-60a50e5abe53
+		summarizeBy: none
+		sourceColumn: Résultat
+		sortByColumn: Ordre
+
+	column Valeur
+		dataType: double
+		isHidden
+		lineageTag: b32c5a76-4091-5fa3-93f0-dbcbe137dd95
+		summarizeBy: none
+		sourceColumn: Valeur
+
+	column Limite
+		dataType: string
+		lineageTag: 39e53e2f-8de6-5403-beae-6c7e4c976ea7
+		summarizeBy: none
+		sourceColumn: Limite
+
+	partition Resultats = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("resultats"),
+					Renomme = Table.RenameColumns(Lu, {{"Resultat", "Résultat"}}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Ordre", Int64.Type}, {"Résultat", type text}, {"Valeur", type number}, {"Limite", type text}}, "en-US")
+				in
+					Type
+

@@ -1,0 +1,16 @@
+{
+  "config": "{\"version\": \"5.59\", \"themeCollection\": {}, \"activeSectionIndex\": 0, \"defaultDrillFilterOtherVisuals\": true}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Vide (pages prévues en 4B)",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "vide",
+      "visualContainers": [],
+      "width": 1280.0
+    }
+  ]
+}

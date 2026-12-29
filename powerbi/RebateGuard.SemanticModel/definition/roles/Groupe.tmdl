@@ -1,0 +1,3 @@
+/// Voit tous les pays, les paliers et les résultats de l'étude
+role Groupe
+	modelPermission: read

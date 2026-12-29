@@ -1,0 +1,7 @@
+CleProduit,Produit,Dosage,Forme,UnitesParBoite,Famille
+1,Produit A,100 mg,Comprimé,30,Médicaments
+2,Produit A,100 mg,Comprimé,60,Médicaments
+3,Produit B,50 mg,Comprimé,60,Médicaments
+4,Produit C,10 mg/ml,Sirop,1,Médicaments
+5,Test D,,Kit,25,Tests
+6,Produit E,200 mg,Gélule,30,Médicaments

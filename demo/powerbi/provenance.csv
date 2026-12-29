@@ -1,0 +1,31 @@
+Mesure,Rang,Origine avec données réelles
+Achats,4,CALCULÉ
+Achats année précédente,4,CALCULÉ
+Variation,4,CALCULÉ
+Variation %,4,CALCULÉ
+Quantité,4,CALCULÉ
+Prix moyen,4,CALCULÉ
+Part du fabricant,4,CALCULÉ
+Concentration,4,CALCULÉ
+Fabricants équivalents,4,CALCULÉ
+Part du premier fabricant,4,CALCULÉ
+Part à fabricant unique,4,CALCULÉ
+Effet prix,4,CALCULÉ
+Effet volume,4,CALCULÉ
+Effet changement de fabricant,4,CALCULÉ
+Effet produits entrants,4,CALCULÉ
+Effet produits sortants,4,CALCULÉ
+Effet prix symboliques,4,CALCULÉ
+Écart prix-volume-mix,4,CALCULÉ
+Lignes livrées,4,CALCULÉ
+Retard médian (jours),4,CALCULÉ
+Part en retard,4,CALCULÉ
+Rang de retard,4,CALCULÉ
+Achats du contrat,4,CALCULÉ
+Prochain seuil,1,SIMULÉ
+Montant manquant,1,SIMULÉ
+Manque en %,1,SIMULÉ
+Remise actuelle,1,SIMULÉ
+Remise au prochain seuil,1,SIMULÉ
+Situation,1,SIMULÉ
+Valeur du résultat,1,SIMULÉ

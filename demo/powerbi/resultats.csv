@@ -1,0 +1,4 @@
+Ordre,Resultat,Valeur,Limite
+1,Gain d'une décision qui connaît les volumes,0.004,Chiffre inventé pour la démonstration.
+2,Optimiser sans connaître les volumes,0.003,Chiffre inventé pour la démonstration.
+3,Seuil d'arrêt fixé à l'avance,0.02,Chiffre inventé pour la démonstration.

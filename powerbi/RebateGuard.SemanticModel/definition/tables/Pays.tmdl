@@ -1,0 +1,28 @@
+/// Grain : un pays livré. Porte la sécurité par ligne.
+table Pays
+	lineageTag: 80da3872-28d5-549f-a1ca-cba2e2c26fc1
+
+	column ClePays
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 0d9bfc29-110a-5b9a-ae32-4d46068d2711
+		summarizeBy: none
+		sourceColumn: ClePays
+
+	column Pays
+		dataType: string
+		lineageTag: ddfccc1b-6eb5-5cf1-8323-3cb2c3b0d217
+		summarizeBy: none
+		sourceColumn: Pays
+
+	partition Pays = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("pays"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"ClePays", Int64.Type}, {"Pays", type text}}, "en-US")
+				in
+					Type
+

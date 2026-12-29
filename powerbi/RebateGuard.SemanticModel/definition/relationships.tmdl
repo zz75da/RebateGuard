@@ -1,0 +1,27 @@
+relationship 1cb72250-9526-59f6-83b8-65879248068d
+	fromColumn: Livraisons.'Date de livraison'
+	toColumn: Dates.Date
+
+relationship 8a3355e9-05f4-5889-af31-b7f3da6f057d
+	fromColumn: Livraisons.CleProduit
+	toColumn: Produits.CleProduit
+
+relationship 75ae1c79-957c-53cd-91df-0ae78f750ae2
+	fromColumn: Livraisons.CleFabricant
+	toColumn: Fabricants.CleFabricant
+
+relationship b20d1aa1-2417-56fd-a08c-517b05787865
+	fromColumn: Livraisons.ClePays
+	toColumn: Pays.ClePays
+
+relationship ae35b53b-d614-57f3-83a8-9a9ce2fa3369
+	fromColumn: Livraisons.Circuit
+	toColumn: Circuits.Circuit
+
+relationship 0df296b9-f607-5acd-b1bd-be0e2f582cf0
+	fromColumn: Paliers.CleFabricant
+	toColumn: Fabricants.CleFabricant
+
+relationship 3af68d0f-4428-5182-90c2-cf3afa7100a8
+	fromColumn: Paliers.DebutAnnee
+	toColumn: Dates.Date

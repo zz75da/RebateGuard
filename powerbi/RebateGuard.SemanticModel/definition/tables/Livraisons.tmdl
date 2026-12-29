@@ -1,0 +1,97 @@
+/// Grain : une ligne de livraison (un produit livré à un pays, une date). Jusqu'en 2012 pour les données réelles.
+table Livraisons
+	lineageTag: 7446d4d5-eb60-52ba-98ca-285f68b1d179
+
+	column Id
+		dataType: int64
+		isHidden
+		lineageTag: d7ca7277-0533-5f19-a6f9-b45091e56ef3
+		summarizeBy: none
+		sourceColumn: Id
+
+	column 'Date de livraison'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 7463e447-78e3-5bcf-bc3b-ea558f22562e
+		summarizeBy: none
+		sourceColumn: Date de livraison
+
+	/// Peut avoir été révisée en cours de route ; les données ne disent pas quand
+	column 'Date prévue'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9786ff4d-eae9-5d86-b2f3-37040ec06b34
+		summarizeBy: none
+		sourceColumn: Date prévue
+
+	column CleProduit
+		dataType: int64
+		isHidden
+		lineageTag: 006af265-8382-5536-8b29-bc32e7cc7af7
+		summarizeBy: none
+		sourceColumn: CleProduit
+
+	column CleFabricant
+		dataType: int64
+		isHidden
+		lineageTag: 2eea66ad-c70d-57b0-a380-e96c7950be73
+		summarizeBy: none
+		sourceColumn: CleFabricant
+
+	column ClePays
+		dataType: int64
+		isHidden
+		lineageTag: ad15e6ad-f0da-51c2-9da5-375d91afadfd
+		summarizeBy: none
+		sourceColumn: ClePays
+
+	column Circuit
+		dataType: string
+		isHidden
+		lineageTag: c500f8a9-7dc8-56a3-829a-26a4e049d23e
+		summarizeBy: none
+		sourceColumn: Circuit
+
+	/// En boîtes. Ne s'additionne pas entre conditionnements différents
+	column Quantite
+		dataType: int64
+		isHidden
+		lineageTag: 90a74ade-d641-5893-8c71-4c8b0421df29
+		summarizeBy: none
+		sourceColumn: Quantite
+
+	column Valeur
+		dataType: decimal
+		isHidden
+		lineageTag: 85ba0d63-662a-533d-b8e9-786fa71fca45
+		summarizeBy: none
+		sourceColumn: Valeur
+
+	/// 0 si le prix est nul ou symbolique (0,01 $) : exclu des prix moyens
+	column PrixValide
+		dataType: int64
+		isHidden
+		lineageTag: 816c4239-909a-5c20-852e-1361cdce5599
+		summarizeBy: none
+		sourceColumn: PrixValide
+
+	/// Livraison réelle moins date prévue. Positif : en retard
+	column 'Retard (jours)'
+		dataType: int64
+		lineageTag: 3cfae419-4e1c-55e1-ac35-0d3e80767bd7
+		summarizeBy: none
+		sourceColumn: Retard (jours)
+
+	partition Livraisons = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("livraisons"),
+					Renomme = Table.RenameColumns(Lu, {{"DateLivraison", "Date de livraison"}, {"DatePrevue", "Date prévue"}}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Id", Int64.Type}, {"Date de livraison", type date}, {"Date prévue", type date}, {"CleProduit", Int64.Type}, {"CleFabricant", Int64.Type}, {"ClePays", Int64.Type}, {"Circuit", type text}, {"Quantite", Int64.Type}, {"Valeur", Currency.Type}, {"PrixValide", Int64.Type}}, "en-US"),
+					Retard = Table.AddColumn(Type, "Retard (jours)", each Duration.Days([#"Date de livraison"] - [#"Date prévue"]), Int64.Type),
+					Controle = if SourceDonnees = "Réel" and Date.Year(List.Max(Retard[#"Date de livraison"])) > 2012 then error "2013-2014 sont fermées" else Retard
+				in
+					Controle
+

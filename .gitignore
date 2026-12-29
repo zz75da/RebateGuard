@@ -13,6 +13,7 @@
 
 # Seule exception : le jeu de démonstration entièrement synthétique
 !/demo/*.csv
+!/demo/powerbi/*.csv
 !/demo/simulateur_renouvellement.xlsx
 
 # Secrets

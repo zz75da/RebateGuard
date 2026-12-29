@@ -1,0 +1,59 @@
+/// Grain : un conditionnement (molécule, dosage, forme et unités par boîte). Seul niveau où un prix moyen a un sens.
+table Produits
+	lineageTag: 6086c69c-e92f-59f9-a881-047b158b2277
+
+	column CleProduit
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 5be8f931-b516-5ba9-ac4f-5a5f500d83da
+		summarizeBy: none
+		sourceColumn: CleProduit
+
+	column Produit
+		dataType: string
+		lineageTag: fdd4466f-474d-5e0c-8159-e000eb0904bf
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column Dosage
+		dataType: string
+		lineageTag: bafebeec-37be-5be1-94e0-8a12d64cebcb
+		summarizeBy: none
+		sourceColumn: Dosage
+
+	column Forme
+		dataType: string
+		lineageTag: 14ab54b5-0393-514d-add1-fdc8b59fb1a2
+		summarizeBy: none
+		sourceColumn: Forme
+
+	column 'Unités par boîte'
+		dataType: int64
+		lineageTag: 29e2f18a-ee60-5a80-aba2-5e01a20160e4
+		summarizeBy: none
+		sourceColumn: Unités par boîte
+
+	column Famille
+		dataType: string
+		lineageTag: 9bdbe5f9-89a0-5fbd-a5ac-4b6d9613a109
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Conditionnement
+		dataType: string
+		lineageTag: a5884c5e-cd4f-5f18-b6fa-f194ab38efa0
+		summarizeBy: none
+		sourceColumn: Conditionnement
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("produits"),
+					Renomme = Table.RenameColumns(Lu, {{"UnitesParBoite", "Unités par boîte"}}),
+					Type = Table.TransformColumnTypes(Renomme, {{"CleProduit", Int64.Type}, {"Produit", type text}, {"Dosage", type text}, {"Forme", type text}, {"Unités par boîte", Int64.Type}, {"Famille", type text}}, "en-US"),
+					Nom = Table.AddColumn(Type, "Conditionnement", each Text.Combine(List.Select({[Produit], [Dosage], [Forme], Text.From([#"Unités par boîte"]) & " unités"}, each _ <> null and _ <> ""), " | "), type text)
+				in
+					Nom
+

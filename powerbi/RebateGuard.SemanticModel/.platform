@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "RebateGuard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4204bc83-ce3b-52ff-a033-8ac94b70a9ef"
+  }
+}

@@ -1,0 +1,318 @@
+/// Toutes les mesures du modèle. La table ne contient aucune donnée.
+table Mesures
+	lineageTag: 73328a4f-f5b9-5519-b0f7-676c36619ef6
+
+	/// Valeur livrée, y compris les rares lignes à prix symbolique.
+	measure Achats = SUM(Livraisons[Valeur])
+		formatString: #,0 "$"
+		displayFolder: 1 Achats
+		lineageTag: 934acf7f-4a4b-50d2-ad88-7ed6e4f7e145
+
+	/// Une seule année doit être choisie. Le filtre sur les mois est gardé.
+	measure 'Achats année précédente' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			RETURN IF(NOT ISBLANK(A), CALCULATE([Achats], Dates[Année] = A - 1))
+		formatString: #,0 "$"
+		displayFolder: 1 Achats
+		lineageTag: 87f57894-8094-5663-b3b3-cb4c49d9e626
+
+	measure Variation =
+			VAR P = [Achats année précédente]
+			RETURN IF(NOT ISBLANK(P), [Achats] - P)
+		formatString: +#,0 "$";-#,0 "$";0 "$"
+		displayFolder: 1 Achats
+		lineageTag: 2e5da1d5-d346-5105-8cf4-700443a50bf9
+
+	measure 'Variation %' = DIVIDE([Variation], [Achats année précédente])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Achats
+		lineageTag: 33404c56-0f32-57c9-9a45-6b88d815ada5
+
+	/// En boîtes. Vide si plusieurs conditionnements sont mélangés.
+	measure 'Quantité' = IF(HASONEVALUE(Produits[CleProduit]), CALCULATE(SUM(Livraisons[Quantite]), Livraisons[PrixValide] = 1))
+		formatString: #,0
+		displayFolder: 1 Achats
+		lineageTag: 8c2d153a-8cb4-5eb4-b1d1-e997a18c340d
+
+	/// Valeur divisée par quantité, à conditionnement identique. Vide si plusieurs conditionnements sont mélangés.
+	measure 'Prix moyen' =
+			IF(
+				HASONEVALUE(Produits[CleProduit]),
+				DIVIDE([_Valeur au prix valide], CALCULATE(SUM(Livraisons[Quantite]), Livraisons[PrixValide] = 1))
+			)
+		formatString: #,0.00 "$"
+		displayFolder: 1 Achats
+		lineageTag: 6cc28fbb-1d35-51c0-ab16-bf0bc91b8ef2
+
+	/// Interne. En nombre réel, pour ne pas arrondir les prix à 4 décimales.
+	measure '_Valeur au prix valide' = CONVERT(CALCULATE(SUM(Livraisons[Valeur]), Livraisons[PrixValide] = 1), DOUBLE)
+		isHidden
+		displayFolder: 1 Achats
+		lineageTag: f3a36a4f-72cc-5f0a-a26a-5ec1e1fc7d3e
+
+	/// Part dans les achats visibles, tous fabricants confondus.
+	measure 'Part du fabricant' = DIVIDE([Achats], CALCULATE([Achats], REMOVEFILTERS(Fabricants)))
+		formatString: 0.0%
+		displayFolder: 2 Dépendance
+		lineageTag: f110737b-8ef7-5fd0-9cb0-0b08eab4754e
+
+	/// Somme des parts au carré (indice HHI). 1 = un seul fabricant. Les sites non identifiés comptent comme un seul fabricant.
+	measure Concentration =
+			VAR T = [Achats]
+			RETURN IF(T > 0, SUMX(VALUES(Fabricants[CleFabricant]), DIVIDE([Achats], T) ^ 2))
+		formatString: 0.000
+		displayFolder: 2 Dépendance
+		lineageTag: bd0cdeaf-a348-5b39-9b70-50f9798bbe58
+
+	/// Nombre de fabricants de même taille qui donnerait la même concentration.
+	measure 'Fabricants équivalents' = DIVIDE(1, [Concentration])
+		formatString: 0.0
+		displayFolder: 2 Dépendance
+		lineageTag: f2f44e15-c1fa-5b36-bce9-87e8648717b9
+
+	measure 'Part du premier fabricant' = DIVIDE(MAXX(VALUES(Fabricants[CleFabricant]), [Achats]), [Achats])
+		formatString: 0.0%
+		displayFolder: 2 Dépendance
+		lineageTag: 6f1fc109-069d-5416-8d40-7140a0dcba66
+
+	/// Part des achats dont le conditionnement n'a été livré que par un seul fabricant, dans la sélection.
+	measure 'Part à fabricant unique' =
+			DIVIDE(
+				SUMX(VALUES(Produits[CleProduit]), IF(CALCULATE(DISTINCTCOUNT(Livraisons[CleFabricant])) = 1, [Achats])) + 0,
+				[Achats]
+			)
+		formatString: 0.0%
+		displayFolder: 2 Dépendance
+		lineageTag: d5698871-5360-5485-aebb-cbc62cc70e73
+
+	/// Conditionnements livrés les deux années : écart de quantité × prix moyen de l'année précédente.
+	measure 'Effet volume' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR T =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Produits[CleProduit]),
+						"@V1", [_Valeur au prix valide], "@Q1", [Quantité],
+						"@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1)
+					),
+					[@Q1] > 0 && [@Q0] > 0
+				)
+			RETURN IF(NOT ISBLANK([Achats année précédente]), SUMX(T, ([@Q1] - [@Q0]) * DIVIDE([@V0], [@Q0])) + 0)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: d8f0560c-f18e-50d5-8feb-31a0c9c7067b
+
+	/// Même conditionnement ET même fabricant les deux années : écart de prix × quantité de l'année.
+	measure 'Effet prix' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR T =
+				FILTER(
+					ADDCOLUMNS(
+						SUMMARIZE(Livraisons, Produits[CleProduit], Fabricants[CleFabricant]),
+						"@V1", [_Valeur au prix valide], "@Q1", [Quantité],
+						"@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1),
+						"@Suivi", CALCULATE([Quantité], Dates[Année] = A - 1, REMOVEFILTERS(Fabricants[CleFabricant]))
+					),
+					[@Q1] > 0 && [@Suivi] > 0
+				)
+			RETURN IF(NOT ISBLANK([Achats année précédente]), SUMX(T, IF([@Q0] > 0, [@V1] - [@Q1] * DIVIDE([@V0], [@Q0]))) + 0)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: d0c1fe0f-279f-5c6a-9178-e92f2e5b08f8
+
+	/// Mix. Même conditionnement, mais réparti autrement entre fabricants. Un nouveau fabricant compte ici, à son prix de l'année.
+	measure 'Effet changement de fabricant' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR T =
+				FILTER(
+					ADDCOLUMNS(
+						SUMMARIZE(Livraisons, Produits[CleProduit], Fabricants[CleFabricant]),
+						"@V1", [_Valeur au prix valide], "@Q1", [Quantité],
+						"@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1),
+						"@Suivi", CALCULATE([Quantité], Dates[Année] = A - 1, REMOVEFILTERS(Fabricants[CleFabricant]))
+					),
+					[@Q1] > 0 && [@Suivi] > 0
+				)
+			VAR AuPrixPrecedent = SUMX(T, IF([@Q0] > 0, [@Q1] * DIVIDE([@V0], [@Q0]), [@V1]))
+			VAR P = FILTER(ADDCOLUMNS(VALUES(Produits[CleProduit]), "@Q1", [Quantité], "@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1)), [@Q1] > 0 && [@Q0] > 0)
+			RETURN IF(NOT ISBLANK([Achats année précédente]), AuPrixPrecedent - SUMX(P, [@Q1] * DIVIDE([@V0], [@Q0])) + 0)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: a800e412-1bc4-51a4-a391-1b105eb6ed28
+
+	/// Conditionnements livrés cette année mais pas l'année précédente.
+	measure 'Effet produits entrants' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR T =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Produits[CleProduit]),
+						"@V1", [_Valeur au prix valide], "@Q1", [Quantité],
+						"@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1)
+					),
+					[@Q1] > 0 && NOT([@Q0] > 0)
+				)
+			RETURN IF(NOT ISBLANK([Achats année précédente]), SUMX(T, [@V1]) + 0)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: a4f101ae-cb97-5d51-9369-e45ba7b3f0f4
+
+	/// Conditionnements livrés l'année précédente mais plus cette année.
+	measure 'Effet produits sortants' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR T =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Produits[CleProduit]),
+						"@V1", [_Valeur au prix valide], "@Q1", [Quantité],
+						"@V0", CALCULATE([_Valeur au prix valide], Dates[Année] = A - 1), "@Q0", CALCULATE([Quantité], Dates[Année] = A - 1)
+					),
+					[@Q0] > 0 && NOT([@Q1] > 0)
+				)
+			RETURN IF(NOT ISBLANK([Achats année précédente]), -SUMX(T, [@V0]) + 0)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: 6039d929-0b29-5ec7-b0e6-dfc3f5736eb3
+
+	/// Lignes à prix nul ou de 0,01 $, tenues à part.
+	measure 'Effet prix symboliques' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			RETURN IF(
+				NOT ISBLANK([Achats année précédente]),
+				CALCULATE(SUM(Livraisons[Valeur]), Livraisons[PrixValide] = 0) - CALCULATE(SUM(Livraisons[Valeur]), Livraisons[PrixValide] = 0, Dates[Année] = A - 1) + 0
+			)
+		formatString: #,0 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: b990cdff-f8a6-5cc8-907d-b7fc56b53ebb
+
+	/// Contrôle : doit valoir 0. La somme des effets est égale à la variation.
+	measure 'Écart prix-volume-mix' = IF(NOT ISBLANK([Achats année précédente]), [Variation] - [Effet volume] - [Effet prix] - [Effet changement de fabricant] - [Effet produits entrants] - [Effet produits sortants] - [Effet prix symboliques])
+		formatString: #,0.00 "$"
+		displayFolder: 3 Prix, volume, mix
+		lineageTag: 07d1f41c-2264-500c-9510-7d618ad911e6
+
+	/// Achats de l'année entière chez un fabricant, tous pays et produits : le palier porte sur ce total. Vide pour un utilisateur limité à un pays.
+	measure 'Achats du contrat' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			RETURN IF(
+				HASONEVALUE(Fabricants[CleFabricant]) && CALCULATE(COUNTROWS(Paliers), REMOVEFILTERS(Dates), Dates[Année] = A) > 0,
+				CALCULATE(SUM(Livraisons[Valeur]), Livraisons[PrixValide] = 1, REMOVEFILTERS(Dates), Dates[Année] = A, REMOVEFILTERS(Pays), REMOVEFILTERS(Produits), REMOVEFILTERS(Circuits)) + 0
+			)
+		formatString: #,0 "$"
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 677bc89b-be2c-5f97-b28c-b3296dd2baca
+
+	/// Vide si le dernier palier est atteint.
+	measure 'Prochain seuil' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR V = [Achats du contrat]
+			VAR T = CALCULATETABLE(Paliers, REMOVEFILTERS(Dates), Dates[Année] = A)
+			RETURN IF(NOT ISBLANK(V), MINX(FILTER(T, Paliers[Seuil] > V), Paliers[Seuil]))
+		formatString: #,0 "$"
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 391061ee-2380-511f-9599-8e026487cafb
+
+	/// Ce qu'il manque pour atteindre le prochain palier.
+	measure 'Montant manquant' =
+			VAR S = [Prochain seuil]
+			RETURN IF(NOT ISBLANK(S), S - [Achats du contrat])
+		formatString: #,0 "$"
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 287e7f77-ae9a-58e2-a6ac-a95e3bb815bb
+
+	measure 'Manque en %' = DIVIDE([Montant manquant], [Achats du contrat])
+		formatString: 0.0%
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 41bde4ba-b7e1-5484-bcad-1f31dc49530f
+
+	/// Taux supposé du dernier palier atteint.
+	measure 'Remise actuelle' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR V = [Achats du contrat]
+			VAR T = CALCULATETABLE(Paliers, REMOVEFILTERS(Dates), Dates[Année] = A)
+			RETURN IF(NOT ISBLANK(V), MAXX(FILTER(T, Paliers[Seuil] <= V), Paliers[Taux]) + 0)
+		formatString: 0.0%
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 1478e2d3-9ca1-5cba-b997-0f497d8ccfbc
+
+	measure 'Remise au prochain seuil' =
+			VAR A = SELECTEDVALUE(Dates[Année])
+			VAR V = [Achats du contrat]
+			VAR T = CALCULATETABLE(Paliers, REMOVEFILTERS(Dates), Dates[Année] = A)
+			RETURN IF(NOT ISBLANK(V), MINX(FILTER(T, Paliers[Seuil] > V), Paliers[Taux]))
+		formatString: 0.0%
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: b5a2aca5-5f60-58f7-af84-fd78c373535c
+
+	/// Proche : il manque au plus 15 % des achats, comme dans le classeur Excel.
+	measure Situation =
+			VAR M = [Manque en %]
+			RETURN SWITCH(TRUE(), ISBLANK([Achats du contrat]), BLANK(), ISBLANK([Prochain seuil]), "Dernier palier atteint", NOT ISBLANK(M) && M <= 0.15, "Proche", "Loin")
+		displayFolder: 4 Paliers (SIMULÉ)
+		lineageTag: 8a166e55-a9f8-53d2-829e-d88deb459e12
+
+	measure 'Lignes livrées' = COUNTROWS(Livraisons)
+		formatString: #,0
+		displayFolder: 5 Livraisons
+		lineageTag: f52a9d65-6e40-5b86-b3a1-8822c4d8653c
+
+	/// Vide si les deux circuits sont mélangés : un retard d'entrepôt n'est pas un retard du fabricant.
+	measure 'Retard médian (jours)' = IF(HASONEVALUE(Circuits[Circuit]), MEDIAN(Livraisons[Retard (jours)]))
+		formatString: 0.0
+		displayFolder: 5 Livraisons
+		lineageTag: 516e6e11-a01f-58ab-8baf-e21752ac103e
+
+	/// Part des lignes livrées après la date prévue. Vide si les deux circuits sont mélangés.
+	measure 'Part en retard' = IF(HASONEVALUE(Circuits[Circuit]), DIVIDE(CALCULATE(COUNTROWS(Livraisons), Livraisons[Retard (jours)] > 0) + 0, [Lignes livrées]))
+		formatString: 0.0%
+		displayFolder: 5 Livraisons
+		lineageTag: 548ee1d0-5ce0-5afe-a2b7-886765224979
+
+	/// 1 = la plus grande part en retard. Pas de rang sous 30 lignes.
+	measure 'Rang de retard' =
+			IF(
+				HASONEVALUE(Circuits[Circuit]) && HASONEVALUE(Fabricants[CleFabricant]) && [Lignes livrées] >= 30,
+				RANKX(FILTER(ALLSELECTED(Fabricants), [Lignes livrées] >= 30), [Part en retard], , DESC, SKIP)
+			)
+		formatString: 0
+		displayFolder: 5 Livraisons
+		lineageTag: cf9ca2ac-4e16-55f6-b372-cba2862743a4
+
+	/// Résultat de l'étude 2B. Vide pour un utilisateur limité à un pays.
+	measure 'Valeur du résultat' = SELECTEDVALUE(Resultats[Valeur])
+		formatString: 0.00%
+		displayFolder: 6 Étude et provenance
+		lineageTag: 14f27eb9-ecb7-5dcf-882f-b9d1fb5e8ff9
+
+	/// Origine la plus fragile des mesures choisies dans la table Provenance. Toujours SIMULÉ avec la démonstration.
+	measure 'Étiquette de provenance' =
+			VAR R = MIN(MIN(Provenance[Rang]), MIN(Infos[RangSource]))
+			RETURN SWITCH(R, 1, "SIMULÉ", 2, "PRÉDIT", 3, "EXTERNE", 4, "CALCULÉ", 5, "OBSERVÉ")
+		displayFolder: 6 Étude et provenance
+		lineageTag: dd182794-d625-5aa7-9d58-e58ab18ee282
+
+	/// À placer à côté des achats, prix et retards.
+	measure 'Origine des achats' = CALCULATE([Étiquette de provenance], Provenance[Mesure] = "Achats")
+		displayFolder: 6 Étude et provenance
+		lineageTag: afbecbc1-28cb-56c0-ae95-7031dc035b07
+
+	/// À placer à côté des seuils, remises et résultats de l'étude.
+	measure 'Origine des paliers' = CALCULATE([Étiquette de provenance], Provenance[Mesure] = "Montant manquant")
+		displayFolder: 6 Étude et provenance
+		lineageTag: 9640b74f-546b-5ffd-9d7b-68423a130c1c
+
+	measure 'Source chargée' = MIN(Infos[Source])
+		displayFolder: 6 Étude et provenance
+		lineageTag: c4f9ee36-4008-5ede-b598-dad79c86d10e
+
+	column Vide
+		dataType: string
+		isHidden
+		lineageTag: 546b10ec-e7d8-585e-b095-6f206faa173b
+		summarizeBy: none
+		sourceColumn: Vide
+
+	partition Mesures = m
+		mode: import
+		source = #table(type table [Vide = text], {})
+

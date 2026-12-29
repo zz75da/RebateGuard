@@ -1,0 +1,18 @@
+/// Source lue par le modèle : « Démonstration » (inventée, publique) ou « Réel » (jusqu'en 2012, hors Git)
+expression SourceDonnees = "Démonstration" meta [IsParameterQuery=true, List={"Démonstration", "Réel"}, DefaultValue="Démonstration", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 38bb1e47-aba8-5e28-972b-690ed3e64daa
+
+/// Dossier du projet, sans barre finale. Valeur neutre : ne pas enregistrer de chemin personnel dans Git
+expression DossierProjet = "C:\RebateGuard" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2c933a7a-0aa3-59b3-b8a8-d1c7f84514fc
+
+/// Lit un fichier CSV du dossier choisi par SourceDonnees
+expression LireFichier =
+		(nom as text) as table =>
+		let
+			SousDossier = if SourceDonnees = "Réel" then "\outputs\powerbi\" else "\demo\powerbi\",
+			Contenu = Csv.Document(File.Contents(DossierProjet & SousDossier & nom & ".csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			Titres = Table.PromoteHeaders(Contenu, [PromoteAllScalars = true])
+		in
+			Titres
+	lineageTag: 4a05bef8-c4b1-5258-89db-e64c29b749ee

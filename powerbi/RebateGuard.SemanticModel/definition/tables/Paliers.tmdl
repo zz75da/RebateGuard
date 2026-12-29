@@ -1,0 +1,58 @@
+/// Grain : un fabricant, une année, un numéro de palier. SIMULÉ : les données réelles ne contiennent aucun contrat.
+/// Seuils : 1, 1,2 et 1,5 fois les achats de l'année précédente, tous pays confondus. Masqué aux utilisateurs d'un pays.
+table Paliers
+	lineageTag: e5582ace-0f1c-5f6f-9a5b-f2e4367cb355
+
+	column CleFabricant
+		dataType: int64
+		isHidden
+		lineageTag: 6e041f8c-2d21-54f1-b935-dedc38bb1127
+		summarizeBy: none
+		sourceColumn: CleFabricant
+
+	column Annee
+		dataType: int64
+		isHidden
+		lineageTag: 71a3ab17-02c6-5807-90d5-ebe27ac137e9
+		summarizeBy: none
+		sourceColumn: Annee
+
+	column Palier
+		dataType: int64
+		lineageTag: b41e9ca1-5c41-5887-94f7-039ddc410e23
+		summarizeBy: none
+		sourceColumn: Palier
+
+	column Seuil
+		dataType: decimal
+		isHidden
+		lineageTag: c85e3b6c-7b0c-56f1-8999-1a5c274905b8
+		summarizeBy: none
+		sourceColumn: Seuil
+
+	column Taux
+		dataType: double
+		isHidden
+		lineageTag: 4f3ba5e4-362d-5e51-8f35-75784589dea4
+		summarizeBy: none
+		sourceColumn: Taux
+
+	column DebutAnnee
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 42846e8c-e438-569c-99bf-ddda52221c89
+		summarizeBy: none
+		sourceColumn: DebutAnnee
+
+	partition Paliers = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("paliers"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"CleFabricant", Int64.Type}, {"Annee", Int64.Type}, {"Palier", Int64.Type}, {"Seuil", Currency.Type}, {"Taux", type number}}, "en-US"),
+					Debut = Table.AddColumn(Type, "DebutAnnee", each #date([Annee], 1, 1), type date)
+				in
+					Debut
+

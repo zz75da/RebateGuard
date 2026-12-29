@@ -1,0 +1,11 @@
+/// Ne voit que le ou les pays associés à son adresse dans la table Acces. Les seuils et les résultats de l'étude portent sur tous les pays : ils sont masqués
+role Pays
+	modelPermission: read
+
+	tablePermission Pays = Pays[ClePays] IN CALCULATETABLE(VALUES(Acces[ClePays]), Acces[Utilisateur] = USERPRINCIPALNAME())
+
+	tablePermission Acces = Acces[Utilisateur] = USERPRINCIPALNAME()
+
+	tablePermission Paliers = FALSE()
+
+	tablePermission Resultats = FALSE()

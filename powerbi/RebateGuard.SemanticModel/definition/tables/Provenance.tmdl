@@ -1,0 +1,34 @@
+/// Grain : une mesure affichée. Rang 1 = SIMULÉ, 2 = PRÉDIT, 3 = EXTERNE, 4 = CALCULÉ, 5 = OBSERVÉ.
+table Provenance
+	lineageTag: 226fb1fb-c7d3-5f37-a4eb-49cb5d5ee456
+
+	column Mesure
+		dataType: string
+		isKey
+		lineageTag: 8b18ea4b-717e-5aa7-b6e2-3b23c702bd3b
+		summarizeBy: none
+		sourceColumn: Mesure
+
+	column Rang
+		dataType: int64
+		isHidden
+		lineageTag: 4d3f08e2-63e7-59de-853d-b8ff27023675
+		summarizeBy: none
+		sourceColumn: Rang
+
+	column 'Origine avec données réelles'
+		dataType: string
+		lineageTag: a4a56cce-3d01-5043-8595-df9b8ec4496b
+		summarizeBy: none
+		sourceColumn: Origine avec données réelles
+
+	partition Provenance = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("provenance"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Mesure", type text}, {"Rang", Int64.Type}, {"Origine avec données réelles", type text}}, "en-US")
+				in
+					Type
+

@@ -1,0 +1,24 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Livraisons
+ref table Paliers
+ref table Resultats
+ref table Dates
+ref table Produits
+ref table Fabricants
+ref table Pays
+ref table Circuits
+ref table Mesures
+ref table Provenance
+ref table Infos
+ref table Acces
+
+ref role Groupe
+ref role Pays
+
+ref cultureInfo fr-FR

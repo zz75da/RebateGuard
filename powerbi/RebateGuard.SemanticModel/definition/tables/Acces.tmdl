@@ -1,0 +1,27 @@
+/// Grain : un utilisateur et un pays. Sert à la sécurité par ligne. Adresses inventées.
+table Acces
+	isHidden
+	lineageTag: 00efaf37-0a9f-52d4-a10c-2e3e62a1544e
+
+	column Utilisateur
+		dataType: string
+		lineageTag: 65bbf121-b66a-54db-9683-508bbb75ec38
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column ClePays
+		dataType: int64
+		lineageTag: f254e15c-3480-5220-920a-ccfd851480d8
+		summarizeBy: none
+		sourceColumn: ClePays
+
+	partition Acces = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("acces"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Utilisateur", type text}, {"ClePays", Int64.Type}}, "en-US")
+				in
+					Type
+

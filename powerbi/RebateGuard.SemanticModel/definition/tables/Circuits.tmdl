@@ -1,0 +1,27 @@
+/// Grain : un circuit de livraison.
+table Circuits
+	lineageTag: f6584cab-718c-5b7e-9189-9a3adf44951e
+
+	column Circuit
+		dataType: string
+		isKey
+		lineageTag: 861fcd54-7fb9-5eeb-894c-97b5c6efce77
+		summarizeBy: none
+		sourceColumn: Circuit
+
+	column 'Retard à attribuer à'
+		dataType: string
+		lineageTag: 6d6dcabf-d7bf-5666-9997-724667ce5f65
+		summarizeBy: none
+		sourceColumn: Retard à attribuer à
+
+	partition Circuits = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("circuits"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Circuit", type text}, {"Retard à attribuer à", type text}}, "en-US")
+				in
+					Type
+

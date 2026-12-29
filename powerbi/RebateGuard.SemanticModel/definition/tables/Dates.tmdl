@@ -1,0 +1,54 @@
+/// Grain : un jour, du 1er janvier de la première année au 31 décembre de la dernière.
+table Dates
+	dataCategory: Time
+	lineageTag: 8320552a-e9e3-536e-95bc-829cd3d66159
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 70573094-beea-56fa-b2ea-203402656cfe
+		summarizeBy: none
+		sourceColumn: Date
+
+	column 'Année'
+		dataType: int64
+		lineageTag: 5c719f69-bc64-5569-826a-949bdb153cd0
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Numéro du mois'
+		dataType: int64
+		isHidden
+		lineageTag: 66af7866-4d97-5aa0-86b3-79d3082b8f92
+		summarizeBy: none
+		sourceColumn: Numéro du mois
+
+	column Mois
+		dataType: string
+		lineageTag: 6abff967-2973-52ac-acfe-8343dc2eca93
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: 'Numéro du mois'
+
+	column Trimestre
+		dataType: string
+		lineageTag: 380b12e6-a49e-5ec8-a1b4-cd8579f036ad
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	partition Dates = m
+		mode: import
+		source =
+				let
+					Bornes = LireFichier("infos"){0},
+					Debut = #date(Number.From(Bornes[AnneeMin]), 1, 1),
+					Fin = #date(Number.From(Bornes[AnneeMax]), 12, 31),
+					Jours = Table.FromList(List.Dates(Debut, Duration.Days(Fin - Debut) + 1, #duration(1, 0, 0, 0)), Splitter.SplitByNothing(), type table [Date = date]),
+					Annees = Table.AddColumn(Jours, "Année", each Date.Year([Date]), Int64.Type),
+					Numeros = Table.AddColumn(Annees, "Numéro du mois", each Date.Month([Date]), Int64.Type),
+					Mois = Table.AddColumn(Numeros, "Mois", each Date.ToText([Date], "MMMM", "fr-FR"), type text),
+					Trimestres = Table.AddColumn(Mois, "Trimestre", each "T" & Text.From(Date.QuarterOfYear([Date])), type text)
+				in
+					Trimestres
+

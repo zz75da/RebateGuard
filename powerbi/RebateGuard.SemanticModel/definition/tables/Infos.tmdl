@@ -1,0 +1,39 @@
+/// Grain : une seule ligne, qui décrit la source chargée.
+table Infos
+	isHidden
+	lineageTag: 64a04192-fbc7-596e-aec8-8b909d176aaf
+
+	column Source
+		dataType: string
+		lineageTag: b025beef-8e5e-5550-a13d-9233b16f65c7
+		summarizeBy: none
+		sourceColumn: Source
+
+	column RangSource
+		dataType: int64
+		lineageTag: 80e71106-0c64-5b28-a294-d13e66001745
+		summarizeBy: none
+		sourceColumn: RangSource
+
+	column AnneeMin
+		dataType: int64
+		lineageTag: 9ae49758-1762-5de5-a19f-eda93c3d3e67
+		summarizeBy: none
+		sourceColumn: AnneeMin
+
+	column AnneeMax
+		dataType: int64
+		lineageTag: 5aa3ca40-251f-538e-b1f5-67748e5f83c8
+		summarizeBy: none
+		sourceColumn: AnneeMax
+
+	partition Infos = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("infos"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"Source", type text}, {"RangSource", Int64.Type}, {"AnneeMin", Int64.Type}, {"AnneeMax", Int64.Type}}, "en-US")
+				in
+					Type
+

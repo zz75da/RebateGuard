@@ -1,0 +1,28 @@
+/// Grain : un fabricant réel, d'après le site de production. Pas le vendeur qui facture, masqué pour les livraisons d'entrepôt.
+table Fabricants
+	lineageTag: c0a5b01e-9552-5e32-833a-193e85e4895d
+
+	column CleFabricant
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: feb9c643-1de3-54e4-b8f5-e65d8a7b82f4
+		summarizeBy: none
+		sourceColumn: CleFabricant
+
+	column Fabricant
+		dataType: string
+		lineageTag: 5fac6f14-a65c-50ea-8545-00abf8f1a74e
+		summarizeBy: none
+		sourceColumn: Fabricant
+
+	partition Fabricants = m
+		mode: import
+		source =
+				let
+					Lu = LireFichier("fabricants"),
+					Renomme = Table.RenameColumns(Lu, {}),
+					Type = Table.TransformColumnTypes(Renomme, {{"CleFabricant", Int64.Type}, {"Fabricant", type text}}, "en-US")
+				in
+					Type
+
