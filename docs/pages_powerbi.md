@@ -1,150 +1,72 @@
-# Maquettes des 3 pages Power BI (phase 4B)
+# Les 3 pages Power BI
 
-**À valider avant construction.** Les chiffres montrés viennent de la démonstration : ils sont **inventés (SIMULÉ)**. Le modèle et ses mesures existent déjà, sauf ce qui est marqué « à créer ».
+Captures faites avec la démonstration : tous les chiffres y sont **inventés (SIMULÉ)**. Projet : [RebateGuard.pbip](../powerbi/RebateGuard.pbip).
 
 ## Règles communes
 
-- **Titre :** une conclusion, écrite par une mesure de texte. Elle change avec les filtres et avec la source.
-- **Bandeau en haut à droite :** `Source chargée` et l'étiquette de provenance.
-- **Filtres :** Année (un seul choix, la dernière par défaut). Chaque page a aussi les siens.
-- **Couleurs :** une seule couleur d'accent, pour l'élément cité dans le titre. Tout le reste est gris.
-- **Jamais affiché :** un total de prix, un prix moyen entre conditionnements différents, un retard qui mélange les deux circuits.
+- **Titre :** une conclusion écrite par une mesure. Elle change avec les filtres et la source. « (sélection filtrée) » s'ajoute quand un filtre est actif.
+- **Provenance :** en haut à droite, puis entre crochets dans le titre de chaque visuel.
+- **Année :** « Dernière année » par défaut, soit 2024 avec la démonstration et 2012 avec les données réelles.
+- **Couleurs :** bleu pour une hausse, orange pour une baisse, gris pour un total. Ces teintes viennent d'une palette conçue pour les daltoniens (Okabe-Ito). Les valeurs sont toujours écrites.
+- **Nombre de visuels de données :** 4, 3 et 4. Titres, filtres et notes ne sont pas comptés.
 
-## Page 1 : Synthèse
+## 1. Synthèse
+
+![Page Synthèse, démonstration](images/powerbi_synthese.png)
 
 **Question :** combien achète-t-on, à qui, et pourquoi le montant a-t-il changé ?
 
-**Titre (démonstration, 2024) :** « 10,0 M$ d'achats, en baisse de 5,8 % : la baisse des prix pèse plus que la hausse des volumes »
+Le titre cite le plus grand effet dans le sens de la variation. « Malgré » cite le plus grand effet contraire, s'il atteint 10 % du premier.
 
-```text
-+------------------------------------------------------------------+
-| TITRE                                       [Source] [SIMULÉ]    |
-| Filtres : Année | Pays | Famille                                 |
-+----------------+----------------+----------------+---------------+
-| Achats         | Variation      | Variation %    | 1er fabricant |
-| 9 962 371 $    | -617 074 $     | -5,8 %         | 46,3 %        |
-+----------------+----------------+----------------+---------------+
-| POURQUOI LE MONTANT A CHANGÉ       | À QUI ON ACHÈTE             |
-| Cascade 2023 -> 2024               | Barres, par fabricant       |
-|  Volume             +446 877       |  Epsilon ########## 46,3 %  |
-|  Prix               -610 758       |  Delta   ####       16,8 %  |
-|  Changement de fab.   +1 477       |  Alpha   ###        15,1 %  |
-|  Produits entrants         0       |  Bêta    ###        14,2 %  |
-|  Produits sortants  -454 630       |  Gamma   ##          7,6 %  |
-|  Prix symboliques        -40       |                             |
-+------------------------------------+-----------------------------+
-| COMBIEN ON ACHÈTE : colonnes par année, 2021 à 2024              |
-+------------------------------------------------------------------+
-```
+### Une seule définition du prix-volume-mix
 
-| Visuel | Champs | Mesures |
+Celle de la phase 2A (décision 11), dans Python, Power BI, les documents et les futures slides. Le classeur Excel n'en contient pas.
+
+| Effet | Calcul, pour les produits livrés les deux années |
+|---|---|
+| Prix | Quantité de l'année × écart de prix moyen du même conditionnement |
+| Volume | Valeur précédente × variation du nombre total de boîtes, par sous-classe |
+| Mix | Répartition des boîtes entre produits, aux prix précédents. Positif : la demande va vers des produits plus chers |
+| Nouveaux, arrêtés, prix symboliques | À part |
+
+**Changement signalé :** une première version des maquettes (décision 47, annulée) découpait autrement. Année 2012, données réelles, en M$ :
+
+| Effet | Phase 2A, valable | Maquette, annulée |
 |---|---|---|
-| 4 cartes | aucun | `Achats`, `Variation`, `Variation %`, `Part du premier fabricant` |
-| Cascade | Effet (table `Effets`, **à créer** : une ligne par effet) | `Montant de l'effet` (**à créer** : choisit l'une des six mesures d'effet) |
-| Barres | `Fabricants[Fabricant]` | `Part du fabricant`, `Achats` en infobulle |
-| Colonnes, sans le filtre Année | `Dates[Année]` | `Achats` |
+| Prix | -35,2 | -30,3 |
+| Changement de fabricant | compris dans le prix | -4,8 |
+| Volume | -8,5 | +47,0, mix compris |
+| Mix | +55,5 | |
+| Nouveaux | +3,8 | +3,8 |
+| Arrêtés | -4,7 | -4,7 |
+| **Total** | **+10,9** | **+10,9** |
 
-**Filtres :** Année, Pays, Famille.
+- **Prix :** acheter le même produit à un fabricant moins cher fait partie de l'effet prix. La page l'indique en note, sans l'ajouter.
+- **Volume et mix :** deux effets de sens opposé en 2012. Les réunir faisait croire à une hausse des volumes.
 
-**Note sous la cascade :** « Changement de fabricant » mesure le même produit acheté à quelqu'un d'autre. Un effet décrit la variation, il n'en donne pas la cause.
+## 2. Contrats et paliers
 
-## Page 2 : Contrats et paliers
+![Page Contrats et paliers, démonstration](images/powerbi_contrats.png)
 
 **Question :** quels contrats sont proches d'un seuil, et quel fabricant livre en retard ?
 
-**Titre (démonstration, 2024) :** « Epsilon et Bêta sont à moins de 15 % du palier suivant ; en livraison directe, Bêta est le plus souvent en retard (82 % des lignes) »
+- **« Proche » est une hypothèse,** réglable sur la page de 5 à 30 % ; 15 % par défaut.
+- **Aucun contrat proche :** le titre l'écrit, et le tableau montre quand même tous les contrats.
+- **Retards :** toutes les années chargées, même si une année est choisie. Le nombre de lignes et la médiane sont à côté de la part en retard. Pas de rang ni de conclusion sous 30 lignes.
 
-```text
-+------------------------------------------------------------------+
-| TITRE                                       [Source] [SIMULÉ]    |
-| Filtres : Année | Fabricant                                      |
-+------------------------------------------------------------------+
-| CONTRATS ET PALIERS SUPPOSÉS                       [SIMULÉ]      |
-| Fabricant  Achats     Seuil suiv.  Manque    En %   Situation    |
-| Epsilon    4 614 571  4 816 080    201 509    4,4 %  Proche      |
-| Bêta       1 416 341  1 564 380    148 039   10,5 %  Proche      |
-| Gamma        755 139    946 740    191 602   25,4 %  Loin        |
-| Alpha      1 499 845  1 885 882    386 037   25,7 %  Loin        |
-| Delta      1 676 404  2 429 661    753 257   44,9 %  Loin        |
-+--------------------------------+---------------------------------+
-| LIVRAISON DIRECTE              | DÉLAIS DE L'ENTREPÔT, à ne pas  |
-| toutes les années  [Origine]   | attribuer au fabricant [Origine]|
-| Fab.   Lignes Méd. Retard Rang | Fab.    Lignes  Méd.  Retard    |
-| Bêta    160   7,5  81,9 %   1  | Epsilon  114    4,5   68,4 %    |
-| Delta   167   2,0  58,7 %   2  |                                 |
-| Gamma    86  -1,0  41,9 %   3  |                                 |
-| Alpha   176  -1,0  38,6 %   4  |                                 |
-+--------------------------------+---------------------------------+
-```
+## 3. Risque
 
-| Visuel | Champs | Mesures |
-|---|---|---|
-| Tableau des contrats, trié par manque en % | `Fabricants[Fabricant]` | `Achats du contrat`, `Prochain seuil`, `Montant manquant`, `Manque en %`, `Remise actuelle`, `Remise au prochain seuil`, `Situation` |
-| Tableau « Livraison directe » | `Fabricants[Fabricant]`, filtre `Circuits[Circuit]` = Direct Drop | `Lignes livrées`, `Retard médian (jours)`, `Part en retard`, `Rang de retard` |
-| Tableau « Délais de l'entrepôt » | Même champ, circuit = From RDC | Les mêmes, sans le rang |
-
-**Filtres :** Année, Fabricant. Les tableaux de retard ignorent l'année, pour garder assez de lignes. **Pas de filtre Pays :** le palier porte sur tous les pays.
-
-**Notes sur la page :**
-- Les seuils et les remises sont **supposés**. Les données ne contiennent aucun contrat.
-- L'année affichée est terminée : le manque montre ce qui a manqué, pas ce qu'il reste à acheter.
-- La date prévue a pu être révisée. Un retard direct peut aussi venir du transport, de la douane ou du client.
-- Les livraisons reçues après la dernière année chargée manquent, ce qui sous-estime les retards récents.
-- Pas de rang sous 30 lignes.
-
-**Un utilisateur limité à un pays** voit le tableau des contrats vide, avec la phrase « Les paliers portent sur tous les pays ». Ses retards sont ceux de son pays.
-
-## Page 3 : Risque
+![Page Risque, démonstration](images/powerbi_risque.png)
 
 **Question :** de qui dépend-on, que font les prix, et que vaut vraiment l'optimisation ?
 
-**Titre (démonstration, 2024) :** « Un fabricant fait 46 % des achats et 46 % viennent de produits livrés par un seul fabricant »
+- **Démonstration :** résultats d'étude inventés, avec la phrase « Résultat réel : voir le README ».
+- **Données réelles :** 0,63 % et ses limites, jamais dans les fichiers publics du rapport.
 
-**Avec les données réelles**, le titre du bloc d'étude est : « Optimiser n'aurait rapporté que 0,63 %, sous le seuil de 1 % fixé à l'avance ».
+## Limites
 
-```text
-+------------------------------------------------------------------+
-| TITRE                                       [Source] [SIMULÉ]    |
-| Filtres : Année | Pays | Famille                                 |
-+--------------------------------+---------------------------------+
-| DÉPENDANCE                     | EFFET DES PRIX                  |
-| 1er fabricant         46,3 %   | Colonnes par année              |
-| Fabricants équivalents   3,4   |  2022  -387 298 $               |
-| Part à fab. unique    46,3 %   |  2023  -481 202 $               |
-| Courbe par année               |  2024  -610 758 $               |
-+--------------------------------+---------------------------------+
-| RÉSULTAT DE L'ÉTUDE, remises supposées               [SIMULÉ]    |
-| Résultat                        Valeur    Limite                 |
-| (lignes de la table Resultats, dans l'ordre)                     |
-+------------------------------------------------------------------+
-```
-
-| Visuel | Champs | Mesures |
-|---|---|---|
-| 3 cartes | aucun | `Part du premier fabricant`, `Fabricants équivalents`, `Part à fabricant unique` |
-| Courbe, sans le filtre Année | `Dates[Année]` | `Part du premier fabricant`, `Part à fabricant unique` |
-| Colonnes, sans le filtre Année | `Dates[Année]` | `Effet prix` |
-| Tableau de l'étude | `Resultats[Résultat]`, `Resultats[Limite]`, tri par `Resultats[Ordre]` | `Valeur du résultat` |
-
-**Filtres :** Année, Pays, Famille. Aucun n'agit sur le tableau de l'étude.
-
-**Contenu du tableau avec les données réelles :**
-
-| Résultat | Valeur | Limite affichée |
-|---|---|---|
-| Gain d'une décision qui connaît les volumes | 0,63 % | Remises supposées de 2 à 5 %, 2009-2012. Sous le seuil de 1 % |
-| Variante, règle simple tenue aux mêmes capacités | 0,46 % | Exploratoire, après verdict |
-| Variante, mêmes dépassements permis | 0,75 % | Exploratoire, après verdict |
-| Optimiser sans connaître les volumes | 0,59 % | **Signe instable** : négatif sans certains produits ou fabricants |
-| Seuil d'arrêt fixé à l'avance | 1 % | Choix du projet, pas un seuil statistique |
-
-**Notes sur la page :**
-- « Fabricant unique » veut dire : un seul fabricant a livré ce produit dans la sélection. D'autres peuvent exister.
-- Conseil si les prix baissent : prévoir une clause de révision et redemander des prix avant d'engager les volumes.
-- Avec la démonstration, le tableau de l'étude montre des chiffres inventés, et le dit sur chaque ligne.
-
-## À créer en 4B
-
-- Table `Effets` et mesure `Montant de l'effet`, pour la cascade.
-- Trois mesures de titre. Elles doivent rester justes dans tous les cas : aucun contrat proche, première année sans comparaison, plusieurs fabricants à égalité.
-- Tests : chaque titre comparé aux chiffres de sa page, et l'étiquette de provenance présente sur chaque bloc.
+- **Noms visibles :** un utilisateur limité à un pays voit les noms de tous les produits et fabricants, sans montant. Accepté.
+- **Pour un seul pays :** le tableau des contrats et celui de l'étude sont vides. Leur titre explique pourquoi.
+- **Paliers supposés :** les données ne contiennent aucun contrat.
+- **Un effet décrit la variation,** il n'en donne pas la cause.
+- **Vue par pays :** les chiffres ont été testés avec le vrai rôle. L'affichage a été contrôlé avec des fichiers réduits à un pays, pas avec le bouton « Afficher comme ».

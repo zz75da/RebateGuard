@@ -42,7 +42,9 @@ Un classeur rempli avec de vrais chiffres ne doit pas être ajouté au dépôt :
 
 ## Modèle Power BI
 
-[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contient le modèle et ses mesures. Les trois pages ne sont pas encore construites : voir les [maquettes](docs/maquettes_powerbi.md).
+[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contient le modèle et [trois pages](docs/pages_powerbi.md) : Synthèse, Contrats et paliers, Risque.
+
+![Page Synthèse, chiffres inventés](docs/images/powerbi_synthese.png)
 
 1. Ouvrez le fichier dans Power BI Desktop, puis Transformer les données > Modifier les paramètres.
 2. `DossierProjet` : le dossier de ce dépôt. Pour ne pas enregistrer un chemin personnel, créez plutôt un raccourci, puis gardez la valeur `C:\RebateGuard` :
@@ -85,5 +87,5 @@ Sans les données réelles, utilisez `demo` seul.
 - [Dictionnaire de données](docs/dictionnaire_donnees.md)
 - [Étude des données externes](docs/donnees_externes.md)
 - [Plan des phases 3 à 5](docs/phases_3_a_5.md)
-- [Maquettes Power BI](docs/maquettes_powerbi.md)
+- [Les trois pages Power BI](docs/pages_powerbi.md)
 - [Idées pour une version 2](docs/v2.md)

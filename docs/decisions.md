@@ -14,7 +14,7 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 8 | 2026-12-29 | Produits de marque | Exclus de l'arbitrage même si deux sites les fabriquent. La marque sert seulement à exclure, jamais à prouver une concurrence. | Viread chez Gilead et Aspen, ou Clearview chez Chembio et Inverness : même marque, pas deux offres concurrentes. | Retenue |
 | 9 | 2026-12-29 | Prix symboliques | Prix du pack ≤ 0,01 $ : ligne gardée, mais exclue des comparaisons de prix et de l'arbitrage | Dons ou prix nominaux. | Retenue |
 | 10 | 2026-12-29 | Étape « produits comparables » | Hors accessoires et prix symboliques, fabricant identifié, produit déjà livré en direct avant N | Sans historique, ni prix ni volume de référence. 2006 vaut donc zéro par construction. | Retenue |
-| 11 | 2026-12-29 | Prix-volume-mix | Calcul par sous-classe puis somme. Produits nouveaux, arrêtés et prix symboliques à part. | Un pack de 100 tests et un flacon de 60 comprimés ne s'additionnent pas. | Retenue |
+| 11 | 2026-12-29 | Prix-volume-mix | Calcul par sous-classe puis somme. Produits nouveaux, arrêtés et prix symboliques à part. | Un pack de 100 tests et un flacon de 60 comprimés ne s'additionnent pas. | Validée, seule définition du projet |
 | 12 | 2026-12-29 | Standard Diagnostics | Séparé d'Inverness, qui en détient la majorité depuis février 2010 | Sans effet sur l'arbitrage : aucun test n'est arbitrable. | Validée |
 | 13 | 2026-12-29 | Tables de correspondance | Hors de Git jusqu'à la phase 5. Les données de démonstration auront leur propre table synthétique. | Un clone doit fonctionner sans données réelles. | Validée |
 | 14 | 2026-12-29 | Périmètre principal | `Direct Drop` + `From RDC`, au niveau du fabricant. `Direct Drop` seul en comparaison. **Décidé avant tout test, sur des données jusqu'en 2012.** Remplace le périmètre initial. | `Direct Drop` seul mélange la demande et le choix du circuit. | Validée |
@@ -50,10 +50,12 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 44 | 2026-12-29 | Conseil sur les prix | Clause de révision et nouvelle demande de prix, pas de prix figé | Les prix baissaient de 4,5 % par an en médiane, à produit et fabricant identiques (2009-2012). | Validée |
 | 45 | 2026-12-29 | Règle de réponse du simulateur | « Oui » si, pour tous les prix testés, le gain moyen est positif et l'effort augmente les chances d'atteindre le palier. « Non » si ce n'est vrai pour aucun. Sinon, demander un devis. | Sans la seconde condition, un concurrent plus cher donnerait « Oui » même si le palier est hors d'atteinte. | Validée |
 | 46 | 2026-12-29 | Classeur public | Seul fichier Excel suivi par Git. Exemple inventé, fourchette de ± 20 % SIMULÉ comprise. | Les coefficients réels et le nombre 145 sont retirés : aucun chiffre réel dans `demo/`, un test le vérifie. | Validée |
-| 47 | 2026-12-29 | Mix dans Power BI | « Changement de fabricant » : même conditionnement, réparti autrement entre fabricants. Produits entrants, sortants et prix symboliques à part. | La somme des effets doit redonner exactement la variation. | À valider |
-| 48 | 2026-12-29 | Sécurité par pays | Paliers et résultats de l'étude masqués au rôle `Pays` | Un seuil ou un total de contrat porte sur tous les pays et révélerait leurs achats. | À valider |
-| 49 | 2026-12-29 | Source Power BI | Un paramètre choisit la démonstration ou les données réelles. Une année après 2012 bloque l'actualisation. | 2013-2014 restent fermées. | À valider |
-| 50 | 2026-12-29 | Contrat « proche » | Il manque au plus 15 % des achats de l'année | Même règle que le classeur. | À valider |
+| 47 | 2026-12-29 | Mix dans Power BI | **Annulée.** Elle sortait les changements de fabricant de l'effet prix et réunissait volume et mix. Retour à la décision 11 partout. | Deux définitions donnaient deux récits de 2012. Voir [le détail](pages_powerbi.md). | Annulée |
+| 48 | 2026-12-29 | Sécurité par pays | Paliers et résultats de l'étude masqués au rôle `Pays` | Un seuil ou un total de contrat porte sur tous les pays et révélerait leurs achats. | Validée |
+| 49 | 2026-12-29 | Source Power BI | Un paramètre choisit la démonstration ou les données réelles. Une année après 2012 bloque l'actualisation. | 2013-2014 restent fermées. | Validée |
+| 50 | 2026-12-29 | Contrat « proche » | Il manque au plus 15 % des achats de l'année. Paramètre visible sur la page, étiqueté comme hypothèse. | Même règle que le classeur. | Validée |
+| 51 | 2026-12-29 | Page Risque publique | Résultats d'étude inventés, SIMULÉ, avec « Résultat réel : voir le README » | Aucun chiffre réel dans `demo/`. | Validée |
+| 52 | 2026-12-29 | Noms du catalogue | Produits et fabricants visibles par tous les pays, sans montant | Limite acceptée. | Validée |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 

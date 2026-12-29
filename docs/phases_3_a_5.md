@@ -1,6 +1,6 @@
 # Proposition révisée pour les phases 3 à 5
 
-**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phase 4A construite le même jour : modèle, mesures et tests. Pages de la phase 4B proposées dans les [maquettes](maquettes_powerbi.md), phase 5 non commencée.** L'exemple de ce plan utilise la fourchette mesurée sur les vraies livraisons ; le classeur public utilise ± 20 %, SIMULÉ. Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
+**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phase 4A construite le même jour : modèle, mesures et tests. [Trois pages](pages_powerbi.md) construites ensuite (phase 4B), phase 5 non commencée.** L'exemple de ce plan utilise la fourchette mesurée sur les vraies livraisons ; le classeur public utilise ± 20 %, SIMULÉ. Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
 
 ## Règles communes à Excel, Power BI et aux slides
 
@@ -123,7 +123,7 @@ L'effort rapporte **9 000 $** : 13 500 $ de remise en plus, moins 4 500 $ de sur
 
 ## Phase 4 : Power BI, 3 pages
 
-**Remplacé par les [maquettes](maquettes_powerbi.md).** Le texte ci-dessous est gardé pour mémoire, sauf les règles sur les délais, toujours valables.
+**Remplacé par les [pages construites](pages_powerbi.md).** Le texte ci-dessous est gardé pour mémoire, sauf les règles sur les délais, toujours valables.
 
 1. **Synthèse :** le verdict, les trois lectures (0,63 %, 0,46 %, 0,75 %) et le passage de A au plafond.
 2. **Contrats :** seuils visés, obtenus et perdus, par fabricant et par année (SIMULÉ) ; délais de livraison (CALCULÉ), dans un bloc séparé.
@@ -157,8 +157,20 @@ Descriptif seulement, sans nouvelle optimisation. Données jusqu'en 2012.
 - **Fiche d'entretien :** déjà écrite, à relire.
 - **Avant toute publication :** licence des données, liste des mesures agrégées visibles dans `docs/`, votre accord explicite.
 
+### Ajouts à la phase 5, non développés
+
+1. **`docs/qualite.md`, 2 pages au plus.** Colonnes : exigence, risque, test, preuve, statut. Les contrôles échoués y figurent (par exemple 7a et 7b sur les prix estimés). Formule autorisée : « Inspiré d'ISO/IEC 25012 ». Jamais « conforme » ni « certifié ».
+2. **Un extrait d'environ 20 lignes de la démonstration,** avec des résultats attendus vérifiables à la main.
+3. **Tests de propriétés (Hypothesis) sur les paliers :**
+   - prix et seuils multipliés par le même facteur : le coût est multiplié par ce facteur ;
+   - des taux plus élevés n'augmentent jamais le coût ;
+   - à ne pas écrire : « prix +10 % donc coût +10 % » ni « plus de volume donc coût plus élevé ». Les deux sont faux quand la remise porte sur tout le volume.
+4. **GitHub Actions, sur la démonstration seulement :** ruff, pytest avec couverture affichée, pip-audit, recherche de secrets. Les tests qui exigent Power BI ou Excel restent locaux, et le README le précisera.
+
+**Prix-volume-mix dans les slides :** la définition de la décision 11, volume et mix toujours séparés.
+
 ## Non prévu
 
-Pas de plateforme, d'API ni de jumeau numérique. Le périmètre reste : Excel, Power BI, 5 slides, dépôt propre. Les idées écartées pour l'instant sont dans [v2.md](v2.md).
+Pas de plateforme, d'API, de base de données, de dbt, de MLflow, de Streamlit, de tableau de bord de qualité ni de jumeau numérique. Le périmètre reste : Excel, Power BI, 5 slides, dépôt propre. Les idées écartées pour l'instant sont dans [v2.md](v2.md).
 
 Pas de nouvelle stratégie, pas de nouveau réglage, pas de test final. Une suite avec de vrais contrats serait un autre projet, avec son propre protocole.
