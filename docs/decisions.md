@@ -44,9 +44,12 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 38 | 2026-12-29 | Méthodes publiées | [Huit références](methodes.md) appliquées au résultat | Demande de vérifier la méthode, les tests et la conclusion | Validée |
 | 39 | 2026-12-29 | Périmètre | Excel, Power BI, 5 slides, dépôt propre. Plateforme, API et jumeau numérique refusés. | Faire simple. | Validée |
 | 40 | 2026-12-29 | Provenance | Cinq étiquettes sur chaque chiffre affiché ; un mélange prend la plus fragile : simulé, prédit, externe, calculé, observé | Ne jamais montrer un chiffre simulé comme observé. | Validée |
-| 41 | 2026-12-29 | Affichage des prix estimés | Une fourchette et le nombre d'observations. Bornes P5-P95 du contrôle 7 proposées. | Un seul chiffre cacherait l'erreur mesurée. | Demande validée, bornes à valider |
+| 41 | 2026-12-29 | Affichage des prix estimés | Une fourchette et le nombre d'observations. Bornes P5-P95 du contrôle 7 proposées. | Un seul chiffre cacherait l'erreur mesurée. | Validée |
 | 42 | 2026-12-29 | Délais de livraison | Phase 4, jusqu'en 2012, `Direct Drop` et `From RDC` séparés, pas de rang sous 30 lignes, descriptif seulement | Un retard d'entrepôt n'est pas un retard du fabricant. | Validée |
 | 43 | 2026-12-29 | Version 2 | GPRM et préqualification OMS [notés](v2.md), non développés | Hors du périmètre. | Validée |
+| 44 | 2026-12-29 | Conseil sur les prix | Clause de révision et nouvelle demande de prix, pas de prix figé | Les prix baissaient de 4,5 % par an en médiane, à produit et fabricant identiques (2009-2012). | Validée |
+| 45 | 2026-12-29 | Règle de réponse du simulateur | « Oui » si, pour tous les prix testés, le gain moyen est positif et l'effort augmente les chances d'atteindre le palier. « Non » si ce n'est vrai pour aucun. Sinon, demander un devis. | Sans la seconde condition, un concurrent plus cher donnerait « Oui » même si le palier est hors d'atteinte. | À valider |
+| 46 | 2026-12-29 | Classeur public | Seul fichier Excel suivi par Git, exemple inventé. Il contient deux coefficients d'erreur de prix et le nombre 145, tirés des vraies livraisons. | À ajouter à la liste des mesures agrégées avant toute publication. | À valider |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 

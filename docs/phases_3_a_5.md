@@ -1,6 +1,6 @@
 # Proposition révisée pour les phases 3 à 5
 
-**À valider. Rien n'est commencé.** Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
+**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phases 4 et 5 non commencées.** Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
 
 ## Règles communes à Excel, Power BI et aux slides
 

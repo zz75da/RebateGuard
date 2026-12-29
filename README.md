@@ -21,6 +21,25 @@ py -3.12 -m venv .venv
 
 L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées. Elle demande aussi les tables de correspondance `data/reference/fournisseurs.csv` et `sites.csv`, pour l'instant hors du dépôt. Les résultats vont dans `outputs/phase2a/`.
 
+## Simulateur Excel
+
+[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) répond à une question : faut-il déplacer des volumes pour atteindre un palier de remise ? L'exemple est **entièrement inventé**. Seule la fourchette des prix estimés (deux coefficients et 145 observations) vient de vraies livraisons.
+
+1. Ouvrez l'onglet Paramètres et remplissez les cellules jaunes : fournisseurs, prix, volumes, paliers.
+2. Pour chaque prix, choisissez « Ferme » si vous avez un devis, sinon « Estimé ».
+3. Choisissez le palier visé, puis vos probabilités. Chaque total doit valoir 100 %.
+4. Lisez l'onglet Décision : la réponse, la raison, le gain moyen et la remise minimale à négocier.
+5. Si la réponse est « On ne peut pas conclure », demandez un devis, saisissez-le comme prix ferme et relisez.
+
+Pour reconstruire et vérifier le fichier (Excel et PowerShell 7 nécessaires) :
+
+```powershell
+.venv\Scripts\python -m rebateguard.classeur
+.venv\Scripts\python -m pytest tests/test_classeur.py
+```
+
+Un classeur rempli avec de vrais chiffres ne doit pas être ajouté au dépôt : tous les autres fichiers Excel sont ignorés par Git.
+
 ## Documentation
 
 - [Journal des décisions](docs/decisions.md)
