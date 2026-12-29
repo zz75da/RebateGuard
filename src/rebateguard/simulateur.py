@@ -9,9 +9,10 @@ EXEMPLE = {
     "paliers": [(800000, 0.02), (1000000, 0.03)], "vise": 2,
     "volumes": [(-0.10, 0.25), (0.0, 0.50), (0.10, 0.25)], "prix": [(-0.03, 0.30), (0.0, 0.50), (0.02, 0.20)],
 }
-# Rapport vrai prix / prix estimé : percentiles 5 et 95 du contrôle 7 (outputs/phase2b/exploratoire/methode_bornes.csv)
-ERREUR_BAS, ERREUR_HAUT, OBSERVATIONS = 0.8213388744299046, 1.1935857260469989, 145
+# Écart supposé autour d'un prix estimé. Le fichier public ne contient aucune mesure tirée des vraies livraisons
+ECART = 0.20
 OUI, NON, INCERTAIN = "Oui", "Non", "On ne peut pas conclure : demander un devis"
+AUTRE = "Non pour le palier, mais le transfert est rentable pour une autre raison"
 NIVEAUX = 11
 
 
@@ -29,7 +30,7 @@ def palier(achats, paliers):
 
 
 def fourchette(prix, nature):
-    return (prix * ERREUR_BAS, prix * ERREUR_HAUT) if nature == "Estimé" else (prix, prix)
+    return (prix * (1 - ECART), prix * (1 + ECART)) if nature == "Estimé" else (prix, prix)
 
 
 def neuf_cas(e, prix_f, prix_c):
@@ -42,8 +43,33 @@ def neuf_cas(e, prix_f, prix_c):
             (ns, ts), (na, ta) = palier(sans, e["paliers"]), palier(avec, e["paliers"])
             net_sans, net_avec = sans - sans * ts + chez_c, avec - avec * ta
             lignes.append({"proba": pv * pp, "sans": sans, "palier_sans": ns, "net_sans": net_sans, "avec": avec,
-                           "palier_avec": na, "net_avec": net_avec, "gain": net_sans - net_avec})
+                           "palier_avec": na, "net_avec": net_avec, "gain": net_sans - net_avec,
+                           # Gain dû au changement de taux, puis gain sur les unités déplacées au taux déjà acquis
+                           "part_palier": avec * (ta - ts), "part_prix": chez_c - (avec - sans) * (1 - ts)})
     return lignes
+
+
+def origine_du_gain(z, vise):
+    if z["gain"] < -0.005:
+        return "Perte"
+    if z["gain"] <= 0.005:
+        return "Aucun effet"
+    if z["part_palier"] <= z["part_prix"]:
+        return "Écart de prix"
+    if z["palier_avec"] < vise:
+        return "Palier inférieur préservé"
+    return "Palier visé" if z["palier_sans"] < vise else "Palier supérieur"
+
+
+def prix_equilibre(lignes, e):
+    """Prix du concurrent qui annule le gain, si lui seul change."""
+    if not e["deplace"]:
+        return None
+    variation = [1 + dp for _ in e["volumes"] for dp, _ in e["prix"]]
+    if len(lignes) == 1:
+        variation = [1.0]
+    unites = e["deplace"] * sum(z["proba"] * v for z, v in zip(lignes, variation, strict=True))
+    return e["prix_c"] - moyenne(lignes, "gain") / unites
 
 
 def moyenne(lignes, cle):
@@ -74,7 +100,14 @@ def calculer(e):
             gains.append(g)
             verdicts.append(g > 0 and chance(z, "palier_avec", e["vise"]) - chance(z, "palier_sans", e["vise"]) > 1e-9)
     centre = [{**lignes[4], "proba": 1.0}]
-    return {"reponse": OUI if all(pires) else NON if not any(mieux) else INCERTAIN, "lignes": lignes,
+    if all(pires):
+        reponse = OUI
+    elif any(mieux):
+        reponse = INCERTAIN
+    else:
+        reponse = AUTRE if min(gains) > 0 else NON
+    return {"reponse": reponse, "lignes": lignes, "equilibre_c": prix_equilibre(lignes, e),
+            "equilibre_c_centre": prix_equilibre(centre, e),
             "gain_moyen": moyenne(lignes, "gain"), "pire": min(z["gain"] for z in lignes),
             "chance_avec": chance(lignes, "palier_avec", e["vise"]),
             "chance_sans": chance(lignes, "palier_sans", e["vise"]),

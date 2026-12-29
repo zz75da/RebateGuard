@@ -131,14 +131,10 @@ def _listes(wb, v):
     s.met("E5", "Ferme")
     s.met("E6", "Estimé")
     s.section(12, "Fourchette d'un prix estimé")
-    for i, (t, x) in enumerate((("Prix bas = prix estimé ×", sim.ERREUR_BAS), ("Prix haut = prix estimé ×", sim.ERREUR_HAUT),
-                                ("Nombre d'observations", sim.OBSERVATIONS))):
-        s.met(f"A{13 + i}", t)
-        s.met(f"B{13 + i}", x, num_format="0" if i == 2 else "0.0000", align="center")
-        s.met(f"E{13 + i}", "PRÉDIT" if i < 2 else "CALCULÉ")
-    s.met("C13", "Couvre 90 % des erreurs mesurées en cachant 145 prix connus, puis en les estimant.")
-    s.met("C14", "Seuls chiffres de ce classeur tirés de vraies livraisons (USAID, 2009-2012). Aucun prix réel n'y figure.")
-    s.met("C15", "21 produits et 7 fabricants : ce n'est pas une garantie de 90 % pour vos propres prix.")
+    s.met("A13", "Écart testé, en plus et en moins")
+    s.met("B13", sim.ECART, num_format="0%", align="center")
+    s.met("C13", "Hypothèse inventée, pas une mesure. Un prix estimé de 10 $ est testé de 8 $ à 12 $.")
+    s.met("E13", "SIMULÉ")
 
 
 def _parametres(wb, v):
@@ -157,17 +153,17 @@ def _parametres(wb, v):
         s.saisie(f"{c}8", e[f"nature_{k}"], {"validate": "list", "source": "=Natures",
                                              "error_message": "Ferme ou Estimé."})
         s.saisie(f"{c}9", "SIMULÉ", liste)
-        s.met(f"{c}10", f'=IF({c}8="Estimé",{c}7*Coef_bas,{c}7)', num_format=UNITE, align="center")
-        s.met(f"{c}11", f'=IF({c}8="Estimé",{c}7*Coef_haut,{c}7)', num_format=UNITE, align="center")
-        s.met(f"{c}12", f'=IF({c}8="Estimé",Nb_observations,"sans objet")', align="center")
+        s.met(f"{c}10", f'=IF({c}8="Estimé",{c}7*(1-Ecart_prix),{c}7)', num_format=UNITE, align="center")
+        s.met(f"{c}11", f'=IF({c}8="Estimé",{c}7*(1+Ecart_prix),{c}7)', num_format=UNITE, align="center")
+        s.met(f"{c}12", f'=IF({c}8="Estimé",Ecart_prix,"sans objet")', num_format='"± "0%" (SIMULÉ)"', align="center")
         s.met(f"{c}13", f'=IFERROR(INDEX(Origines,MIN(MATCH({c}9,Origines,0),IF({c}8="Estimé",2,5))),"à choisir")',
               align="center")
     for r, t, h in ((6, "Nom", "Le fournisseur dont vous visez la remise, et celui à qui vous retirez des volumes."),
                     (7, "Prix unitaire", "Prix d'une unité, hors remise de fin d'année."),
-                    (8, "Prix ferme ou estimé ?", "Ferme : devis, contrat ou facture. Estimé : vous n'avez pas de prix ferme."),
+                    (8, "Prix ferme ou estimé ?", "Ferme : prix de départ connu (devis, contrat). Estimé : testé à ± 20 %. Les variations de la partie 5 s'ajoutent dans les deux cas."),
                     (9, "Source du prix", "OBSERVÉ si vous lisez le prix dans un document, PRÉDIT si vous l'estimez, SIMULÉ s'il est inventé."),
                     (10, "Prix bas testé", "Calculé. Si le prix est estimé, la réponse est testée sur toute la fourchette."),
-                    (11, "Prix haut testé", "Calculé."), (12, "Observations derrière la fourchette", "Calculé."),
+                    (11, "Prix haut testé", "Calculé."), (12, "Écart testé", "Hypothèse du classeur, écrite dans l'onglet Listes."),
                     (13, "Origine retenue", "Un prix estimé vaut au mieux PRÉDIT.")):
         s.met(f"A{r}", t)
         s.met(f"D{r}", h, **aide)
@@ -177,7 +173,7 @@ def _parametres(wb, v):
               "error_message": "Un nombre d'unités positif ou nul."}
     for r, t, k, h in ((17, "Volume prévu sans effort", "volume", "Ce que vous achèteriez de toute façon au fournisseur visé."),
                        (18, "Volume déplacé (l'effort)", "deplace", ("Unités prises au concurrent pour atteindre le palier. "
-                        "Prévoir une marge est permis. Il ne varie pas selon les cas."))):
+                        "Prévoir une marge est permis. Il reste fixe quand la demande change."))):
         s.met(f"A{r}", t)
         s.saisie(f"B{r}", e[k], entier, num_format="#,##0")
         s.saisie(f"C{r}", "SIMULÉ", liste)
@@ -240,19 +236,20 @@ def _parametres(wb, v):
         s.ws.conditional_format(f"D{fin}", {"type": "cell", "criteria": "!=", "value": '"OK"',
                                             "format": wb.add_format({"font_color": "#C00000"})})
         s.met(f"E{lignes[0]}", hyp, **aide)
-    s.met("E41", "Les prix des deux fournisseurs varient ensemble : c'est une hypothèse.", **aide)
+    s.met("E41", "Les prix des deux fournisseurs bougent ensemble, du même pourcentage : c'est une hypothèse.", **aide)
     s.ws.freeze_panes(2, 0)
     s.ws.fit_to_pages(1, 1)
     s.ws.set_portrait()
 
 
 def _scenarios(wb, v):
-    s = Feuille(wb, SCE, v, [34] + [14] * 17)
+    s = Feuille(wb, SCE, v, [34] + [14] * 19 + [26])
     s.titre("Scénarios : les 9 cas", "« Sans effort » : on garde la répartition prévue. « Avec effort » : on déplace les "
             "volumes vers le fournisseur visé. Coût net = achats chez les deux fournisseurs, remise déduite.")
     s.entete(4, ["Cas", "Volume", "Prix", "Écart volume", "Écart prix", "Probabilité", "Achats sans effort", "Palier sans",
                  "Remise sans", "Coût net sans effort", "Achats avec effort", "Palier avec", "Remise avec",
-                 "Coût net avec effort", "Gain de l'effort", "Palier visé atteint sans", "Palier visé atteint avec", "Origine"])
+                 "Coût net avec effort", "Gain de l'effort", "Palier visé atteint sans", "Palier visé atteint avec", "Origine",
+                 "Part due au changement de palier", "Part due à l'écart de prix", "Origine du gain"])
     s.ws.set_row(3, 42)
     c = {**CADRE, "align": "center"}
     for i, r in enumerate(CAS):
@@ -272,18 +269,24 @@ def _scenarios(wb, v):
                           ("Q", f'=IF(L{r}>=Palier_vise,1,0)', {"num_format": '"oui";;"non"'}),
                           ("R", origine("Rang_prix_vise", "Rang_prix_concurrent", "Rang_volume", "Rang_deplace",
                                         "Rang_paliers", f"MATCH('{PAR}'!D{rv},Origines,0)",
-                                        f"MATCH('{PAR}'!D{rp},Origines,0)"), {})):
+                                        f"MATCH('{PAR}'!D{rp},Origines,0)"), {}),
+                          ("S", f"=K{r}*(M{r}-I{r})", {"num_format": USD}), ("T", f"=O{r}-S{r}", {"num_format": USD}),
+                          ("U", (f'=IF(O{r}<-0.005,"Perte",IF(O{r}<=0.005,"Aucun effet",IF(S{r}<=T{r},"Écart de prix",IF(L{r}<Palier_vise,'
+                                f'"Palier inférieur préservé",IF(H{r}<Palier_vise,"Palier visé","Palier supérieur")))))'), {})):
             s.met(f"{col}{r}", x, **{**g, **f})
     t = {**c, "bold": True, "bg_color": "#EAF1F8"}
-    for col in "ABCDEFGHIJKLMNOPQR":
+    for col in "ABCDEFGHIJKLMNOPQRSTU":
         s.met(f"{col}14", None, **t)
     s.met("A14", "Moyenne pondérée", **{**t, "align": "left"})
     s.met("F14", "=SUM(F5:F13)", num_format="0.0%", **t)
-    for col, f in (("G", USD), ("J", USD), ("K", USD), ("N", USD), ("O", USD), ("P", "0%"), ("Q", "0%")):
+    for col, f in (("G", USD), ("J", USD), ("K", USD), ("N", USD), ("O", USD), ("P", "0%"), ("Q", "0%"), ("S", USD), ("T", USD)):
         s.met(f"{col}14", f"=SUMPRODUCT($F$5:$F$13,{col}5:{col}13)", num_format=f, **t)
     s.met("R14", "=INDEX(Origines,MIN(MATCH(R5,Origines,0),MATCH(R13,Origines,0)))", **t)
     s.met("A15", '=IF(ABS(F14-1)<0.000001,"Somme des probabilités : 100 %. OK.",'
           '"ERREUR : la somme des probabilités doit valoir 100 %. Corrigez l\'onglet Paramètres.")', bold=True)
+    s.met("D15", "Le volume déplacé reste fixe quand la demande change. Les prix des deux fournisseurs bougent ensemble. "
+          "Origine du gain : la plus grande des deux parts. L'écart de prix compte ici la remise déjà acquise sur les unités déplacées ; "
+          "l'onglet Décision la compte dans « remise en plus ». Le total est le même.", font_color=GRIS)
     s.section(17, "Calcul interne pour les prix estimés : rien à lire ni à remplir ici")
     s.met("A18", "Gain moyen recalculé pour 11 prix du fournisseur visé, du bas au haut de sa fourchette, avec le prix bas "
           "puis haut du concurrent. Si les prix sont fermes, les 11 lignes sont identiques.", font_color=GRIS)
@@ -316,7 +319,7 @@ def _scenarios(wb, v):
 
 
 def _decision(wb, v):
-    s = Feuille(wb, DEC, v, [44, 24, 14, 92], "#2E7D32")
+    s = Feuille(wb, DEC, v, [54, 24, 14, 92], "#2E7D32")
     s.titre("Ce palier de remise vaut-il la peine d'être visé ?", None)
     s.met("A2", '=IF(Exemple_intact,"EXEMPLE INVENTÉ : cette réponse ne concerne aucun vrai contrat. Remplissez l\'onglet Paramètres.",'
           '"Réponse calculée avec les saisies de l\'onglet Paramètres.")', bold=True, font_color="#C00000")
@@ -327,10 +330,11 @@ def _decision(wb, v):
     grand = {"bold": True, "font_size": 20, "align": "center", "border": 1, "border_color": "#D5DBE1", "font_color": "white", "bg_color": "#7F7F7F"}
     s.ws.merge_range("A5:D5", "", wb.f(**grand))
     s.met("A5", '=IFERROR(IF(NOT(Saisie_ok),"Erreur de saisie : voir l\'onglet Contrôles",IF(MIN(Rapporte_au_pire)=1,"Oui",'
-          'IF(MAX(Rapporte_au_mieux)=0,"Non","On ne peut pas conclure : demander un devis"))),'
+          'IF(MAX(Rapporte_au_mieux)=0,IF(MIN(\'Scénarios\'!K22:L32)>0,'
+          '"Non pour le palier, mais le transfert est rentable pour une autre raison","Non"),"On ne peut pas conclure : demander un devis"))),'
           '"Erreur de saisie : voir l\'onglet Contrôles")', **grand)
     s.ws.set_row(4, 44)
-    for texte, coul in (("Oui", "#2E7D32"), ("Non", "#B3261E"), ("On ne", "#B26A00")):
+    for texte, coul in (("Oui", "#2E7D32"), ("Non pour", "#1F4E78"), ("Non", "#B3261E"), ("On ne", "#B26A00")):
         s.ws.conditional_format("A5:D5", {"type": "formula", "criteria": f'=LEFT($A$5,{len(texte)})="{texte}"',
                                           "format": wb.add_format({"bg_color": coul, "font_color": "white"})})
     phrase = {"font_size": 12, "text_wrap": True, "align": "center", "border": 1, "border_color": "#D5DBE1"}
@@ -339,15 +343,18 @@ def _decision(wb, v):
            '&Nom_concurrent&" sont estimés",IF(Prix_vise_bas<Prix_vise_haut,"Le prix de "&Nom_vise&" est estimé",'
            '"Le prix de "&Nom_concurrent&" est estimé"))')
     s.met("A6", '=IFERROR(IF(NOT(Saisie_ok),"À corriger dans l\'onglet Paramètres : "&INDEX(\'Contrôles\'!A6:A17,MATCH("ERREUR",\'Contrôles\'!B6:B17,0))&".",'
+          'IF(LEFT(A5,8)="Non pour","L\'effort n\'augmente pas les chances d\'atteindre le palier visé ("&FIXED(100*B13,0)&" % avec, "'
+          '&FIXED(100*B14,0)&" % sans), mais "&IF(\'Scénarios\'!S14>\'Scénarios\'!T14,"il préserve ou fait gagner un autre palier : ",'
+          'Nom_vise&", remise déjà acquise comprise, est moins cher que "&Nom_concurrent&" : ")&FIXED(B9,0)&" $ gagnés en moyenne.",'
           'IF(A5="Non",IF(MAX(Chance_en_plus)<=0.000000001,"L\'effort n\'augmente jamais les chances d\'atteindre le palier visé : "'
-          '&FIXED(100*B13,0)&" % avec, "&FIXED(100*B14,0)&" % sans.",'
+          '&FIXED(100*B13,0)&" % avec, "&FIXED(100*B14,0)&" % sans."&IF(MAX(\'Scénarios\'!K22:L32)>0," Selon le vrai prix, le transfert peut pourtant rapporter.",""),'
           '"En moyenne, les "&FIXED(B11,0)&" $ de remise en plus ne couvrent pas les "&FIXED(B12,0)&" $ de surcoût d\'achat.'
           '"),IF(A5="Oui",IF(B12>0,"En moyenne, les "&FIXED(B11,0)&" $ de remise en plus dépassent les "&FIXED(B12,0)&'
           '" $ de surcoût d\'achat","Déplacer ces volumes ne coûte pas plus cher, et ajoute en moyenne "&FIXED(B11,0)&'
           '" $ de remise")&" ; le palier est atteint "&FIXED(100*B13,0)&" fois sur 100"&IF(B15<0," et le pire cas perd "&FIXED(-B15,0)&" $."," et aucun cas ne perd."),'
           + nom + '&" : selon le vrai prix, le gain moyen va de "&FIXED(B16,0)&" à "&FIXED(B17,0)&" $."'
           '&IF(Prix_vise_bas<Prix_vise_haut,""," L\'effort rapporte si "&Nom_concurrent&" vend à plus de "&FIXED(B18,2)&" $.")'
-          '))),"Corrigez la saisie.")', **phrase)
+          ')))),"Corrigez la saisie.")', **phrase)
     s.ws.set_row(5, 34)
     s.entete(8, ["Les chiffres de la réponse", "Valeur", "Origine", "Comment le lire"])
     ok = "=IF(Saisie_ok,{},\"-\")"
@@ -365,19 +372,19 @@ def _decision(wb, v):
     lignes = [
         (9, "Gain moyen de l'effort", ok.format(f"{f}O14"), USD, '="Moyenne des 9 cas, chacun pesé par sa probabilité."&IF(Prix_estimes," Au prix saisi seulement : un prix est estimé.","")'),
         (10, "Remise minimale à négocier", remise(f"{f}$O$14", moy), PC2,
-         '="Taux total du palier visé, sur tous les achats de l\'année. "&Nom_vise&" propose "&FIXED(100*Remise_visee,2)&" %."&IF(Prix_estimes," Au prix saisi seulement : un prix est estimé.","")'),
+         '="Taux total du palier visé, sur tous les achats de l\'année. "&Nom_vise&" propose "&FIXED(100*Remise_visee,2)&" % ; palier en dessous : "&FIXED(100*INDEX(Remises,Palier_vise),2)&" %."&IF(Prix_estimes," Au prix saisi seulement : un prix est estimé.","")'),
         (11, "Dans ce gain : remise en plus", ok.format(f"SUMPRODUCT({f}F5:F13,{f}K5:K13*{f}M5:M13-{f}G5:G13*{f}I5:I13)"), USD,
          "Tous paliers confondus : l'effort peut aussi faire gagner un palier plus bas (exemple : cas 1 de l'onglet Scénarios)."),
         (12, "Dans ce gain : surcoût d'achat", ok.format(f"SUMPRODUCT({f}F5:F13,1+{f}E5:E13)*Volume_deplace*(Prix_vise-Prix_concurrent)"),
          USD, "=\"Écart de prix entre \"&Nom_vise&\" et \"&Nom_concurrent&\" sur les unités déplacées. Négatif : \"&Nom_vise&\" est moins cher.\""),
         (13, "Chances d'atteindre le palier avec l'effort", ok.format(f"{f}Q14"), PC, "Somme des probabilités des cas où le seuil est atteint."),
-        (14, "Chances d'atteindre le palier sans effort", ok.format(f"{f}P14"), PC, "Si elles sont égales aux précédentes, l'effort ne sert à rien."),
+        (14, "Chances d'atteindre le palier sans effort", ok.format(f"{f}P14"), PC, "Si elles sont égales aux précédentes, l'effort n'aide pas à atteindre ce palier. Il peut rester rentable autrement."),
         (15, "Pire des 9 cas", ok.format(f"MIN({f}O5:O13)"), USD, '="L\'effort fait perdre de l\'argent "&FIXED(100*SUMPRODUCT(\'Scénarios\'!F5:F13,--(\'Scénarios\'!O5:O13<-0.005)),1)&" fois sur 100."'),
         (16, "Gain moyen si les prix estimés sont défavorables", ok.format(f'IF(Prix_estimes,MIN({f}K22:L32),"Sans objet")'), USD, "Utile seulement si un prix est estimé."),
         (17, "Gain moyen si les prix estimés sont favorables", ok.format(f'IF(Prix_estimes,MAX({f}K22:L32),"Sans objet")'), USD, "Utile seulement si un prix est estimé."),
-        (18, "Prix du concurrent où le gain moyen est nul", ok.format("IF(Volume_deplace=0,\"Sans objet\",Prix_concurrent-"
+        (18, "Prix du concurrent sous lequel l'effort n'est plus rentable", ok.format("IF(Volume_deplace=0,\"Sans objet\",Prix_concurrent-"
          f"{f}O14/(Volume_deplace*SUMPRODUCT({f}F5:F13,1+{f}E5:E13)))"), UNITE,
-         "=\"Si \"&Nom_concurrent&\" vend plus cher que ce prix, l'effort rapporte en moyenne ; s'il vend moins cher, il coûte.\"")]
+         "=\"En moyenne sur les 9 cas, si \"&Nom_concurrent&\" baisse seul son prix et que \"&Nom_vise&\" garde le sien.\"")]
     for r, t, x, fmt, lecture in lignes:
         fort = {"bold": True, "font_size": 12} if r in (9, 10) else {}
         s.met(f"A{r}", t, **CADRE, **fort)
@@ -390,30 +397,37 @@ def _decision(wb, v):
             (22, "Coût net sans effort", ok.format(f"{f}J9"), USD, "Achats chez le fournisseur visé, remise déduite, plus les seules unités à déplacer chez le concurrent."),
             (23, "Coût net avec effort", ok.format(f"{f}N9"), USD, "Même quantité totale, mais les unités déplacées sont chez le fournisseur visé."),
             (24, "Gain", ok.format(f"{f}O9"), USD, "Ce que l'on gagnerait si tout se passait comme prévu. La réponse n'utilise pas ce chiffre."),
-            (25, "Remise minimale si tout se passe comme prévu", remise(f"{f}$O$9", cen), PC2,
-             "Ne pas l'utiliser pour négocier : elle ignore les 8 autres cas. Prenez celle du haut.")):
+            (25, "Équilibre dans le cas prévu : remise", remise(f"{f}$O$9", cen), PC2,
+             "Ne pas l'utiliser pour négocier : elle ignore les 8 autres cas. Prenez « Remise minimale à négocier »."),
+            (26, "Équilibre dans le cas prévu : prix du concurrent", ok.format('IF(Volume_deplace=0,"Sans objet",Prix_concurrent-'
+             f'{f}O9/Volume_deplace)'), UNITE, "Même idée : ce prix ignore les 8 autres cas.")):
         s.met(f"A{r}", t, **CADRE)
         s.met(f"B{r}", x, num_format=fmt, align="center", **CADRE)
         s.met(f"C{r}", tous, align="center", font_size=9, **CADRE)
         s.met(f"D{r}", lecture, font_color=GRIS, **CADRE)
-    s.section(27, "La règle exacte, appliquée dans cet ordre")
-    s.entete(28, ["Réponse", "S'applique ici ?", "", "Règle"])
+    s.section(28, "La règle exacte, appliquée dans cet ordre")
+    s.entete(29, ["Réponse", "S'applique ici ?", "", "Règle"])
     regles = [("Erreur de saisie", "Un contrôle de saisie échoue (onglet Contrôles)."),
               ("Oui", "Pour TOUS les prix testés : gain moyen supérieur à 0 $ ET l'effort augmente les chances d'atteindre le palier visé."),
-              ("Non", "Pour AUCUN prix testé, ces deux conditions ne sont réunies."),
+              ("Non pour le palier, mais rentable autrement", "Pour AUCUN prix testé, ces deux conditions ne sont réunies, mais le gain moyen est positif pour TOUS."),
+              ("Non", "Pour AUCUN prix testé, ces deux conditions ne sont réunies, et le gain moyen n'est pas toujours positif."),
               ("On ne peut pas conclure : demander un devis", ("Elles le sont pour certains prix testés et pas pour d'autres. "
                "Possible seulement si un prix est estimé."))]
     for i, (n, t) in enumerate(regles):
-        r = 29 + i
+        r = 30 + i
         s.met(f"A{r}", n, bold=True, **CADRE)
-        s.met(f"B{r}", f'=IF(LEFT($A$5,{min(len(n), 16)})="{n[:16]}","◄ oui","")', align="center", bold=True, **CADRE)
+        s.met(f"B{r}", f'=IF(LEFT($A$5,8)="{n[:8]}","◄ oui","")', align="center", bold=True, **CADRE)
         s.met(f"C{r}", None, **CADRE)
         s.met(f"D{r}", t, text_wrap=True, **CADRE)
         s.ws.set_row(r - 1, 20)
-    s.met("A33", "Prix testés : le prix saisi s'il est ferme. S'il est estimé : le bas et le haut de sa fourchette pour le concurrent, "
+    s.met("A35", "Prix testés : le prix saisi s'il est ferme. S'il est estimé : le bas et le haut de sa fourchette pour le concurrent, "
           "et 11 prix répartis entre les deux pour le fournisseur visé (onglet Scénarios).", font_color=GRIS)
-    s.met("A34", "Limite : les probabilités sont des hypothèses saisies par l'acheteur. La réponse ne vaut que ce qu'elles valent.",
+    s.met("A36", "Limite : les probabilités sont des hypothèses saisies par l'acheteur. La réponse ne vaut que ce qu'elles valent.",
           font_color=GRIS)
+    s.met("A37", "Hypothèse sur les prix : dans les 9 cas, les prix des deux fournisseurs bougent ensemble, du même pourcentage. "
+          "Si le concurrent baisse seul, comparez son prix à « Prix du concurrent sous lequel l'effort n'est plus rentable ».", font_color=GRIS)
+    s.met("A38", "Hypothèse sur les volumes : le volume déplacé reste fixe quand la demande change.", font_color=GRIS)
+    s.met("A39", "Non compté : une remise que vous perdriez chez le concurrent en lui achetant moins. Vérifiez-la à part.", font_color=GRIS)
 
 
 def _contrats(wb, v):
@@ -521,8 +535,7 @@ NOMS = {"Nom_vise": f"='{PAR}'!$B$6", "Nom_concurrent": f"='{PAR}'!$C$6", "Prix_
         "Seuil_vise": f"=INDEX('{PAR}'!$D$23:$D$27,'{PAR}'!$B$29+1)", "Remise_visee": f"=INDEX('{PAR}'!$E$23:$E$27,'{PAR}'!$B$29+1)",
         "Paliers_remplis": f"='{PAR}'!$A$24:INDEX('{PAR}'!$A$24:$A$27,MAX(1,COUNT('{PAR}'!$B$24:$B$27)))",
         "Prix_estimes": f"=OR('{PAR}'!$B$8=\"Estimé\",'{PAR}'!$C$8=\"Estimé\")", "Exemple_intact": f"='{VER}'!$B$22",
-        "Origines": f"={LIS}!$A$5:$A$9", "Natures": f"={LIS}!$E$5:$E$6", "Coef_bas": f"={LIS}!$B$13",
-        "Coef_haut": f"={LIS}!$B$14", "Nb_observations": f"={LIS}!$B$15",
+        "Origines": f"={LIS}!$A$5:$A$9", "Natures": f"={LIS}!$E$5:$E$6", "Ecart_prix": f"={LIS}!$B$13",
         "Rang_prix_vise": f"=MATCH('{PAR}'!$B$13,{LIS}!$A$5:$A$9,0)", "Rang_prix_concurrent": f"=MATCH('{PAR}'!$C$13,{LIS}!$A$5:$A$9,0)",
         "Rang_volume": f"=MATCH('{PAR}'!$C$17,{LIS}!$A$5:$A$9,0)", "Rang_deplace": f"=MATCH('{PAR}'!$C$18,{LIS}!$A$5:$A$9,0)",
         "Rang_paliers": f"=MATCH('{PAR}'!$B$28,{LIS}!$A$5:$A$9,0)", "Rang_hypotheses": f"=MATCH('{PAR}'!$D$33,{LIS}!$A$5:$A$9,0)",

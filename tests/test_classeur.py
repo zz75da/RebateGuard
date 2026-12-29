@@ -24,7 +24,8 @@ CAS = {
     "quatre paliers, troisième visé": sim.cas(paliers=[(500000, 0.01), (800000, 0.02), (1000000, 0.03), (1100000, 0.05)], vise=3),
     "concurrent moins cher": sim.cas(prix_c=8.0), "concurrent plus cher": sim.cas(prix_c=10.5),
     "concurrent plus cher, palier hors d'atteinte": sim.cas(prix_c=10.5, volume=50000),
-    "palier déjà atteint": sim.cas(volume=200000),
+    "palier déjà atteint": sim.cas(volume=200000), "palier déjà atteint, écart de prix": sim.cas(volume=200000, prix_c=9.9),
+    "palier plus bas préservé": sim.cas(volume=70000), "estimé, palier hors d'atteinte": sim.cas(volume=50000, nature_c="Estimé"),
     "prix du concurrent estimé": sim.cas(nature_c="Estimé"),
     "prix du concurrent estimé, toujours oui": sim.cas(nature_c="Estimé", prix_c=13.0),
     "prix du concurrent estimé, toujours non": sim.cas(nature_c="Estimé", prix_c=7.0),
@@ -32,8 +33,9 @@ CAS = {
     "les deux prix estimés": sim.cas(nature_f="Estimé", nature_c="Estimé"),
 }
 REPONSES = {"exemple": sim.OUI, "volume nul": sim.NON, "aucun effort": sim.NON, "concurrent moins cher": sim.NON,
-            "concurrent plus cher": sim.OUI, "concurrent plus cher, palier hors d'atteinte": sim.NON,
-            "palier déjà atteint": sim.NON, "prix du concurrent estimé": sim.INCERTAIN,
+            "concurrent plus cher": sim.OUI, "concurrent plus cher, palier hors d'atteinte": sim.AUTRE,
+            "palier déjà atteint": sim.NON, "palier plus bas préservé": sim.AUTRE, "palier déjà atteint, écart de prix": sim.AUTRE,
+            "estimé, palier hors d'atteinte": sim.NON, "prix du concurrent estimé": sim.INCERTAIN,
             "prix du concurrent estimé, toujours oui": sim.OUI, "prix du concurrent estimé, toujours non": sim.NON}
 # Saisies impossibles : cellule de Paramètres, valeur, refusée dès la frappe ?
 REFUS = {"prix négatif": ("B7", -1, True), "prix en texte": ("C7", "abc", True), "prix vide": ("B7", None, False),
@@ -88,6 +90,11 @@ def test_excel_egal_python(excel, nom):
         z = p["lignes"][i]
         for col, cle in zip("FGHJKLNO", ("proba", "sans", "palier_sans", "net_sans", "avec", "palier_avec", "net_avec", "gain")):
             assert s[f"{col}{r}"] == pytest.approx(z[cle], abs=0.01), (i, cle)
+        assert s[f"U{r}"] == sim.origine_du_gain(z, CAS[nom]["vise"])
+        assert (s[f"S{r}"], s[f"T{r}"]) == pytest.approx((z["part_palier"], z["part_prix"]), abs=0.01)
+    for cel, cle in (("B18", "equilibre_c"), ("B26", "equilibre_c_centre")):
+        assert d[cel] == ("Sans objet" if p[cle] is None else pytest.approx(p[cle], abs=1e-6))
+    assert sum(d.get(f"B{r}", "") == "◄ oui" for r in range(30, 35)) == 1
     assert s["F14"] == pytest.approx(1)
     for cel, cle in (("B10", "remise_min"), ("B25", "remise_min_centre")):
         t, bas = p[cle], [0, *[x for _, x in CAS[nom]["paliers"]]][CAS[nom]["vise"] - 1]
@@ -105,6 +112,9 @@ def test_valeurs_attendues_a_la_main(excel):
     assert round(d["B25"], 4) == 0.0214 and round(d["B9"]) == 7241 and round(d["B15"]) == -1530
     gains = [excel["exemple"]["feuilles"][cl.SCE][f"O{r}"] for r in cl.CAS]
     assert gains == pytest.approx([14259, -1500, -1530, 8730, 9000, 9180, 9603, 9900, 0], abs=0.01)
+    assert round(d["B18"], 4) == 9.2149 and round(d["B26"], 2) == 9.10
+    assert [excel["exemple"]["feuilles"][cl.SCE][f"U{r}"] for r in cl.CAS] == [
+        "Palier inférieur préservé", "Perte", "Perte", *["Palier visé"] * 5, "Aucun effet"]
     assert excel["remise minimale du cas central"]["feuilles"][cl.DEC]["B24"] == pytest.approx(0, abs=0.01)
     assert excel["remise minimale des 9 cas"]["feuilles"][cl.DEC]["B9"] == pytest.approx(0, abs=0.01)
 
@@ -201,8 +211,7 @@ def test_provenance_la_plus_fragile(excel, formules, nom):
 
 def test_prix_estime_au_mieux_predit(excel):
     p = excel["prix du concurrent estimé"]["feuilles"][cl.PAR]
-    assert p["C10"] == pytest.approx(9.7 * sim.ERREUR_BAS) and p["C11"] == pytest.approx(9.7 * sim.ERREUR_HAUT)
-    assert p["C12"] == 145
+    assert (p["C10"], p["C11"], p["C12"]) == pytest.approx((7.76, 11.64, 0.2))
     assert excel["tout observé sauf les probabilités"]["feuilles"][cl.PAR]["C13"] == "OBSERVÉ"
 
 
@@ -237,3 +246,11 @@ def test_chaque_saisie_a_une_aide(formules):
     ws = formules[cl.PAR]
     aides = {c for v in ws.data_validations.dataValidation if v.prompt for z in v.sqref.ranges for c in [z.coord]}
     assert not [c.coordinate for ligne in ws.iter_rows() for c in ligne if not c.protection.locked and c.coordinate not in aides]
+
+
+def test_aucune_mesure_reelle():
+    """Ni les coefficients d'erreur mesurés en 2B, ni leurs 145 observations, ni le nom de la source."""
+    for valeurs in (False, True):
+        for ws in load_workbook(cl.FICHIER, data_only=valeurs):
+            for c in (c for ligne in ws.iter_rows() for c in ligne if c.value is not None):
+                assert c.value != 145 and not re.search(r"0[.,]82[12]|1[.,]19[34]|\b145\b|USAID|SCMS", str(c.value)), (ws.title, c.coordinate)
