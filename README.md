@@ -1,34 +1,26 @@
-# RebateGuard: is a supplier discount threshold worth chasing?
+# RebateGuard: is that supplier discount worth chasing?
 
-**Question.** A buyer splits yearly volumes between manufacturers, and some give a discount above a yearly amount. Is it worth paying for an optimisation tool, or is a simple rule enough?
+Buy enough from one supplier in a year and you get a discount on everything. So should you pay for a tool that splits your purchases to hit those thresholds, or is a simple rule good enough?
 
-**Answer.** On these purchases, keep the simple rule. Even knowing the volumes in advance, the optimiser would have saved only **0.63%** in 2009-2012 (US$3.75 million out of 593.6 million, SIMULATED). I had set the limit at 1% before calculating, so I stopped the project there and did not run the final test.
+**Short answer: on these purchases, stick with the simple rule.** Even knowing the volumes in advance, the optimiser would have saved just **0.63%** over 2009-2012 (US$3.75 million out of 593.6 million, SIMULATED). I'd said beforehand that anything under 1% wasn't worth it, so I stopped there and never ran the final test.
 
-**What to do instead.** Check the contracts close to a threshold, and ask for prices again before committing volumes. The Excel simulator helps with the first point.
+**What I'd do instead:** keep an eye on contracts that will end the year close to a threshold, and ask for prices again before committing volumes. I built an Excel simulator for the first part.
 
-| Excel simulator (in French, invented example) | Power BI report (in French, invented data) |
+| Excel simulator (made-up example) | Power BI report (in French, made-up data) |
 |---|---|
-| ![Decision sheet of the Excel simulator, invented example](docs/images/simulateur_decision.png) | ![Summary page of the Power BI report, invented data](docs/images/powerbi_synthese.png) |
+| ![Decision sheet of the Excel simulator, made-up example](docs/images/simulator_decision.png) | ![Summary page of the Power BI report, made-up data](docs/images/powerbi_synthese.png) |
 
-**Limits**
-- **The discounts are assumed.** The data contain no contract. With discounts 1.3 to 1.4 times larger, the result would reach 1%.
-- **The gain is unstable.** An optimiser that does not know the volumes saves 0.59%, but its gain turns negative without one of two products or one of two manufacturers.
-- **Some prices are estimated.** With large errors, the 0.63% could be anywhere from -0.1% to 1.3%.
-- **This is not a general law.** It covers four years and one type of purchase.
+**Before you quote that number**
+- **The discounts are my assumption.** There are no contracts in the data. If discounts were 1.3 to 1.4 times bigger, the result would reach 1%.
+- **The gain is shaky.** An optimiser that doesn't know the volumes saves 0.59%, but take out one of two products or one of two manufacturers and it turns negative.
+- **Some prices are estimates.** With large errors, that 0.63% could be anywhere from -0.1% to 1.3%.
+- **It's four years and one type of purchase.** Don't read it as a general rule.
 
-More: [5 slides with speaker notes](slides/rebateguard.pptx) · [decision log](docs/decisions.md) (in French)
-
-## Résumé en français
-
-**Question :** faut-il payer un outil d'optimisation pour répartir ses achats entre fabricants et atteindre des paliers de remise ?
-
-**Réponse :** pas sur ces achats. Avec des remises **supposées** de 2 à 5 %, l'optimisation n'aurait rapporté que 0,63 % de plus que la règle simple sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Le test final sur 2013-2014 n'a pas été lancé. Mieux vaut vérifier à la main les contrats proches d'un seuil et redemander les prix avant d'engager les volumes.
-
-Pour comprendre sans vocabulaire technique : [page pour un directeur des achats](docs/explique_directeur_achats.md).
+Want more? Here are the [5 slides with speaker notes](slides/rebateguard.pptx), a [plain-language version for a purchasing director](docs/for_purchasing_directors.md) and the [decision log](docs/decisions.md).
 
 ## Run the demo
 
-You need Windows and Python 3.12. The demo uses invented data only: no real data, Excel or Power BI needed.
+You'll need Windows and Python 3.12. The demo runs on made-up data, so you don't need the real data, Excel or Power BI.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -36,46 +28,46 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m rebateguard.demo
 ```
 
-It prints the simulator's answer for one invented contract, then an invented price, volume and mix analysis.
+You'll get the simulator's answer for one invented contract, then a price-volume-mix breakdown of invented purchases.
 
-## What is real, what is simulated
+## What's real and what isn't
 
-| | Content |
+| | |
 |---|---|
-| **Real** | Deliveries, quantities, prices and manufacturers from the public [USAID SCMS Delivery History](https://www.kaggle.com/datasets/apoorvwatsky/supply-chain-shipment-pricing-data). The study uses 2006 to 2012. The data file is not in this repository. |
-| **Assumed** | Contracts, discount tiers (2, 3 and 5%), thresholds and supply limits. Every saving depends on them, so it is labelled SIMULATED. |
-| **Estimated** | The price of a manufacturer that sold nothing that year. |
-| **Invented** | Everything in [demo/](demo), including the workbook example and the Power BI screenshots. |
+| **Real** | Deliveries, quantities, prices and manufacturers, from the public [USAID SCMS Delivery History](https://www.kaggle.com/datasets/apoorvwatsky/supply-chain-shipment-pricing-data). I used 2006 to 2012. The file itself isn't in this repo. |
+| **Assumed** | Contracts, discount tiers (2, 3 and 5%), thresholds and supply limits. Every saving depends on them, which is why it's labelled SIMULATED. |
+| **Estimated** | A manufacturer's price in a year when it sold nothing. |
+| **Made up** | Everything in [demo/](demo), including the workbook example and the Power BI screenshots. |
 
-- **2013 and 2014 were kept for one final test, which was never run.** Some descriptive figures and a few lines from those years were seen early in the project; no strategy was tested on them. The [decision log](docs/decisions.md) gives the details.
-- **The data show deliveries, not contracts.** Lines shipped from a warehouse are not direct purchases from the manufacturer.
+- **2013 and 2014 were set aside for one final test, which never ran.** A few descriptive figures and a few lines from those years were seen early on. No strategy was tested on them. Details are in the [decision log](docs/decisions.md).
+- **The data shows deliveries, not contracts.** Lines shipped from a warehouse aren't direct purchases from the manufacturer.
 
 ## Excel simulator
 
-[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) answers one question: should you move volume to reach a discount tier? The workbook is in French.
+[demo/discount_simulator.xlsx](demo/discount_simulator.xlsx) answers one question: is it worth moving volume to reach a discount tier?
 
-1. In the `Paramètres` sheet, fill in the yellow cells: suppliers, prices, volumes and tiers.
-2. For each price, choose `Ferme` if you have a quote, or `Estimé` if not.
-3. Choose the tier you are aiming for, then your probabilities. Each total must be 100%.
-4. Read the `Décision` sheet: the answer, the reason, the average gain and the minimum discount to negotiate.
-5. If the answer is `On ne peut pas conclure` (no conclusion possible), ask for a quote, enter it as a firm price and read the answer again.
+1. In the `Inputs` sheet, fill in the yellow cells: suppliers, prices, volumes and tiers.
+2. For each price, pick `Firm` if you have a quote, `Estimated` if you don't.
+3. Pick the tier you're aiming for, then your probabilities. Each set has to add up to 100%.
+4. Go to the `Decision` sheet for the answer, the reason, the average gain and the minimum discount to negotiate.
+5. If it says `Not enough to decide: get a quote`, do just that, enter the price as firm and look again.
 
-Do not commit a workbook that contains real figures. Git ignores every other Excel file.
+Don't commit a workbook with real figures in it. Git ignores every other Excel file.
 
 ## Power BI report
 
-[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contains the model and [three pages](docs/pages_powerbi.md): summary, contracts and tiers, risk. The study figures on the public risk page are invented; the real result is the 0.63% above.
+[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) has the model and [three pages](docs/powerbi_pages.md): summary, contracts and tiers, risk. The report is in French. The study figures on the public risk page are made up; the real result is the 0.63% above.
 
-1. Create a shortcut to this folder, so that no personal path is saved in the report:
+1. Create a shortcut to this folder, so no personal path ends up in the report:
 
    ```powershell
    New-Item -ItemType Junction -Path C:\RebateGuard -Target (Get-Location)
    ```
 
-2. Open the file in Power BI Desktop. Keep the parameters `DossierProjet` = `C:\RebateGuard` and `SourceDonnees` = `Démonstration`.
-3. Refresh the data.
+2. Open the file in Power BI Desktop. Keep `DossierProjet` = `C:\RebateGuard` and `SourceDonnees` = `Démonstration`.
+3. Refresh.
 
-The `Pays` role shows only the purchases of the user's country and hides tiers and study results. Product and manufacturer names stay visible, without amounts.
+The `Pays` role only shows purchases for the user's own country, and hides tiers and study results. Product and manufacturer names stay visible, without amounts.
 
 ## Tests
 
@@ -83,13 +75,15 @@ The `Pays` role shows only the purchases of the user's country and hides tiers a
 .venv\Scripts\python -m pytest --ignore=tests/test_classeur.py --ignore=tests/test_powerbi.py
 ```
 
-Tests that need the real data are skipped when it is missing. The two ignored files need Excel, PowerShell 7 or Power BI Desktop, so they run only on a Windows PC that has them. The Power BI test opens its own window on a copy, then closes it.
+Tests that need the real data are skipped if it isn't there. The two files left out need Excel, PowerShell 7 or Power BI Desktop, so they only run on a Windows PC that has them. The Power BI test opens its own window on a copy, then closes it.
 
-**Rerunning the real study** also needs the manufacturer matching tables, which are not in this repository. The demo is the only part that runs from a fresh copy.
+**You can't rerun the real study from this repo alone:** it also needs the manufacturer matching tables, which aren't included. Only the demo runs from a fresh copy.
 
-## Documents (in French)
+## Going deeper
 
-- [Decision log](docs/decisions.md) · [Test protocol](docs/protocole_test.md) · [Checks and results](docs/plan_controles.md) · [Independent review by a second AI agent](docs/relecture_independante.md)
-- [Explanations of each result](docs/explications.md) · [Published methods used](docs/methodes.md) · [Interview questions](docs/fiche_entretien.md)
-- [Data dictionary](docs/dictionnaire_donnees.md) · [External data considered](docs/donnees_externes.md)
-- [Plan of phases 3 to 5](docs/phases_3_a_5.md) · [Power BI pages](docs/pages_powerbi.md) · [Ideas for a version 2](docs/v2.md)
+- **How it was tested:** [test protocol](docs/test_protocol.md), [checks, including the ones that failed](docs/checks.md), [review by a second AI agent](docs/independent_review.md)
+- **Why the numbers look like this:** [explanations](docs/explanations.md), [published methods](docs/methods.md), [tough interview questions](docs/interview_questions.md)
+- **Data:** [data dictionary](docs/data_dictionary.md), [external sources considered](docs/external_data.md)
+- **Plan and ideas:** [phases 3 to 5](docs/plan_phases_3_to_5.md), [Power BI pages](docs/powerbi_pages.md), [version 2](docs/version_2.md)
+
+Code and result files keep their French names.
