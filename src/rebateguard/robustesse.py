@@ -51,8 +51,11 @@ def comparer(c, prevu, base_prevue, volume, base, seuils, capacite, part=mo.PART
     q, _ = mo.executer(a, volume, base, pb.prix, pb.admis, cap)
     z, *_ = mo.optimiser(volume, base, pb.prix, pb.admis, seuils, TAUX, pas(volume, base, cap), **BUDGET, **kw)
     prix = np.nan_to_num(c.reel["prix"])
-    return [mo.cout_net(np.ones((1, 1)), np.zeros((1, 1)), base + (m * prix).sum(0), np.zeros((1, 1)), seuils, TAUX)
-            for m in (q, volume[:, None] * z)]
+    couts = []
+    for m in (q, volume[:, None] * z):
+        cumul = base + (m * prix).sum(0)
+        couts.append(cumul.sum() - mo.remise(cumul, seuils, TAUX).sum())
+    return np.array(couts)
 
 
 def refaire(c, d, base_n1, w):

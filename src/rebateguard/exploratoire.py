@@ -1,6 +1,6 @@
 """Analyses « exploratoires, après verdict ». Aucune ne modifie le verdict : critère d'arrêt atteint, 0,63 %.
 
-python -m rebateguard.exploratoire [equite | rentabilite | information | prix | cas | reperes]
+python -m rebateguard.exploratoire [equite | rentabilite | information | prix | cas | reperes | suivi]
 """
 import sys
 
@@ -281,8 +281,31 @@ def _reperes(cas):
     print(ecrire(pd.DataFrame(produits), "biais_prevision_produits").round(0).to_string())
 
 
+def _suivi(cas):
+    """Paliers visés et obtenus par B, C et le plafond, contrat par contrat, là où C surprend."""
+    d, t = etude.decider(cas, etude.GRILLES, calcul.PRINCIPAL), []
+    for c in cas:
+        for g in ("centrale", "forte"):
+            taux, v = calcul.GRILLES[g], c.reel["volume"]
+            q = {s: etude.evaluer(c, d[c.annee, g, s][0], g)["quantites"] for s in "BC"}
+            q["plafond"] = v[:, None] * calcul.lancer([plafond(c, taux)])[0][0]
+            for s, m in q.items():
+                avant, apres = facture(c, m, taux, c.pb.prix), facture(c, m, taux, c.reel["prix"])
+                for j, f in enumerate(c.pb.fabricants):
+                    t.append({"annee": c.annee, "grille": g, "decision": s, "fabricant": f,
+                              "cumul_prix_decision": avant["cumul"][j] / 1e6, "cumul_prix_reel": apres["cumul"][j] / 1e6,
+                              "palier_avant": avant["palier"][j], "palier_obtenu": apres["palier"][j],
+                              "remise": apres["remise"][j] / 1e6, "net": (apres["cumul"][j] - apres["remise"][j]) / 1e6})
+    t = ecrire(pd.DataFrame(t), "suivi_paliers")
+    t["perdu"] = t.palier_obtenu < t.palier_avant
+    print(t.groupby(["grille", "annee", "decision"]).agg(net=("net", "sum"), remise=("remise", "sum"),
+                                                      perdus=("perdu", "sum")).round(2).unstack().to_string())
+    print(t[(t.annee == 2011) & (t.grille == "forte")].pivot(index="fabricant", columns="decision", values=[
+        "cumul_prix_decision", "cumul_prix_reel", "palier_avant", "palier_obtenu"]).round(2).to_string())
+
+
 ETAPES = {"equite": _equite, "rentabilite": _rentabilite, "information": _information, "prix": _prix, "cas": _cas,
-          "reperes": _reperes}
+          "reperes": _reperes, "suivi": _suivi}
 
 if __name__ == "__main__":
     probleme = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres())
