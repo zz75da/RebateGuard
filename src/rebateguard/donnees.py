@@ -6,6 +6,7 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parents[2]
 BRUT = RACINE / "data" / "raw" / "SCMS_Delivery_History_Dataset_20150929.csv"
 REFERENCE = RACINE / "data" / "reference"
+ANNEE_MAX = 2012  # 2013 et après restent fermées jusqu'au test unique (phase 2C)
 PRIX_SYMBOLIQUE = 0.01  # prix du pack au plus égal à ce montant : don ou prix nominal
 SEUIL_PRIX_ATYPIQUE = 5  # rapport à la médiane du produit la même année
 
@@ -29,12 +30,18 @@ REPERES = {"lignes": 10324, "colonnes": 33, "valeur_M$": 1627.6, "pays": 43, "de
            "lignes_rdc": 5404, "valeur_rdc_M$": 1085.4}
 
 
-def charger(chemin=BRUT):
-    """Lit le fichier brut et type les colonnes. Le texte d'origine des dates, du poids et du fret est gardé."""
+def charger(chemin=BRUT, annee_max=ANNEE_MAX):
+    """Lit le fichier brut et type les colonnes. Le texte d'origine des dates, du poids et du fret est gardé.
+
+    Les lignes postérieures à `annee_max` sont écartées dès la lecture. `None` ouvre toutes les années.
+    """
     brut = pd.read_csv(chemin, encoding="latin-1", dtype=str, keep_default_na=False)
     if list(brut.columns) != list(COLONNES):
         raise ValueError("Colonnes inattendues dans le fichier brut")
     d = brut.rename(columns=COLONNES)
+    if annee_max is not None:
+        annee = pd.to_datetime(d["date_livraison"], format="mixed").dt.year
+        d = d[annee <= annee_max].reset_index(drop=True)
     for c in ["id", "unites_par_pack", "quantite", "valeur", "prix_pack", "prix_unitaire"]:
         d[c] = pd.to_numeric(d[c])
     d["assurance"] = pd.to_numeric(d["assurance"].replace("", None))

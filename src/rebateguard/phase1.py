@@ -1,4 +1,4 @@
-"""Exécute la phase 1 : python -m rebateguard.phase1. Tout est écrit dans outputs/phase1 (hors Git)."""
+"""Phase 1, déjà exécutée. Les contrôles lisent toutes les années : ne pas relancer avant la phase 2C."""
 import pandas as pd
 
 from rebateguard import analyses as an
@@ -14,7 +14,7 @@ def main():
         t.to_csv(SORTIE / f"{nom}.csv", sep=";", decimal=",", index=False, encoding="utf-8-sig")
         return t
 
-    d = dn.charger()
+    d = dn.charger(annee_max=None)
     mesures = dn.mesurer_reperes(d)
     reperes = ecrire(pd.DataFrame([{"controle": k, "attendu": v, "mesure": mesures[k], "ok": mesures[k] == v}
                                    for k, v in dn.REPERES.items()]), "reperes")

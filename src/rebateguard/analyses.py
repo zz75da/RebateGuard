@@ -1,7 +1,8 @@
 """Analyses métier de la phase 1. Elles refusent toute donnée postérieure à 2012."""
 import pandas as pd
 
-ANNEE_MAX = 2012
+from rebateguard.donnees import ANNEE_MAX
+
 INCONNU = "Non identifié"
 
 
@@ -28,10 +29,13 @@ def _nombre(x, connus, par_pays=False):
     return pd.Series(connus.reindex(cle).fillna(0).to_numpy(), index=x.index)
 
 
-def marquer(d):
-    """Pose les étapes de la cascade sur chaque ligne directe ; chaque étape est incluse dans la précédente."""
+def marquer(d, elargi=False):
+    """Pose les étapes de la cascade sur chaque ligne ; chaque étape est incluse dans la précédente.
+
+    Périmètre : Direct Drop seul, ou Direct Drop et From RDC si `elargi`.
+    """
     _verifier(d)
-    direct = d[d.direct]
+    direct = d if elargi else d[d.direct]
     blocs = []
     for annee, x in direct.groupby("annee"):
         x = x.copy()

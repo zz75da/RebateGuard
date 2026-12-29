@@ -57,12 +57,15 @@ reel = pytest.mark.skipif(not dn.BRUT.exists(), reason="données réelles absent
 
 @pytest.fixture(scope="module")
 def achats():
-    return dn.rattacher(dn.charger())
+    d = dn.rattacher(dn.charger())
+    assert d.annee.max() == 2012
+    return d
 
 
 @reel
-def test_reperes(achats):
-    assert dn.mesurer_reperes(achats) == dn.REPERES
+@pytest.mark.toutes_annees
+def test_reperes():
+    assert dn.mesurer_reperes(dn.charger(annee_max=None)) == dn.REPERES
 
 
 @reel

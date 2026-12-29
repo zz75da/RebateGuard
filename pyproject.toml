@@ -15,3 +15,5 @@ line-length = 110
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["toutes_annees: lit 2013 et après ; désactivé jusqu'à la phase 2C"]
+addopts = "-m 'not toutes_annees'"
