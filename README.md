@@ -110,7 +110,7 @@ One more test reads 2013 and later, so it's switched off everywhere.
 
 ## Going deeper
 
-- **How it was tested:** [quality page, failures first](docs/quality.md), [test protocol](docs/test_protocol.md), [checks, including the ones that failed](docs/checks.md), [review by a second AI agent](docs/independent_review.md)
+- **How it was tested:** [quality page, failures first](docs/quality.md), [test protocol](docs/test_protocol.md), [checks, including the ones that failed](docs/checks.md), [code review by a separate AI agent](docs/independent_review.md)
 - **Why the numbers look like this:** [explanations](docs/explanations.md), [published methods](docs/methods.md)
 - **Data:** [data dictionary](docs/data_dictionary.md), [external sources considered](docs/external_data.md)
 - **Plan and ideas:** [phases 3 to 5](docs/plan_phases_3_to_5.md), [Power BI pages](docs/powerbi_pages.md), [version 2](docs/version_2.md)
