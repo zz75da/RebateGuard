@@ -1,91 +1,95 @@
-# RebateGuard : simulateur de renouvellement de contrats fournisseurs
+# RebateGuard: is a supplier discount threshold worth chasing?
 
-**Question :** quels contrats renouveler, avec quels volumes engagés, sans compter sur des remises qu'on n'obtiendra pas ?
+**Question.** A buyer splits yearly volumes between manufacturers, and some give a discount above a yearly amount. Is it worth paying for an optimisation tool, or is a simple rule enough?
 
-**État :** phase 2B terminée, critère d'arrêt atteint. Avec des remises **supposées** de 2 à 5 %, une optimisation qui connaît parfaitement les volumes n'aurait rapporté que 0,63 % de plus que la règle simple sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Ces 0,63 % mesurent surtout l'effet d'optimiser au lieu d'appliquer la règle simple : connaître les volumes n'y ajoute que 0,04 point. L'intérêt de décider avec des scénarios, hypothèse de départ du projet, n'est pas confirmé sur ces données et avec ces remises. Le test final sur 2013-2014 n'est pas lancé. Pour comprendre : [page pour un directeur des achats](docs/explique_directeur_achats.md).
+**Answer.** On these purchases, keep the simple rule. Even knowing the volumes in advance, the optimiser would have saved only **0.63%** in 2009-2012 (US$3.75 million out of 593.6 million, SIMULATED). I had set the limit at 1% before calculating, so I stopped the project there and did not run the final test.
 
-## Données
+**What to do instead.** Check the contracts close to a threshold, and ask for prices again before committing volumes. The Excel simulator helps with the first point.
 
-- **Réelles :** achats issus de l'USAID SCMS Delivery History ([source](https://www.kaggle.com/datasets/apoorvwatsky/supply-chain-shipment-pricing-data)). Elles ne sont pas incluses dans ce dépôt. Pour les utiliser, placer `SCMS_Delivery_History_Dataset_20150929.csv` dans `data/raw/`.
-- **Simulées :** les paliers de remise, les contrats et les capacités. Le jeu de données n'en contient pas. Tout gain calculé dépendra donc de ces hypothèses.
-- **Limite :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
+| Excel simulator (in French, invented example) | Power BI report (in French, invented data) |
+|---|---|
+| ![Decision sheet of the Excel simulator, invented example](docs/images/simulateur_decision.png) | ![Summary page of the Power BI report, invented data](docs/images/powerbi_synthese.png) |
 
-## Exécution
+**Limits**
+- **The discounts are assumed.** The data contain no contract. With discounts 1.3 to 1.4 times larger, the result would reach 1%.
+- **The gain is unstable.** An optimiser that does not know the volumes saves 0.59%, but its gain turns negative without one of two products or one of two manufacturers.
+- **Some prices are estimated.** With large errors, the 0.63% could be anywhere from -0.1% to 1.3%.
+- **This is not a general law.** It covers four years and one type of purchase.
+
+More: [5 slides with speaker notes](slides/rebateguard.pptx) · [decision log](docs/decisions.md) (in French)
+
+## Résumé en français
+
+**Question :** faut-il payer un outil d'optimisation pour répartir ses achats entre fabricants et atteindre des paliers de remise ?
+
+**Réponse :** pas sur ces achats. Avec des remises **supposées** de 2 à 5 %, l'optimisation n'aurait rapporté que 0,63 % de plus que la règle simple sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Le test final sur 2013-2014 n'a pas été lancé. Mieux vaut vérifier à la main les contrats proches d'un seuil et redemander les prix avant d'engager les volumes.
+
+Pour comprendre sans vocabulaire technique : [page pour un directeur des achats](docs/explique_directeur_achats.md).
+
+## Run the demo
+
+You need Windows and Python 3.12. The demo uses invented data only: no real data, Excel or Power BI needed.
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt -e .
-.venv\Scripts\python -m rebateguard.phase2a
-.venv\Scripts\python -m pytest
+.venv\Scripts\python -m rebateguard.demo
 ```
 
-L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées. Elle demande aussi les tables de correspondance `data/reference/fournisseurs.csv` et `sites.csv`, pour l'instant hors du dépôt. Les résultats vont dans `outputs/phase2a/`.
+It prints the simulator's answer for one invented contract, then an invented price, volume and mix analysis.
 
-## Simulateur Excel
+## What is real, what is simulated
 
-[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) répond à une question : faut-il déplacer des volumes pour atteindre un palier de remise ? L'exemple est **entièrement inventé**, y compris la fourchette de ± 20 % sur les prix estimés.
+| | Content |
+|---|---|
+| **Real** | Deliveries, quantities, prices and manufacturers from the public [USAID SCMS Delivery History](https://www.kaggle.com/datasets/apoorvwatsky/supply-chain-shipment-pricing-data). The study uses 2006 to 2012. The data file is not in this repository. |
+| **Assumed** | Contracts, discount tiers (2, 3 and 5%), thresholds and supply limits. Every saving depends on them, so it is labelled SIMULATED. |
+| **Estimated** | The price of a manufacturer that sold nothing that year. |
+| **Invented** | Everything in [demo/](demo), including the workbook example and the Power BI screenshots. |
 
-1. Ouvrez l'onglet Paramètres et remplissez les cellules jaunes : fournisseurs, prix, volumes, paliers.
-2. Pour chaque prix, choisissez « Ferme » si vous avez un devis, sinon « Estimé ».
-3. Choisissez le palier visé, puis vos probabilités. Chaque total doit valoir 100 %.
-4. Lisez l'onglet Décision : la réponse, la raison, le gain moyen et la remise minimale à négocier.
-5. Si la réponse est « On ne peut pas conclure », demandez un devis, saisissez-le comme prix ferme et relisez.
+- **2013 and 2014 were kept for one final test, which was never run.** Some descriptive figures and a few lines from those years were seen early in the project; no strategy was tested on them. The [decision log](docs/decisions.md) gives the details.
+- **The data show deliveries, not contracts.** Lines shipped from a warehouse are not direct purchases from the manufacturer.
 
-Pour reconstruire et vérifier le fichier (Excel et PowerShell 7 nécessaires) :
+## Excel simulator
 
-```powershell
-.venv\Scripts\python -m rebateguard.classeur
-.venv\Scripts\python -m pytest tests/test_classeur.py
-```
+[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) answers one question: should you move volume to reach a discount tier? The workbook is in French.
 
-Un classeur rempli avec de vrais chiffres ne doit pas être ajouté au dépôt : tous les autres fichiers Excel sont ignorés par Git.
+1. In the `Paramètres` sheet, fill in the yellow cells: suppliers, prices, volumes and tiers.
+2. For each price, choose `Ferme` if you have a quote, or `Estimé` if not.
+3. Choose the tier you are aiming for, then your probabilities. Each total must be 100%.
+4. Read the `Décision` sheet: the answer, the reason, the average gain and the minimum discount to negotiate.
+5. If the answer is `On ne peut pas conclure` (no conclusion possible), ask for a quote, enter it as a firm price and read the answer again.
 
-## Modèle Power BI
+Do not commit a workbook that contains real figures. Git ignores every other Excel file.
 
-[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contient le modèle et [trois pages](docs/pages_powerbi.md) : Synthèse, Contrats et paliers, Risque.
+## Power BI report
 
-![Page Synthèse, chiffres inventés](docs/images/powerbi_synthese.png)
+[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contains the model and [three pages](docs/pages_powerbi.md): summary, contracts and tiers, risk. The study figures on the public risk page are invented; the real result is the 0.63% above.
 
-1. Ouvrez le fichier dans Power BI Desktop, puis Transformer les données > Modifier les paramètres.
-2. `DossierProjet` : le dossier de ce dépôt. Pour ne pas enregistrer un chemin personnel, créez plutôt un raccourci, puis gardez la valeur `C:\RebateGuard` :
+1. Create a shortcut to this folder, so that no personal path is saved in the report:
 
    ```powershell
    New-Item -ItemType Junction -Path C:\RebateGuard -Target (Get-Location)
    ```
 
-3. `SourceDonnees` : « Démonstration » (données inventées, dans [demo/powerbi](demo/powerbi)) ou « Réel » (jusqu'en 2012, hors du dépôt).
-4. Cliquez sur Actualiser.
+2. Open the file in Power BI Desktop. Keep the parameters `DossierProjet` = `C:\RebateGuard` and `SourceDonnees` = `Démonstration`.
+3. Refresh the data.
 
-| Table | Une ligne représente |
-|---|---|
-| Livraisons | une ligne de livraison |
-| Produits | un conditionnement |
-| Fabricants, Pays, Circuits | un fabricant réel, un pays, un circuit |
-| Dates | un jour |
-| Paliers (SIMULÉ) | un palier d'un fabricant pour une année |
-| Resultats | un résultat de l'étude |
+The `Pays` role shows only the purchases of the user's country and hides tiers and study results. Product and manufacturer names stay visible, without amounts.
 
-**Sécurité :** le rôle `Pays` ne montre que les achats de son pays. Les paliers et l'étude, qui portent sur tous les pays, lui sont masqués. Les noms du catalogue (produits, fabricants) restent visibles, sans montant.
-
-Pour reconstruire les données et vérifier le modèle. Le test ouvre sa propre fenêtre Power BI Desktop, sur une copie, puis la referme :
+## Tests
 
 ```powershell
-.venv\Scripts\python -m rebateguard.powerbi demo reel
-.venv\Scripts\python -m pytest tests/test_powerbi.py
+.venv\Scripts\python -m pytest --ignore=tests/test_classeur.py --ignore=tests/test_powerbi.py
 ```
 
-Sans les données réelles, utilisez `demo` seul.
+Tests that need the real data are skipped when it is missing. The two ignored files need Excel, PowerShell 7 or Power BI Desktop, so they run only on a Windows PC that has them. The Power BI test opens its own window on a copy, then closes it.
 
-## Documentation
+**Rerunning the real study** also needs the manufacturer matching tables, which are not in this repository. The demo is the only part that runs from a fresh copy.
 
-- [Journal des décisions](docs/decisions.md)
-- [Protocole du test](docs/protocole_test.md)
-- [Registre des explications](docs/explications.md)
-- [Plan de contrôles et résultats](docs/plan_controles.md)
-- [Méthodes publiées utilisées](docs/methodes.md)
-- [Relecture indépendante](docs/relecture_independante.md)
-- [Dictionnaire de données](docs/dictionnaire_donnees.md)
-- [Étude des données externes](docs/donnees_externes.md)
-- [Plan des phases 3 à 5](docs/phases_3_a_5.md)
-- [Les trois pages Power BI](docs/pages_powerbi.md)
-- [Idées pour une version 2](docs/v2.md)
+## Documents (in French)
+
+- [Decision log](docs/decisions.md) · [Test protocol](docs/protocole_test.md) · [Checks and results](docs/plan_controles.md) · [Independent review by a second AI agent](docs/relecture_independante.md)
+- [Explanations of each result](docs/explications.md) · [Published methods used](docs/methodes.md) · [Interview questions](docs/fiche_entretien.md)
+- [Data dictionary](docs/dictionnaire_donnees.md) · [External data considered](docs/donnees_externes.md)
+- [Plan of phases 3 to 5](docs/phases_3_a_5.md) · [Power BI pages](docs/pages_powerbi.md) · [Ideas for a version 2](docs/v2.md)

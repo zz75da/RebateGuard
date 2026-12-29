@@ -1,6 +1,6 @@
 # Proposition révisée pour les phases 3 à 5
 
-**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phase 4A construite le même jour : modèle, mesures et tests. [Trois pages](pages_powerbi.md) construites ensuite (phase 4B), phase 5 non commencée.** L'exemple de ce plan utilise la fourchette mesurée sur les vraies livraisons ; le classeur public utilise ± 20 %, SIMULÉ. Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
+**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phase 4A construite le même jour : modèle, mesures et tests. [Trois pages](pages_powerbi.md) construites ensuite (phase 4B). Phase 5, étape 1 : [5 slides](../slides/rebateguard.pptx), README et fiche d'entretien écrits, à relire.** L'exemple de ce plan utilise la fourchette mesurée sur les vraies livraisons ; le classeur public utilise ± 20 %, SIMULÉ. Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
 
 ## Règles communes à Excel, Power BI et aux slides
 
@@ -152,9 +152,9 @@ Descriptif seulement, sans nouvelle optimisation. Données jusqu'en 2012.
 ## Phase 5 : présentation et dépôt
 
 - **Conseil sur les prix dans les slides :** clause de révision et nouvelle demande de prix avant d'engager les volumes. Ne pas conseiller un prix figé, car les prix baissaient.
-- **5 slides en anglais**, chaque chiffre avec son étiquette : la question ; la règle d'arrêt fixée avant ; le résultat ; pourquoi le gain disparaît ; ce qu'un acheteur peut faire.
+- **5 slides en anglais**, provenance affichée sur chacune : la recommandation ; le problème et les données ; la preuve ; les risques et limites ; les prochaines étapes et le simulateur.
 - **README en anglais, résumé en français,** avec données de démonstration synthétiques.
-- **Fiche d'entretien :** déjà écrite, à relire.
+- **Fiche d'entretien :** chiffres comparés aux fichiers de résultats par `tests/test_presentation.py`.
 - **Avant toute publication :** licence des données, liste des mesures agrégées visibles dans `docs/`, votre accord explicite.
 
 ### Ajouts à la phase 5, non développés
