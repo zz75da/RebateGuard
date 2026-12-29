@@ -1,18 +1,18 @@
-"""Calcul de référence du simulateur, écrit à part du classeur. Aucune formule Excel n'est lue ici."""
+"""The simulator's reference calculation, written separately from the workbook. No Excel formula is read here."""
 
 import copy
 
-# Exemple public, entièrement inventé
+# Public example, entirely made up
 EXEMPLE = {
-    "nom_f": "Alpha", "nom_c": "Bêta", "prix_f": 10.0, "prix_c": 9.7, "nature_f": "Ferme", "nature_c": "Ferme",
+    "nom_f": "Alpha", "nom_c": "Beta", "prix_f": 10.0, "prix_c": 9.7, "nature_f": "Firm", "nature_c": "Firm",
     "volume": 90000, "deplace": 15000,
     "paliers": [(800000, 0.02), (1000000, 0.03)], "vise": 2,
     "volumes": [(-0.10, 0.25), (0.0, 0.50), (0.10, 0.25)], "prix": [(-0.03, 0.30), (0.0, 0.50), (0.02, 0.20)],
 }
-# Écart supposé autour d'un prix estimé. Le fichier public ne contient aucune mesure tirée des vraies livraisons
+# Assumed spread around an estimated price. The public file has no measurement taken from the real deliveries
 ECART = 0.20
-OUI, NON, INCERTAIN = "Oui", "Non", "On ne peut pas conclure : demander un devis"
-AUTRE = "Non pour le palier, mais le transfert est rentable pour une autre raison"
+OUI, NON, INCERTAIN = "Yes", "No", "Not enough to decide: get a quote"
+AUTRE = "No for this tier, but the move pays off for another reason"
 NIVEAUX = 11
 
 
@@ -21,7 +21,7 @@ def cas(**changements):
 
 
 def palier(achats, paliers):
-    """Numéro et taux du plus haut palier atteint. Le seuil exact compte comme atteint."""
+    """Number and rate of the highest tier reached. Landing exactly on the threshold counts as reaching it."""
     n, taux = 0, 0.0
     for i, (seuil, t) in enumerate(paliers, 1):
         if achats >= seuil:
@@ -30,7 +30,7 @@ def palier(achats, paliers):
 
 
 def fourchette(prix, nature):
-    return (prix * (1 - ECART), prix * (1 + ECART)) if nature == "Estimé" else (prix, prix)
+    return (prix * (1 - ECART), prix * (1 + ECART)) if nature == "Estimated" else (prix, prix)
 
 
 def neuf_cas(e, prix_f, prix_c):
@@ -44,25 +44,25 @@ def neuf_cas(e, prix_f, prix_c):
             net_sans, net_avec = sans - sans * ts + chez_c, avec - avec * ta
             lignes.append({"proba": pv * pp, "sans": sans, "palier_sans": ns, "net_sans": net_sans, "avec": avec,
                            "palier_avec": na, "net_avec": net_avec, "gain": net_sans - net_avec,
-                           # Gain dû au changement de taux, puis gain sur les unités déplacées au taux déjà acquis
+                           # Gain from the change of rate, then gain on the units moved at the rate already earned
                            "part_palier": avec * (ta - ts), "part_prix": chez_c - (avec - sans) * (1 - ts)})
     return lignes
 
 
 def origine_du_gain(z, vise):
     if z["gain"] < -0.005:
-        return "Perte"
+        return "Loss"
     if z["gain"] <= 0.005:
-        return "Aucun effet"
+        return "No effect"
     if z["part_palier"] <= z["part_prix"]:
-        return "Écart de prix"
+        return "Price gap"
     if z["palier_avec"] < vise:
-        return "Palier inférieur préservé"
-    return "Palier visé" if z["palier_sans"] < vise else "Palier supérieur"
+        return "Lower tier kept"
+    return "Target tier" if z["palier_sans"] < vise else "Higher tier"
 
 
 def prix_equilibre(lignes, e):
-    """Prix du concurrent qui annule le gain, si lui seul change."""
+    """Competitor price that cancels the gain, if nothing else changes."""
     if not e["deplace"]:
         return None
     variation = [1 + dp for _ in e["volumes"] for dp, _ in e["prix"]]
@@ -81,7 +81,7 @@ def chance(lignes, cle, vise):
 
 
 def remise_nulle(lignes, e):
-    """Taux du palier visé qui annule le gain. None si l'effort ne met pas plus d'achats dans ce palier."""
+    """Target tier rate that cancels the gain. None if the effort doesn't put more purchases in that tier."""
     taux = e["paliers"][e["vise"] - 1][1]
     base = sum(z["proba"] * ((z["palier_avec"] == e["vise"]) * z["avec"] - (z["palier_sans"] == e["vise"]) * z["sans"])
                for z in lignes)

@@ -1,4 +1,4 @@
-"""Construit slides/rebateguard.pptx. Chaque chiffre réel est lu dans outputs/ : python -m rebateguard.slides"""
+"""Builds slides/rebateguard.pptx. Every real figure is read from outputs/: python -m rebateguard.slides"""
 
 import io
 
@@ -18,7 +18,7 @@ from rebateguard import donnees as dn
 from rebateguard import simulateur as sim
 
 SORTIE = dn.RACINE / "slides" / "rebateguard.pptx"
-IMAGE = dn.RACINE / "docs" / "images" / "simulateur_decision.png"
+IMAGE = dn.RACINE / "docs" / "images" / "simulator_decision.png"
 THEME = {"dk1": "1F2A2E", "lt1": "FFFFFF", "dk2": "0B4F4A", "lt2": "EAF2F1", "accent1": "0B6E66", "accent2": "D55E00",
          "accent3": "8A9699", "accent4": "0072B2", "accent5": "CC79A7", "accent6": "56B4E9"}
 
@@ -28,7 +28,7 @@ def _lire(nom):
 
 
 def chiffres():
-    """Toutes les valeurs citées dans les slides, le README et la fiche d'entretien."""
+    """Every value quoted in the slides, the README and the interview questions."""
     e = "phase2b/exploratoire/"
     p = _lire("phase2b/plafonds.csv").query("plafond == 1 and grille == 'centrale'").set_index("annee")
     q = _lire(e + "equite.csv").query("grille == 'centrale' and annee == 'cumul'").iloc[0]
@@ -50,7 +50,7 @@ def chiffres():
 
 
 def _modele():
-    """Thème, police et mise en page unique : titre à gauche, même place partout."""
+    """Theme, font and a single layout: title on the left, in the same place everywhere."""
     p = Presentation()
     p.slide_width, p.slide_height = Inches(13.333), Inches(7.5)
     partie = next(r.target_part for r in p.slide_master.part.rels.values() if r.reltype.endswith("/theme"))
@@ -156,9 +156,9 @@ def _graphique(slide, zone, genre, categories, valeurs, couleurs, form, nom, alt
     for i, k in enumerate(couleurs):
         s.points[i].format.fill.solid()
         s.points[i].format.fill.fore_color.theme_color = k
-        point = s._element.findall(qn("c:dPt"))[i]  # sans cette balise, PowerPoint vide les barres négatives
+        point = s._element.findall(qn("c:dPt"))[i]  # without this tag, PowerPoint draws negative bars empty
         point.find(qn("c:idx")).addnext(etree.SubElement(point, qn("c:invertIfNegative"), val="0"))
-        # Texte fixe : le point décimal reste un point sur un PC réglé en français
+        # Fixed text: the decimal point stays a point on a PC set to French
         e = s.points[i].data_label
         e.has_text_frame = True
         e.text_frame.text = form.format(valeurs[i])
@@ -169,45 +169,46 @@ def _graphique(slide, zone, genre, categories, valeurs, couleurs, form, nom, alt
 
 
 def titres(c):
-    return ["Keep the simple allocation rule, and check contracts close to a discount threshold",
-            "Deliveries and prices are real; contracts and discounts had to be assumed",
-            f"Optimising would have saved only {c['officiel']:.2f}%, below the 1% limit set in advance",
-            "The finding depends on assumed discounts, and the gain can change sign",
-            "Next step: test your own contracts in the Excel simulator before buying a tool"]
+    return ["Stick with the simple rule, but watch contracts near a discount threshold",
+            "The deliveries and prices are real; I had to assume the contracts",
+            f"The optimiser would have saved just {c['officiel']:.2f}%, short of the 1% I'd set in advance",
+            "Handle with care: the discounts are assumed, and the gain can turn negative",
+            "Next: run your own contracts through the simulator before buying a tool"]
 
 
 def notes(c):
     a = c["par_annee"]
     return [
-        ("The question is simple. A buyer splits yearly volumes between manufacturers, and some give a discount above a yearly amount. Is it "
-        "worth buying an optimisation tool, or is a simple rule enough? I recommend keeping the simple rule: for each product, plan about "
-        "seventy percent for the cheapest manufacturer and the rest for the next one. Then do two things by hand. First, check the few "
-        "contracts that will finish close to a threshold, because a small price drop can lose the whole discount. Second, ask for prices "
-        "again just before committing volumes, and add a price review clause. Do not freeze prices: on these data, they mostly went down. "
-        "I am not saying that optimisation is useless. This is what I found on these purchases, with the discounts I assumed."),
-        (f"The purchases are real: {c['lignes']:,} delivery lines of HIV medicines and tests, for {c['pays']} countries, from 2006 to 2012, "
-        f"about {c['total_M']:.0f} million dollars. They come from the public USAID delivery history. But the file contains no contract. So "
-        "the discounts, the thresholds and the supply limits are my assumptions, the same for every method. I studied decisions for 2009 to "
-        "2012. I kept 2013 and 2014 closed for one final test, and never ran it, because the stopping rule was reached. To be transparent, a "
-        "few descriptive figures and lines from those years were seen early on."),
-        ("Before calculating, I wrote a stopping rule: below one percent, the project stops. One percent is my own choice, not a statistical "
-        f"limit. Over four years, the optimiser saved {c['officiel']:.2f} percent against the simple rule: {c['officiel_M']:.2f} million dollars "
-        f"out of {c['cout_A_M']:.0f} million. And it had an advantage: it knew the volumes in advance. Two fairer comparisons, made after the "
-        f"verdict, give {c['gain_a']:.2f} and {c['gain_b']:.2f} percent, still below one. The result is uneven: {a[2009]:.1f} percent in 2009, "
-        f"only {a[2011]:.1f} in 2011. Why so little? Prices move between the decision and the purchase. With equal rules, a planned advantage "
-        f"of {c['avantage_M']:.1f} million dollars became {c['gain_b_M']:.1f} million. A separate calculation found the same official figure."),
-        ("There are three limits. First, the discounts are assumed. If they were 1.3 to 1.4 times larger, the official result would reach one "
-        "percent. Second, the sign is unstable. This chart shows the realistic optimiser, which does not know volumes in advance. It gains "
-        f"{c['B']:.2f} percent, but the gain becomes negative if I remove one product, efavirenz or nevirapine, or one manufacturer, Hetero or "
-        "Strides. Third, some prices are estimated, because a manufacturer sold nothing that year. This affects about "
-        f"{c['estimes']:.0f} percent of the purchases allocated by the official calculation. With large errors, the official result goes from "
-        f"minus {abs(c['bas']):.1f} to {c['haut']:.1f} percent. So this is not a general law. It covers four years and one type of purchase."),
-        ("What can a buyer do now? Open the Excel simulator. It asks for your prices, volumes, discount tiers and probabilities. It answers one "
-        "question: is this tier worth aiming for? Yes, no, or ask for a firm quote. The example is invented: an average gain of "
-        f"{c['exemple_gain']:,.0f} dollars, and a minimum discount to negotiate of {c['exemple_remise']:.2f} percent. Start with the contracts "
-        "close to a threshold. Add up the gains and compare them with the real cost of a tool. If the gain is clearly higher, start a study on "
-        "real contracts, and write the stopping rule before looking at any result. If not, you have saved the price of the tool. My question "
-        "for you: which contracts are closest to a threshold this year?")]
+        ("Say you split your yearly volumes between several manufacturers, and some of them give you a discount once you've bought enough. Do "
+         "you need a tool to get the split right, or will a simple rule do? My answer: keep the simple rule. For each product, plan about "
+         "seventy percent with the cheapest manufacturer, and give the rest to the next one. Then do two things by hand. Look at the few "
+         "contracts that will end the year close to a threshold, because a small price drop can cost you the whole discount. And ask for "
+         "prices again just before you commit. Don't lock prices in: in this data, they mostly went down. I'm not saying optimisation is "
+         "useless. This is what I found on these purchases, with the discounts I assumed."),
+        (f"The purchases are real. {c['lignes']:,} delivery lines of HIV medicines and tests, {c['pays']} countries, 2006 to 2012, about "
+         f"{c['total_M']:.0f} million dollars. It's public data from USAID. What's missing is the contracts: there isn't a single one in the "
+         "file. So I had to assume the discounts, the thresholds and the supply limits, and I used the same ones for every method. The green "
+         "bars are the years I made decisions for. I'd set 2013 and 2014 aside for one final test, and it never ran, because my stopping rule "
+         "kicked in first. To be upfront: a few figures and lines from those two years were seen early on."),
+        ("Before running anything, I wrote down a rule: under one percent, I stop. One percent is my own judgement call, not a statistical "
+         f"limit. Here's what came out. Over four years, the optimiser saves {c['officiel']:.2f} percent. That's {c['officiel_M']:.2f} million "
+         f"dollars out of {c['cout_A_M']:.0f} million, and it had a head start, because it knew the volumes in advance. The two grey bars are "
+         f"fairer comparisons I ran afterwards: {c['gain_a']:.2f} and {c['gain_b']:.2f} percent. Still under one. It's uneven too: "
+         f"{a[2009]:.1f} percent in 2009, only {a[2011]:.1f} in 2011. Why so little? Prices move between the decision and the purchase. With "
+         f"the same rules on both sides, {c['avantage_M']:.1f} million on paper turned into {c['gain_b_M']:.1f} million."),
+        ("Three things to keep in mind. One, I assumed the discounts. Make them 1.3 to 1.4 times bigger and the official result reaches one "
+         "percent. Two, the gain is shaky. This chart shows the more realistic optimiser, the one that doesn't know the volumes in advance. "
+         f"It saves {c['B']:.2f} percent. But take out one product, efavirenz or nevirapine, or one manufacturer, Hetero or Strides, and it "
+         "loses money. Three, some prices are estimates, because the manufacturer sold nothing that year. That's about "
+         f"{c['estimes']:.0f} percent of the purchases the official calculation allocates. With large errors, the official result could be "
+         f"anywhere from minus {abs(c['bas']):.1f} to {c['haut']:.1f} percent. So please don't read this as a general law. It's four years and "
+         "one type of purchase."),
+        ("So what can you do with this on Monday? Open the Excel simulator and type in your prices, volumes, discount tiers and probabilities. "
+         "It tells you if a tier is worth chasing: yes, no, or go and get a quote. The example on screen is made up. It shows an average gain "
+         f"of {c['exemple_gain']:,.0f} dollars, and {c['exemple_remise']:.2f} percent as the minimum discount to negotiate. Start with the "
+         "contracts closest to a threshold. Add up the gains and compare them with what a tool would really cost you. If the gains are "
+         "clearly bigger, run a study on your real contracts, and write your stopping rule before you look at any result. If they're not, "
+         "you've just saved the price of the tool. So, which of your contracts is closest to a threshold this year?")]
 
 
 def construire(sortie=SORTIE):
@@ -220,11 +221,11 @@ def construire(sortie=SORTIE):
         d.notes_slide.notes_text_frame.text = note
         s.append(d)
 
-    for i, (t, corps) in enumerate((("Keep the simple rule", "Plan 70% with the cheapest manufacturer, the rest with the next one."),
-                                    ("Check contracts near a threshold", "A small price drop can lose the discount on the whole year."),
-                                    ("Ask for prices again", "Do it before committing volumes, and add a price review clause."))):
+    for i, (t, corps) in enumerate((("Keep the simple rule", "Plan 70% with the cheapest manufacturer and give the rest to the next one."),
+                                    ("Watch the close calls", "Near a threshold, a small price drop can cost you the whole year's discount."),
+                                    ("Ask for prices again", "Do it just before you commit volumes, and add a price review clause."))):
         _carte(s[0], (0.6 + 4.14 * i, 2.1, 3.84, 3.5), t, corps, numero=i + 1)
-    _texte(s[0], (0.6, 5.95, 12.1, 0.5), f"Why: an optimiser would have saved only {c['officiel']:.2f}% on these purchases, with assumed discounts.", 18, T.TEXT_1, True, "Reason")
+    _texte(s[0], (0.6, 5.95, 12.1, 0.5), f"Why? An optimiser would have saved just {c['officiel']:.2f}% on these purchases, with the discounts I assumed.", 18, T.TEXT_1, True, "Reason")
     _provenance(s[0], "Source: RebateGuard study, 2009-2012  |  Real purchases, assumed discounts: SIMULATED")
 
     ans = list(c["achats"])
@@ -232,30 +233,30 @@ def construire(sortie=SORTIE):
     _graphique(s[1], (0.6, 2.35, 7.6, 4.25), XL_CHART_TYPE.COLUMN_CLUSTERED, [str(a) for a in ans], [c["achats"][a] for a in ans],
                [T.ACCENT_3] * 3 + [T.ACCENT_1] * 4, "{:.0f}", "Purchases", "Purchases by year, 2006 to 2012, in US$ million")
     _carte(s[1], (8.6, 1.95, 4.13, 2.2), "Real", f"{c['lignes']:,} delivery lines, {c['pays']} countries: quantities, prices, manufacturers.")
-    _carte(s[1], (8.6, 4.4, 4.13, 2.2), "Assumed", "Discounts of 2, 3 and 5%, their thresholds, and supply limits.")
-    _provenance(s[1], "Source: USAID SCMS Delivery History  |  Chart: CALCULATED from real deliveries  |  Green: years studied  |  2013-2014 not used")
+    _carte(s[1], (8.6, 4.4, 4.13, 2.2), "Assumed", "Discounts of 2, 3 and 5%, the thresholds, and how much each supplier can deliver.")
+    _provenance(s[1], "Source: USAID SCMS Delivery History  |  Chart: CALCULATED from real deliveries  |  Green: years studied  |  2013-2014 set aside")
 
-    _texte(s[2], (0.6, 1.95, 12.1, 0.4), "Saving against the simple rule, 2009-2012, % of its cost", 16, T.TEXT_1, True, "Chart title")
+    _texte(s[2], (0.6, 1.95, 12.1, 0.4), "Saving compared with the simple rule, 2009-2012, % of its cost", 16, T.TEXT_1, True, "Chart title")
     _graphique(s[2], (0.6, 2.35, 12.1, 3.5), XL_CHART_TYPE.BAR_CLUSTERED,
-               ["Stopping limit, set in advance", "Optimiser may exceed supply limits too", "Simple rule must respect supply limits", "Official result"],
+               ["My 1% limit, set in advance", "Both may exceed supply limits", "Both respect supply limits", "Official result"],
                [1.0, c["gain_b"], c["gain_a"], c["officiel"]], [T.ACCENT_2, T.ACCENT_3, T.ACCENT_3, T.ACCENT_1], "{:.2f}%", "Saving",
                "Official result and two variants, all below the 1% limit")
-    _texte(s[2], (0.6, 6.0, 12.1, 0.6), f"US${c['officiel_M']:.2f} million out of {c['cout_A_M']:.1f} million in four years, with volumes known in advance. "
-           "The final test was not run.", 16, nom="Reading")
-    _provenance(s[2], "Source: RebateGuard study  |  SIMULATED: real purchases, assumed discounts  |  Grey bars: exploratory, after the verdict")
+    _texte(s[2], (0.6, 6.0, 12.1, 0.6), f"US${c['officiel_M']:.2f} million out of {c['cout_A_M']:.1f} million over four years, and that's with volumes known in advance. "
+           "I didn't run the final test.", 16, nom="Reading")
+    _provenance(s[2], "Source: RebateGuard study  |  SIMULATED: real purchases, assumed discounts  |  Grey bars: exploratory, run after the verdict")
 
     noms = {"Efavirenz": "Without efavirenz", "Nevirapine": "Without nevirapine", "Hetero": "Without Hetero", "Strides": "Without Strides"}
     neg = sorted(((next(v for k, v in noms.items() if n.startswith(k)), g) for n, g in c["negatifs"].items()), key=lambda z: z[1])
-    _texte(s[3], (0.6, 1.95, 6.9, 0.7), "Saving of the optimiser that does not know volumes in advance, %", 16, T.TEXT_1, True, "Chart title")
+    _texte(s[3], (0.6, 1.95, 6.9, 0.7), "Saving when the optimiser doesn't know the volumes in advance, %", 16, T.TEXT_1, True, "Chart title")
     _graphique(s[3], (0.6, 2.65, 6.9, 3.95), XL_CHART_TYPE.BAR_CLUSTERED, [n for n, _ in neg] + ["All data"], [g for _, g in neg] + [c["B"]],
                [T.ACCENT_2] * len(neg) + [T.ACCENT_1], "{:.2f}%", "Saving", "Saving with all data, then without one product or manufacturer")
-    for i, (t, corps) in enumerate((("Assumed discounts", "With discounts 1.3 to 1.4 times larger, the official result reaches 1%."),
-                                    ("Unstable sign", "Removing one product or one manufacturer is enough to lose the gain."),
-                                    ("Estimated prices", (f"About {c['estimes']:.0f}% of allocated purchases. With large errors, the official "
-                                     f"result goes from {c['bas']:.1f} to {c['haut']:.1f}%.")))):
+    for i, (t, corps) in enumerate((("The discounts are my assumption", "Make them 1.3 to 1.4 times bigger and the official result reaches 1%."),
+                                    ("The gain is shaky", "Take out one of these products or manufacturers and it's gone."),
+                                    ("Some prices are estimates", (f"About {c['estimes']:.0f}% of allocated purchases. With large errors, the official "
+                                     f"result could be anywhere from {c['bas']:.1f} to {c['haut']:.1f}%.")))):
         _texte(s[3], (8.0, 2.0 + 1.55 * i, 4.73, 0.4), t, 20, T.TEXT_2, True, "Limit")
         _texte(s[3], (8.0, 2.42 + 1.55 * i, 4.73, 1.0), corps, 16, nom="Limit text")
-    _provenance(s[3], "Source: RebateGuard study, 2009-2012  |  SIMULATED  |  Exploratory, after the verdict")
+    _provenance(s[3], "Source: RebateGuard study, 2009-2012  |  SIMULATED  |  Exploratory, run after the verdict")
 
     im = Image.open(IMAGE).convert("RGB")
     im = im.crop((0, 0, im.width, round(im.height * 0.5)))
@@ -265,16 +266,16 @@ def construire(sortie=SORTIE):
     w = 7.3
     photo = s[4].shapes.add_picture(f, Inches(0.6), Inches(2.2), Inches(w))
     photo.name = "Simulator"
-    photo._element.nvPicPr.cNvPr.set("descr", "Decision sheet of the Excel simulator, in French: the answer is yes, average gain $7,241")
+    photo._element.nvPicPr.cNvPr.set("descr", "Decision sheet of the Excel simulator: the answer is yes, average gain $7,241")
     photo.line.color.theme_color = T.ACCENT_3
-    _texte(s[4], (0.6, 2.3 + w * im.height / im.width, w, 0.6), "Decision sheet of the workbook (in French). Invented example.", 14, nom="Caption")
+    _texte(s[4], (0.6, 2.3 + w * im.height / im.width, w, 0.6), "The simulator's Decision sheet, with a made-up example.", 14, nom="Caption")
     for x, valeur, sens in ((0.6, f"${c['exemple_gain']:,.0f}", "average gain in the example"),
                             (4.4, f"{c['exemple_remise']:.2f}%", "minimum discount to negotiate")):
         _texte(s[4], (x, 5.35, 3.5, 0.65), valeur, 32, T.ACCENT_1, True, "Key figure")
         _texte(s[4], (x, 5.98, 3.5, 0.4), sens, 16, nom="Key figure label")
-    for i, (t, corps) in enumerate((("Enter your contracts", "Prices, volumes, tiers, probabilities."),
-                                    ("Add up the gains", "Start with contracts near a threshold."),
-                                    ("Compare with the tool's cost", "Write the stopping rule first."))):
+    for i, (t, corps) in enumerate((("Enter your contracts", "Prices, volumes, tiers and probabilities."),
+                                    ("Add up the gains", "Start with the ones closest to a threshold."),
+                                    ("Compare with the cost of a tool", "And write your stopping rule first."))):
         y = 2.2 + 1.45 * i
         r = s[4].shapes.add_shape(MSO_SHAPE.OVAL, Inches(8.3), Inches(y), Inches(0.6), Inches(0.6))
         r.name = "Number"
@@ -289,7 +290,7 @@ def construire(sortie=SORTIE):
         q.runs[0].font.color.theme_color = T.BACKGROUND_1
         _texte(s[4], (9.1, y, 3.63, 0.4), t, 20, T.TEXT_2, True, "Step")
         _texte(s[4], (9.1, y + 0.45, 3.63, 0.6), corps, 16, nom="Step text")
-    _provenance(s[4], "Source: demo/simulateur_renouvellement.xlsx  |  SIMULATED: every figure in the workbook example is invented")
+    _provenance(s[4], "Source: demo/discount_simulator.xlsx  |  SIMULATED: every figure in the example is made up")
     sortie.parent.mkdir(exist_ok=True)
     p.save(sortie)
     return sortie

@@ -1,4 +1,4 @@
-# Données réelles et fichiers dérivés : jamais dans Git
+# Real data and anything derived from it: never in Git
 /data/
 /outputs/
 *.csv
@@ -8,13 +8,13 @@
 *.xlsm
 *.pbix
 *.duckdb
-# Cache de données et réglages locaux d'un projet Power BI (PBIP)
+# Data cache and local settings of a Power BI project (PBIP)
 **/.pbi/
 
-# Seule exception : le jeu de démonstration entièrement synthétique
+# Only exception: the fully synthetic demo data
 !/demo/*.csv
 !/demo/powerbi/*.csv
-!/demo/simulateur_renouvellement.xlsx
+!/demo/discount_simulator.xlsx
 
 # Secrets
 .env
@@ -28,5 +28,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Fichiers temporaires Office
+# Office temporary files
 ~$*
