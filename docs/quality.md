@@ -15,7 +15,7 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 | **Credibility:** the gain doesn't hang on one product or supplier | One lucky contract makes the whole result | Take them out one at a time | The optimiser's 0.59% saving turns into a loss without efavirenz, nevirapine, Hetero or Strides. | **Failed** |
 | **Security:** no known holes in the packages | Someone exploits an old bug | pip-audit, 2026-12-29 | One, in Pillow 13.0.0 ([CVE-2026-137940](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9)), with no fix out yet | **Failed**, exception until 31 January 2027 (see below) |
 
-**What I did about it:** I didn't change a limit or drop a check, apart from the Pillow exception. The price errors are why estimated prices are shown as a range. The rest is why I say the gain is shaky, and why I don't recommend buying a tool.
+**What I did about it:** no limit changed and no check dropped, apart from the Pillow exception. These failures are why estimated prices are shown as a range, and why I say the gain is shaky.
 
 ## What I can't tell
 
@@ -42,9 +42,9 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 
 ## What runs where
 
-- **On GitHub, once it's published:** code style, the demo, the demo tests with their coverage, the package check and a search for passwords and keys. It's all in [checks.yml](../.github/workflows/checks.yml). I've run these commands on my PC, but the workflow itself has never run on GitHub.
+- **On GitHub, once it's published:** code style, the demo, the demo tests with their coverage, the package check and a search for passwords and keys. See [checks.yml](../.github/workflows/checks.yml). It has never run on GitHub yet; I've only run its commands on my PC.
 - **On my PC only:** anything that needs Excel, Power BI or the real data.
 
-**The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole only opens when a program runs `ImageMath` on a booby-trapped image. The project never uses it: there's no trace of it in the code, in python-pptx or in matplotlib, and it isn't loaded when every module of the project is. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.
+**The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole is in Pillow's `ImageMath`, which nothing here uses: I searched the code, python-pptx and matplotlib, then loaded every module except the locked final test, and it's never called up. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.
 
 **Coverage on GitHub: 37% of the code, 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the robustness tests have **no automated test at all**, not even on my PC. The [full list](checks.md#d-what-the-github-tests-dont-run) says what's missing and where it's checked.
