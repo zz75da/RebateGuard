@@ -12,9 +12,11 @@ Part du premier fabricant,4,CALCULÉ
 Part à fabricant unique,4,CALCULÉ
 Effet prix,4,CALCULÉ
 Effet volume,4,CALCULÉ
-Effet changement de fabricant,4,CALCULÉ
-Effet produits entrants,4,CALCULÉ
-Effet produits sortants,4,CALCULÉ
+Effet mix,4,CALCULÉ
+Dont changement de fabricant,4,CALCULÉ
+Effet produits nouveaux,4,CALCULÉ
+Effet produits arrêtés,4,CALCULÉ
+Montant de l'effet,4,CALCULÉ
 Effet prix symboliques,4,CALCULÉ
 Écart prix-volume-mix,4,CALCULÉ
 Lignes livrées,4,CALCULÉ
@@ -28,4 +30,5 @@ Manque en %,1,SIMULÉ
 Remise actuelle,1,SIMULÉ
 Remise au prochain seuil,1,SIMULÉ
 Situation,1,SIMULÉ
+Seuil « proche »,1,SIMULÉ
 Valeur du résultat,1,SIMULÉ

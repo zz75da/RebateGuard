@@ -1,0 +1,21 @@
+/// Grain : un effet du prix-volume-mix. Table sans relation, pour l'axe de la cascade.
+table Effets
+	lineageTag: 1e2f102f-4358-5ca8-ac26-44ef1c11eea2
+
+	column Ordre
+		dataType: int64
+		isHidden
+		lineageTag: 6a5b9ed8-a98b-5991-83b2-1dacc13667e2
+		summarizeBy: none
+		sourceColumn: Ordre
+
+	column Effet
+		dataType: string
+		lineageTag: d698559e-98c4-5c3c-bcaf-20add0621280
+		summarizeBy: none
+		sourceColumn: Effet
+		sortByColumn: Ordre
+
+	partition Effets = m
+		mode: import
+		source = #table(type table [Ordre = Int64.Type, Effet = text], {{1, "Prix"}, {2, "Volume"}, {3, "Mix"}, {4, "Nouveaux"}, {5, "Arrêtés"}, {6, "Prix symboliques"}})

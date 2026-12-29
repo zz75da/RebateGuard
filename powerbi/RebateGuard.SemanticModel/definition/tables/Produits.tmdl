@@ -40,6 +40,13 @@ table Produits
 		summarizeBy: none
 		sourceColumn: Famille
 
+	/// Les boîtes ne s'additionnent qu'à l'intérieur d'une sous-classe : niveau de calcul des effets volume et mix
+	column 'Sous-classe'
+		dataType: string
+		lineageTag: 3c724ae2-555a-5392-9cfd-ded09a366009
+		summarizeBy: none
+		sourceColumn: Sous-classe
+
 	column Conditionnement
 		dataType: string
 		lineageTag: a5884c5e-cd4f-5f18-b6fa-f194ab38efa0
@@ -51,8 +58,8 @@ table Produits
 		source =
 				let
 					Lu = LireFichier("produits"),
-					Renomme = Table.RenameColumns(Lu, {{"UnitesParBoite", "Unités par boîte"}}),
-					Type = Table.TransformColumnTypes(Renomme, {{"CleProduit", Int64.Type}, {"Produit", type text}, {"Dosage", type text}, {"Forme", type text}, {"Unités par boîte", Int64.Type}, {"Famille", type text}}, "en-US"),
+					Renomme = Table.RenameColumns(Lu, {{"UnitesParBoite", "Unités par boîte"}, {"SousClasse", "Sous-classe"}}),
+					Type = Table.TransformColumnTypes(Renomme, {{"CleProduit", Int64.Type}, {"Produit", type text}, {"Dosage", type text}, {"Forme", type text}, {"Unités par boîte", Int64.Type}, {"Famille", type text}, {"Sous-classe", type text}}, "en-US"),
 					Nom = Table.AddColumn(Type, "Conditionnement", each Text.Combine(List.Select({[Produit], [Dosage], [Forme], Text.From([#"Unités par boîte"]) & " unités"}, each _ <> null and _ <> ""), " | "), type text)
 				in
 					Nom

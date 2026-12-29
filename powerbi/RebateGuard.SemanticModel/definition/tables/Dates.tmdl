@@ -17,6 +17,21 @@ table Dates
 		summarizeBy: none
 		sourceColumn: Année
 
+	/// Pour les filtres : « Dernière année » reste valable quand on change de source
+	column 'Choix de l''année'
+		dataType: string
+		lineageTag: 0b28f8d8-dacb-5565-bcd3-c0873d256ac2
+		summarizeBy: none
+		sourceColumn: Choix de l'année
+		sortByColumn: 'Rang de l''année'
+
+	column 'Rang de l''année'
+		dataType: int64
+		isHidden
+		lineageTag: 25550999-d7b2-52c0-a292-242b70a6243d
+		summarizeBy: none
+		sourceColumn: Rang de l'année
+
 	column 'Numéro du mois'
 		dataType: int64
 		isHidden
@@ -48,7 +63,9 @@ table Dates
 					Annees = Table.AddColumn(Jours, "Année", each Date.Year([Date]), Int64.Type),
 					Numeros = Table.AddColumn(Annees, "Numéro du mois", each Date.Month([Date]), Int64.Type),
 					Mois = Table.AddColumn(Numeros, "Mois", each Date.ToText([Date], "MMMM", "fr-FR"), type text),
-					Trimestres = Table.AddColumn(Mois, "Trimestre", each "T" & Text.From(Date.QuarterOfYear([Date])), type text)
+					Trimestres = Table.AddColumn(Mois, "Trimestre", each "T" & Text.From(Date.QuarterOfYear([Date])), type text),
+					Choix = Table.AddColumn(Trimestres, "Choix de l'année", each if [Année] = Date.Year(Fin) then "Dernière année" else Text.From([Année]), type text),
+					Rang = Table.AddColumn(Choix, "Rang de l'année", each Date.Year(Fin) - [Année], Int64.Type)
 				in
-					Trimestres
+					Rang
 

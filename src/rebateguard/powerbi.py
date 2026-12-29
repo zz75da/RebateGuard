@@ -28,11 +28,11 @@ LIGNES_MIN = 30
 PROVENANCE = {
     "Achats": 4, "Achats année précédente": 4, "Variation": 4, "Variation %": 4, "Quantité": 4, "Prix moyen": 4,
     "Part du fabricant": 4, "Concentration": 4, "Fabricants équivalents": 4, "Part du premier fabricant": 4,
-    "Part à fabricant unique": 4, "Effet prix": 4, "Effet volume": 4, "Effet changement de fabricant": 4,
-    "Effet produits entrants": 4, "Effet produits sortants": 4, "Effet prix symboliques": 4, "Écart prix-volume-mix": 4,
+    "Part à fabricant unique": 4, "Effet prix": 4, "Effet volume": 4, "Effet mix": 4, "Dont changement de fabricant": 4,
+    "Effet produits nouveaux": 4, "Effet produits arrêtés": 4, "Montant de l'effet": 4, "Effet prix symboliques": 4, "Écart prix-volume-mix": 4,
     "Lignes livrées": 4, "Retard médian (jours)": 4, "Part en retard": 4, "Rang de retard": 4,
     "Achats du contrat": 4, "Prochain seuil": 1, "Montant manquant": 1, "Manque en %": 1, "Remise actuelle": 1,
-    "Remise au prochain seuil": 1, "Situation": 1, "Valeur du résultat": 1}
+    "Remise au prochain seuil": 1, "Situation": 1, "Seuil « proche »": 1, "Valeur du résultat": 1}
 
 
 def _provenance():
@@ -56,7 +56,7 @@ def reel():
                         "PrixValide": (~d.prix_symbolique).astype(int)})
     p = d.drop_duplicates("produit")
     produits = pd.DataFrame({"CleProduit": p.produit.map(cle["produit"]), "Produit": p.description, "Dosage": p.dosage, "Forme": p.forme,
-                             "UnitesParBoite": p.unites_par_pack, "Famille": p.famille}).sort_values("CleProduit")
+                             "UnitesParBoite": p.unites_par_pack, "Famille": p.famille, "SousClasse": p.sous_classe}).sort_values("CleProduit")
     x, contrats = pr.lignes_utiles(d), []
     for a in range(2009, 2013):
         q = pr.preparer(x[x.annee < a], a, "dernière année", 2.0, n_scenarios=2)
@@ -104,6 +104,7 @@ def demo():
     liv.insert(0, "Id", liv.index + 1)
     prod = pd.DataFrame([(i + 1, *z[:5]) for i, z in enumerate(produits)],
                         columns=["CleProduit", "Produit", "Dosage", "Forme", "UnitesParBoite", "Famille"])
+    prod["SousClasse"] = ["Adulte", "Adulte", "Adulte", "Enfant", "Test", "Adulte"]
     v = liv[liv.PrixValide == 1].assign(a=lambda z: pd.to_datetime(z.DateLivraison).dt.year).groupby(["a", "CleFabricant"]).Valeur.sum()
     contrats = [(f, a, v[a - 1, f] * pr.MULTIPLES) for a in range(2022, 2025) for f in range(1, 6) if (a - 1, f) in v]
     resultats = pd.DataFrame([(1, "Gain d'une décision qui connaît les volumes", 0.004, "Chiffre inventé pour la démonstration."),

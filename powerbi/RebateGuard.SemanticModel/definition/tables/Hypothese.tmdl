@@ -1,0 +1,15 @@
+/// Grain : une valeur possible du seuil « proche ». HYPOTHÈSE du projet, choisie par l'utilisateur ; 15 % par défaut. Sans relation.
+table Hypothese
+	lineageTag: 3cedb2ca-6112-55c6-b705-675ce42d3d2b
+
+	/// Un contrat est « proche » si le manque ne dépasse pas cette part de ses achats
+	column 'Seuil proche'
+		dataType: double
+		formatString: 0%
+		lineageTag: 0dfaee3d-6f40-5914-91c2-8173e9417ef2
+		summarizeBy: none
+		sourceColumn: Seuil proche
+
+	partition Hypothese = m
+		mode: import
+		source = #table(type table [Seuil proche = number], {{0.05}, {0.1}, {0.15}, {0.2}, {0.25}, {0.3}})
