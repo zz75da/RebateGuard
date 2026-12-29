@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from test_prive import MOTIF
 
 from rebateguard import analyses as an
 from rebateguard import donnees as dn
@@ -440,7 +441,7 @@ def test_provenance(cas):
 def test_demo_inventee():
     """No real name, line or result in demo/, and the files come out identical every time."""
     textes = "\n".join(f.read_text(encoding="utf-8") for f in pb.DOSSIERS["demo"].glob("*.csv"))
-    assert not re.search(r"0\.0063|0\.0046|0\.0075|0\.0059|USAID|SCMS|private-user", textes)
+    assert not re.search(r"0\.0063|0\.0046|0\.0075|0\.0059|USAID|SCMS", textes) and not MOTIF.search(textes)
     for nom, x in pb.demo().items():
         assert (pb.DOSSIERS["demo"] / f"{nom}.csv").read_text(encoding="utf-8") == x.to_csv(index=False, lineterminator="\n")
     if dn.BRUT.exists():
@@ -484,7 +485,7 @@ def test_projet_sans_donnee_ni_chemin_personnel():
     for f in racine.rglob("*"):
         if f.is_file() and ".pbi" not in f.parts:
             t = f.read_text(encoding="utf-8")
-            assert not re.search(r"(?i)users\\|private-user|private-name", t), f
+            assert not MOTIF.search(t), f
     e = (pb.MODELE / "expressions.tmdl").read_text(encoding="utf-8")
     assert 'SourceDonnees = "Démonstration"' in e
     roles = (pb.MODELE / "roles" / "Pays.tmdl").read_text(encoding="utf-8")

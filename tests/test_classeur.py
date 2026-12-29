@@ -7,6 +7,7 @@ import zipfile
 
 import pytest
 from openpyxl import load_workbook
+from test_prive import MOTIF
 
 from rebateguard import classeur as cl
 from rebateguard import simulateur as sim
@@ -221,7 +222,7 @@ def test_fichier_public_propre(formules):
         noms, texte = z.namelist(), "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith((".xml", ".rels")))
     assert not [n for n in noms if "vba" in n.lower() or "externalLink" in n]
     assert not re.search(r"\bRAND|_xlfn|XLOOKUP|\bLET\(|OFFSET\(|INDIRECT\(|TargetMode=\"External\"", texte)
-    assert not re.search(r"(?i)users\\|private-user|private-name|@yahoo", texte)
+    assert not MOTIF.search(texte)
     for ws in formules:
         assert ws.protection.sheet and not ws.protection.password
         for ligne in ws.iter_rows():

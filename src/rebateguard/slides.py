@@ -1,6 +1,7 @@
 """Builds slides/rebateguard.pptx. Every real figure is read from outputs/: python -m rebateguard.slides"""
 
 import io
+from datetime import datetime
 
 import pandas as pd
 from lxml import etree
@@ -214,6 +215,8 @@ def notes(c):
 def construire(sortie=SORTIE):
     c, (p, modele) = chiffres(), _modele()
     p.core_properties.title, p.core_properties.author = "RebateGuard", "RebateGuard project"
+    p.core_properties.last_modified_by = "RebateGuard project"  # otherwise PowerPoint shows the library's own defaults
+    p.core_properties.created = p.core_properties.modified = datetime(2026, 12, 29)
     s = []
     for titre, note in zip(titres(c), notes(c), strict=True):
         d = p.slides.add_slide(modele)
