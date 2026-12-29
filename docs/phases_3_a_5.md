@@ -1,6 +1,6 @@
 # Proposition révisée pour les phases 3 à 5
 
-**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phases 4 et 5 non commencées.** Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
+**Phase 3 construite le 2026-12-29 : [simulateur_renouvellement.xlsx](../demo/simulateur_renouvellement.xlsx). Phase 4A construite le même jour : modèle, mesures et tests. Pages de la phase 4B proposées dans les [maquettes](maquettes_powerbi.md), phase 5 non commencée.** L'exemple de ce plan utilise la fourchette mesurée sur les vraies livraisons ; le classeur public utilise ± 20 %, SIMULÉ. Trois écarts entre ce plan et le classeur : `INDEX` et `EQUIV` au lieu de `RECHERCHEX`, « prix ferme » au lieu de « prix observé », et une règle de réponse plus stricte, écrite dans l'onglet Décision. Le projet ne vend plus un optimiseur. Il montre comment estimer, avant d'investir, ce qu'un outil de renouvellement pourrait rapporter. Le verdict de 0,63 % reste affiché partout et 2013-2014 restent fermées.
 
 ## Règles communes à Excel, Power BI et aux slides
 
@@ -122,6 +122,8 @@ L'effort rapporte **9 000 $** : 13 500 $ de remise en plus, moins 4 500 $ de sur
 - Ouverture et recalcul réels dans Excel, sans erreur. Si ce n'est pas possible, ce sera dit.
 
 ## Phase 4 : Power BI, 3 pages
+
+**Remplacé par les [maquettes](maquettes_powerbi.md).** Le texte ci-dessous est gardé pour mémoire, sauf les règles sur les délais, toujours valables.
 
 1. **Synthèse :** le verdict, les trois lectures (0,63 %, 0,46 %, 0,75 %) et le passage de A au plafond.
 2. **Contrats :** seuils visés, obtenus et perdus, par fabricant et par année (SIMULÉ) ; délais de livraison (CALCULÉ), dans un bloc séparé.

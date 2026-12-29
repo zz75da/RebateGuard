@@ -23,7 +23,7 @@ L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées. E
 
 ## Simulateur Excel
 
-[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) répond à une question : faut-il déplacer des volumes pour atteindre un palier de remise ? L'exemple est **entièrement inventé**. Seule la fourchette des prix estimés (deux coefficients et 145 observations) vient de vraies livraisons.
+[demo/simulateur_renouvellement.xlsx](demo/simulateur_renouvellement.xlsx) répond à une question : faut-il déplacer des volumes pour atteindre un palier de remise ? L'exemple est **entièrement inventé**, y compris la fourchette de ± 20 % sur les prix estimés.
 
 1. Ouvrez l'onglet Paramètres et remplissez les cellules jaunes : fournisseurs, prix, volumes, paliers.
 2. Pour chaque prix, choisissez « Ferme » si vous avez un devis, sinon « Estimé ».
@@ -40,6 +40,40 @@ Pour reconstruire et vérifier le fichier (Excel et PowerShell 7 nécessaires) :
 
 Un classeur rempli avec de vrais chiffres ne doit pas être ajouté au dépôt : tous les autres fichiers Excel sont ignorés par Git.
 
+## Modèle Power BI
+
+[powerbi/RebateGuard.pbip](powerbi/RebateGuard.pbip) contient le modèle et ses mesures. Les trois pages ne sont pas encore construites : voir les [maquettes](docs/maquettes_powerbi.md).
+
+1. Ouvrez le fichier dans Power BI Desktop, puis Transformer les données > Modifier les paramètres.
+2. `DossierProjet` : le dossier de ce dépôt. Pour ne pas enregistrer un chemin personnel, créez plutôt un raccourci, puis gardez la valeur `C:\RebateGuard` :
+
+   ```powershell
+   New-Item -ItemType Junction -Path C:\RebateGuard -Target (Get-Location)
+   ```
+
+3. `SourceDonnees` : « Démonstration » (données inventées, dans [demo/powerbi](demo/powerbi)) ou « Réel » (jusqu'en 2012, hors du dépôt).
+4. Cliquez sur Actualiser.
+
+| Table | Une ligne représente |
+|---|---|
+| Livraisons | une ligne de livraison |
+| Produits | un conditionnement |
+| Fabricants, Pays, Circuits | un fabricant réel, un pays, un circuit |
+| Dates | un jour |
+| Paliers (SIMULÉ) | un palier d'un fabricant pour une année |
+| Resultats | un résultat de l'étude |
+
+**Sécurité :** le rôle `Pays` ne montre que les achats de son pays. Les paliers et l'étude, qui portent sur tous les pays, lui sont masqués. Les noms du catalogue (produits, fabricants) restent visibles, sans montant.
+
+Pour reconstruire les données et vérifier le modèle. Le test ouvre sa propre fenêtre Power BI Desktop, sur une copie, puis la referme :
+
+```powershell
+.venv\Scripts\python -m rebateguard.powerbi demo reel
+.venv\Scripts\python -m pytest tests/test_powerbi.py
+```
+
+Sans les données réelles, utilisez `demo` seul.
+
 ## Documentation
 
 - [Journal des décisions](docs/decisions.md)
@@ -51,4 +85,5 @@ Un classeur rempli avec de vrais chiffres ne doit pas être ajouté au dépôt :
 - [Dictionnaire de données](docs/dictionnaire_donnees.md)
 - [Étude des données externes](docs/donnees_externes.md)
 - [Plan des phases 3 à 5](docs/phases_3_a_5.md)
+- [Maquettes Power BI](docs/maquettes_powerbi.md)
 - [Idées pour une version 2](docs/v2.md)
