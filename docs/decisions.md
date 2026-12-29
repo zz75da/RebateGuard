@@ -15,10 +15,18 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 9 | 2026-12-29 | Prix symboliques | Prix du pack ≤ 0,01 $ : ligne gardée, mais exclue des comparaisons de prix et de l'arbitrage | Dons ou prix nominaux. | Retenue |
 | 10 | 2026-12-29 | Étape « produits comparables » | Hors accessoires et prix symboliques, fabricant identifié, produit déjà livré en direct avant N | Sans historique, ni prix ni volume de référence. 2006 vaut donc zéro par construction. | Retenue |
 | 11 | 2026-12-29 | Prix-volume-mix | Calcul par sous-classe puis somme. Produits nouveaux, arrêtés et prix symboliques à part. | Un pack de 100 tests et un flacon de 60 comprimés ne s'additionnent pas. | Retenue |
-| 12 | 2026-12-29 | Standard Diagnostics | Séparé d'Inverness, qui en détient la majorité depuis février 2010 | Doute signalé dans la table. | À valider |
-| 13 | 2026-12-29 | Tables de correspondance | `data/reference/`, hors Git | Elles contiennent des noms issus des données réelles. Conséquence : un clone ne peut pas rejouer la phase 1. | À valider |
-| 14 | 2026-12-29 | Périmètre de la phase 2 | Proposition : ajouter `From RDC` au niveau du fabricant | `Direct Drop` seul mélange la demande et le choix du circuit. | À valider |
-| 15 | 2026-12-29 | Données externes | Proposition : garder FDA et OMS, écarter les budgets. Voir [l'étude](donnees_externes.md). | Dates de publication des budgets introuvables. | À valider |
+| 12 | 2026-12-29 | Standard Diagnostics | Séparé d'Inverness, qui en détient la majorité depuis février 2010 | Sans effet sur l'arbitrage : aucun test n'est arbitrable. | Validée |
+| 13 | 2026-12-29 | Tables de correspondance | Hors de Git jusqu'à la phase 5. Les données de démonstration auront leur propre table synthétique. | Un clone doit fonctionner sans données réelles. | Validée |
+| 14 | 2026-12-29 | Périmètre principal | `Direct Drop` + `From RDC`, au niveau du fabricant. `Direct Drop` seul en comparaison. **Décidé avant tout test, sur des données jusqu'en 2012.** Remplace le périmètre initial. | `Direct Drop` seul mélange la demande et le choix du circuit. | Validée |
+| 15 | 2026-12-29 | Contrat (remplace le n° 7) | Acheteur central × groupe fabricant × année civile, limité aux fabricants ayant au moins un produit arbitrable. Le non-arbitrable compte dans le cumul. **Hypothèse de modélisation.** | Suit le nouveau périmètre. | Validée |
+| 16 | 2026-12-29 | Données externes | FDA en sensibilité, OMS en scénarios hypothétiques, budgets PEPFAR écartés. Voir [l'étude](donnees_externes.md). | Dates de publication des budgets introuvables. | Validée |
+| 17 | 2026-12-29 | Abbott (diagnostic) | Revendeur de Determine, confiance moyenne | Determine a été cédé à Inverness en juin 2005. | Validée |
+| 18 | 2026-12-29 | Aspen | Fabricant réel lu ligne par ligne dans `Manufacturing Site` | Aspen revend aussi Janssen et GSK. | Validée |
+| 19 | 2026-12-29 | Années de réglage | Décisions 2009 à 2012, historique depuis 2007 | 2009 est assez couverte sur le périmètre élargi. | Retenue, selon la règle fixée |
+| 20 | 2026-12-29 | Fermeture de 2013-2014 | Le chargement s'arrête à 2012 par défaut. Le contrôle des repères, qui lit toutes les années, est désactivé jusqu'à la phase 2C. | Aucun calcul, même descriptif, avant le test unique. | Retenue |
+| 21 | 2026-12-29 | Protocole | [protocole_test.md](protocole_test.md), version 1 | Écrit avant tout calcul de stratégie. | À valider |
+
+**Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
 ## Transparence sur la période 2013-2014
 

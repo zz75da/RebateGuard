@@ -1,6 +1,8 @@
-# Données externes : étude avant intégration
+# Données externes
 
-Étude du 2026-12-29. Seules des pages web ont été consultées : **aucun jeu de données n'a été téléchargé ni intégré.**
+**Décision du 2026-12-29 :** FDA en sensibilité, OMS en scénarios hypothétiques, budgets PEPFAR écartés. La page FDA et son archive de 2009 ont ensuite été téléchargées dans `data/external/` (hors Git) ; elles ne sont pas encore extraites. **Pour l'OMS 2009, seul un résumé a été lu**, pas le document original.
+
+Étude du 2026-12-29. À cette étape, seules des pages web ont été consultées.
 
 ## Règle commune
 
