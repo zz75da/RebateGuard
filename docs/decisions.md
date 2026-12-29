@@ -61,6 +61,7 @@ Every choice that shaped the project, with the reason behind it.
 | 53 | 2026-12-29 | Language | Everything in English, in a plainer, more natural tone, except the Power BI report, which stays in French | The original French wording is still in the Git history. | Approved |
 | 54 | 2026-12-29 | Prices shown | Average prices and volumes by manufacturer, product and year taken out of the explanations, and six average prices and two manufacturers' 2009 thresholds out of the independent review. The three worked decisions now use made-up data | The licence of the source data is unclear, so I only keep summary figures. | Approved |
 | 55 | 2026-12-29 | Licences | The two contradictory statements on the data are quoted as they are. MIT for the code only | State the facts and leave it there. | Approved |
+| 56 | 2026-12-29 | Purchases by manufacturer | Amounts that gave a named manufacturer's purchases, or let you work them out, taken out of the explanations. Simulated gaps and percentages stay | Same reason as no. 54. Two tests stop them from coming back. | Approved |
 
 **A limitation to keep in view everywhere:** the data shows deliveries out of a warehouse, not purchases from the manufacturer, and those lines have no order date.
 

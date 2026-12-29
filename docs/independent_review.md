@@ -1,8 +1,6 @@
 # Independent review
 
-**Also taken out:** one manufacturer's name, marked "[name removed before publication]".
-
-**Exploratory, after the verdict.** A sub-agent (another AI) that hadn't written the code was given the protocol, the code and the data up to 2012. Its full report is below, translated from French. It isn't word for word: I changed the heading levels, removed a personal folder name from one path, and took out six average prices of one product. Each gap says "[price removed before publication]". One of the six also showed up rounded earlier in the report, so that makes seven gaps. I also took out four 2009 threshold figures for two manufacturers, marked "[threshold removed before publication]". Nothing else changed.
+**Exploratory, after the verdict.** A sub-agent (another AI) that hadn't written the code was given the protocol, the code and the data up to 2012. Its full report is below, translated from French. It isn't word for word: I changed the heading levels, removed a personal folder name from one path, and took out six average prices of one product. Each gap says "[price removed before publication]". One of the six also showed up rounded earlier in the report, so that makes seven gaps. I also took out four 2009 threshold figures for two manufacturers, marked "[threshold removed before publication]", and one manufacturer's name, marked "[name removed before publication]". Nothing else changed.
 
 **Caveat:** it was supposed to know nothing of our conclusions, but the context it was launched with included some of the project's messages. So this wasn't a blind review.
 
