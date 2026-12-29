@@ -220,4 +220,53 @@ Across 36 combinations of maximum share, capacity and thresholds, the saving goe
 
 ## 8. Three decisions you can redo by hand
 
-[section removed before publication: it showed average prices and volumes by manufacturer, product and year]
+**SIMULATED, on made-up data.** Two invented makers (North, South), two invented products (A, B) and invented prices, all from the [20 demo lines](../demo/extract/README.md). These aren't cases from the study: I picked the splits myself, to show how chasing a tier can win, lose or change nothing.
+
+**The maths:** purchases from a maker = other purchases + packs × price. The rate depends on the threshold reached. Cost = purchases × (1 - rate). Amounts are in dollars.
+
+**What doesn't change:**
+
+- 900 packs of A and 300 packs of B to buy in 2011, from North or South.
+- Prices paid: A costs 9 at North and 7.50 at South. B costs 22 at both.
+- South also sells $300.50 of other goods. North sells nothing else.
+
+| Maker | 2% from | 3% from | 5% from |
+|---|---|---|---|
+| North | 4,000 | 4,800 | 6,000 |
+| South | 5,600 | 6,720 | 8,400 |
+
+### Chasing the tier wins $48.17
+
+Only product B moves. North keeps 300 packs of A, South 600.
+
+| Maker | B, simple split | Purchases | Rate | Cost | B, tier split | Purchases | Rate | Cost |
+|---|---|---|---|---|---|---|---|---|
+| North | 150 | 6,000.00 | 5% | 5,700.00 | 136 | 5,692.00 | 3% | 5,521.24 |
+| South | 150 | 8,100.50 | 3% | 7,857.49 | 164 | 8,408.50 | 5% | 7,988.08 |
+| **Total** | | | | **13,557.49** | | | | **13,509.32** |
+
+**Why:** there isn't enough volume for both makers to reach 5%. South is the bigger contract, so its top tier is worth more than North's.
+
+### Chasing the tier loses $208.91
+
+Only product A moves. North keeps 136 packs of B, South 164. The plan used 2010 prices: A at 10 and 8, B at 20.
+
+| Maker | A, simple split | Purchases | Rate | Cost | A, tier split | Purchases | Rate | Cost |
+|---|---|---|---|---|---|---|---|---|
+| North | 300 | 5,692.00 | 3% | 5,521.24 | 328 | 5,944.00 | **3%** | 5,765.68 |
+| South | 600 | 8,408.50 | 5% | 7,988.08 | 572 | 8,198.50 | 3% | 7,952.55 |
+| **Total** | | | | **13,509.32** | | | | **13,718.23** |
+
+**Why:** at 2010 prices, 328 packs put North at exactly 6,000, and the plan promised a $65.68 saving. Then A got cheaper. North ends at 5,944, just under its top tier, and South has lost the packs that took it over 8,400.
+
+### Nearly a draw: $2.64
+
+Only product B moves again. North keeps 300 packs of A, South 600.
+
+| Maker | B, simple split | Purchases | Rate | Cost | B, tier split | Purchases | Rate | Cost |
+|---|---|---|---|---|---|---|---|---|
+| North | 136 | 5,692.00 | 3% | 5,521.24 | 130 | 5,560.00 | 3% | 5,393.20 |
+| South | 164 | 8,408.50 | 5% | 7,988.08 | 170 | 8,540.50 | 5% | 8,113.48 |
+| **Total** | | | | **13,509.32** | | | | **13,506.68** |
+
+**Why:** same price at both makers and same tiers either way. Moving packs barely changes the bill.

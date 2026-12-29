@@ -4,9 +4,7 @@
 
 **Also taken out:** four 2009 threshold figures for two manufacturers. Each gap says "[threshold removed before publication]".
 
-**Not word for word:** six average prices of one product were taken out. Each gap says "[price removed before publication]".
-
-**Exploratory, after the verdict.** A sub-agent (another AI) that hadn't written the code was given the protocol, the code and the data up to 2012. Its full report is below, translated from French. I changed the heading levels and removed a personal folder name from one path, nothing else.
+**Exploratory, after the verdict.** A sub-agent (another AI) that hadn't written the code was given the protocol, the code and the data up to 2012. Its full report is below, translated from French. It isn't word for word: I changed the heading levels, removed a personal folder name from one path, and took out six average prices of one product. Each gap says "[price removed before publication]". One of the six also showed up rounded earlier in the report, so there are seven gaps. Nothing else changed.
 
 **Caveat:** it was supposed to know nothing of our conclusions, but the context it was launched with included some of the project's messages. So this wasn't a blind review.
 

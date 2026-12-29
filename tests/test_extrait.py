@@ -1,6 +1,7 @@
 """The 20 made-up lines: the code has to find the answers worked out by hand."""
 import re
 import shutil
+from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 import pytest
@@ -32,6 +33,31 @@ def test_tableau_du_readme_identique_au_fichier():
         d["ID"], d["Delivered to Client Date"], d["Fulfill Via"], d["Molecule/Test Type"], d["Manufacturing Site"],
         d["Line Item Quantity"], d["Pack Price"], d["Line Item Value"], strict=True)]
     assert lus == attendus
+
+
+def test_trois_decisions_a_la_main():
+    """Section 8 of explanations.md: every line and every gain comes out of the code."""
+    texte = (dn.RACINE / "docs" / "explanations.md").read_text(encoding="utf-8").split("\n## 8. ")[1]
+    parties = dict(zip(("intro", "gain", "loss", "draw"), texte.split("\n### "), strict=True))
+    assert "SIMULATED, on made-up data" in parties["intro"]
+
+    def ecrit(li):
+        return (f"{li['B' if cas != 'loss' else 'A']:.0f}", f"{li.purchases:,.2f}", f"{li.rate:.0%}", Decimal(f"{li.cost:.4f}"))
+    for cas, t in extrait.decisions().items():
+        paye = t[t.prices == "paid"]
+        lus = [[c.strip(" *") for c in li.strip("|").split("|")] for li in parties[cas].splitlines() if li.startswith(("| North", "| South"))]
+        for lu, f in zip(lus, ("North", "South"), strict=True):
+            for morceau, (_, li) in zip((lu[1:5], lu[5:9]), paye[paye.maker == f].iterrows(), strict=True):
+                *debut, cout = ecrit(li)
+                assert morceau == [*debut, f"{cout.quantize(Decimal('0.01'), ROUND_HALF_UP):,}"], (cas, f)
+        cout = t.groupby(["prices", "split"]).cost.sum()
+        gain = cout["paid", "simple"] - cout["paid", "tier"]
+        assert f"${abs(gain):.2f}" in parties[cas].splitlines()[0] and (gain < 0) == (cas == "loss")
+        for s in ("simple", "tier"):
+            total = Decimal(f"{cout['paid', s]:.4f}").quantize(Decimal("0.01"), ROUND_HALF_UP)
+            assert f"**{total:,}**" in parties[cas]
+        if cas == "loss":
+            assert f"promised a ${cout['planned', 'simple'] - cout['planned', 'tier']:.2f} saving" in parties[cas]
 
 
 @pytest.mark.skipif(not dn.BRUT.exists(), reason="real data not available")

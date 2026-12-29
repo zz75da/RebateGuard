@@ -41,3 +41,34 @@ def comparer(dossier=DOSSIER):
         raise ValueError(f"Figures without a match: {sorted(set(t.index) ^ set(r))}")
     t["code"] = pd.Series(r).reindex(t.index).astype(float)
     return t.assign(same=np.isclose(t.expected, t.code, rtol=0, atol=1e-6))
+
+
+# The three worked decisions of docs/explanations.md. Packs of (A, B) given to North; South gets the rest.
+# Demand is the 2011 packs open to choice. Everything else each maker sold stays put.
+DECISIONS = {"gain": ((300, 150), (300, 136)), "loss": ((300, 136), (328, 136)), "draw": ((300, 136), (300, 130))}
+
+
+def decisions(dossier=DOSSIER):
+    """{case: one row per split and maker}, at the prices planned (2010) and at the prices paid (2011)."""
+    d = dn.rattacher(dn.charger(dossier / "deliveries.csv"), dossier)
+    d["produit"] = d.molecule.str[-1]
+    ab = d[d.produit.isin(["A", "B"]) & ~d.prix_symbolique]
+    s = ab.groupby(["annee", "produit", "fabricant"])[["valeur", "quantite"]].sum()
+    prix = (s.valeur / s.quantite).unstack("fabricant")
+    demande = ab[ab.annee == 2011].groupby("produit").quantite.sum()
+    a = d.pivot_table(index="fabricant", columns="annee", values="valeur", aggfunc="sum")
+    seuils = a[2010].to_numpy()[:, None] * np.array([1.0, 1.2, 1.5])
+    autres = (a[2011] - ab[ab.annee == 2011].groupby("fabricant").valeur.sum()).to_numpy()
+    taux, r = np.array(calcul.GRILLES["centrale"]), {}
+    for cas, partages in DECISIONS.items():
+        t = []
+        for nom, nord in zip(("simple", "tier"), partages, strict=True):
+            q = np.array([[n, demande[p] - n] for p, n in zip("AB", nord, strict=True)])
+            for annee, quand in ((2010, "planned"), (2011, "paid")):
+                achats = autres + (q * prix.loc[annee].to_numpy()).sum(0)
+                remise = mo.remise(achats, seuils, taux)
+                t += [{"split": nom, "prices": quand, "maker": f, "A": q[0, j], "B": q[1, j], "purchases": achats[j],
+                       "rate": taux[mo.palier(achats, seuils)[j]], "cost": achats[j] - remise[j]}
+                      for j, f in enumerate(a.index)]
+        r[cas] = pd.DataFrame(t)
+    return r
