@@ -43,7 +43,7 @@
 | 2a, 2b | Décision A et B identiques, ainsi que chaque entrée du calcul, de 2009 à 2012 | Réussi |
 | 3a à 3e | Tous les cas connus sont retrouvés | Réussi |
 | 4a, 4b | Écart inférieur à 0,0001 % de 2009 à 2012 | Réussi |
-| 5 | 11 erreurs sur 11 détectées. Au premier passage, la jointure dupliquée ne l'était pas : un test a été ajouté | Réussi après ajout |
+| 5 | 11 erreurs sur 11 détectées. Au premier passage, deux ne l'étaient pas (jointure dupliquée, mauvais conditionnement) : un test a été ajouté | Réussi après ajout |
 | 6a | Biais total de -4 à -41 % selon l'année, couverture de 72 % | Échoué sur le biais, dans la zone 70-90 % pour la couverture |
 | 6b | Écart de corrélation d'au plus 0,07 | Réussi |
 | 7a | Biais pondéré de +2,05 % sur 145 prix cachés | **Échoué** de peu |
