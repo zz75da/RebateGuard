@@ -25,7 +25,9 @@ Chaque année, un acheteur répartit ses volumes entre plusieurs fabricants. Cer
 | La règle simple doit respecter les mêmes maximums de livraison que le calcul | 0,46 % |
 | Le calcul a droit aux mêmes dépassements que la règle simple | 0,75 % |
 
-Les trois sont sous 1 %. La décision d'arrêter vient de la première ligne seule et ne dépend pas des deux autres, calculées après coup.
+**Ce gain vient surtout du fait de calculer, pas de connaître les quantités.** Un calcul qui n'a que les chiffres de l'année précédente atteint déjà 0,59 %. Mais ce gain est fragile : il disparaît si l'on retire un seul de certains produits ou fabricants.
+
+Les trois résultats du tableau sont sous 1 %. La décision d'arrêter vient de la première ligne seule et ne dépend pas des deux autres, calculées après coup.
 
 **Pourquoi 1 % ?** C'est un choix de notre part, pas un calcul : en dessous, nous estimions que le gain se perdrait dans l'incertitude sur les prix. Avec le coût réel d'un outil, votre limite pourrait être différente.
 
@@ -52,6 +54,8 @@ Les 1,4 % dépassent la limite, mais personne ne les a gagnés : ils n'existent 
 **Un exemple.** En 2011, le calcul vise chez un fabricant environ 77 millions d'achats, tout juste le montant de la meilleure remise. Les prix baissent d'environ 2,4 %, et les achats ne valent plus qu'environ 75 millions. La remise tombe de 5 % à 3 % sur toute l'année. La facture baisse quand même un peu, de 0,3 million [amounts removed before publication]. Mais si le seuil avait été franchi, elle aurait encore baissé de 1,5 million.
 
 ## Ce que cela suggère pour un acheteur
+
+**Notre recommandation : garder la règle simple, et vérifier à part les contrats proches d'un seuil.** Des méthodes plus savantes, qui simulent de nombreux niveaux de demande, n'ont pas fait mieux qu'un calcul simple sur ces données et avec ces remises.
 
 1. **Estimer d'abord ce qu'un outil pourrait rapporter sur vos propres contrats.** Il faut vos seuils, vos taux et vos volumes.
 2. **Repérer les contrats où vous finissez près d'un seuil.** Vérifier l'effet d'une baisse de prix sur la remise. Notre exemple ne suffit pas pour recommander une marge précise.

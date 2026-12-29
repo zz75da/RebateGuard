@@ -304,8 +304,47 @@ def _suivi(cas):
         "cumul_prix_decision", "cumul_prix_reel", "palier_avant", "palier_obtenu"]).round(2).to_string())
 
 
+def _retraits_b(cas):
+    """Contrôle 9a appliqué à B : sans un pays, un produit ou un fabricant."""
+    x, p = rg.lignes(), rg.parametres()
+    d = etude.decider(cas, ("centrale",), calcul.PRINCIPAL, "B")
+    t = ecrire(etude.retraits(x, cas, d, p, strategie="B"), "controle_9a_B")
+    print(t[t.nature != "pays"].round(3).to_string())
+    z = t[t.nature == "pays"].sort_values("gain_%")
+    print(pd.concat([z.head(5), z.tail(3)]).round(3).to_string())
+    print("signes changés :", t[t["gain_%"] < 0].retire.tolist())
+
+
+def _part_estimee(cas):
+    """Part de l'effet des prix qui repose sur des prix estimés, et achats estimés selon l'information connue."""
+    z = pd.read_csv(SORTIE / "effet_prix_detail.csv", sep=";", decimal=",")
+    z["estime"] = z.estime.astype(str).eq("True")
+    a = z[z.nature == "achats"]
+    t = a.assign(brut=a.effet.abs()).pivot_table(index=["version", "annee"], columns="estime", values=["effet", "brut"],
+                                                aggfunc="sum", fill_value=0.0)
+    t = pd.concat([t, pd.concat({v: g.sum().to_frame("cumul").T for v, g in t.groupby(level=0)})]) / 1e6
+    t.columns = [f"{'net' if m == 'effet' else 'mouvements'}_{'estime' if e else 'observe'}" for m, e in t.columns]
+    t["part_estimee_des_mouvements_%"] = 100 * t.mouvements_estime / (t.mouvements_estime + t.mouvements_observe)
+    print(ecrire(t.rename_axis(["version", "annee"]).reset_index(), "part_prix_estimes").round(2).to_string())
+    taux, lignes = calcul.GRILLES["centrale"], []
+    for c in cas:
+        v, b = c.pb.volumes.mean(0), c.pb.base.mean(0)
+        k = mo.relever(v, b, c.reel["prix"], c.pb.admis, c.capacite)
+        r = calcul.lancer([plafond(c, taux), ((v, b, c.reel["prix"], c.pb.admis, c.pb.seuils, taux,
+                                              c.capacite * (1 + 0.1 * k)), OPTIMUM), plafond(c, taux, c.reel["prix"])])
+        q = {"A": etude.evaluer(c, regle_a(c), "centrale")["quantites"], "volumes": c.reel["volume"][:, None] * r[0][0],
+             "prix": etude.evaluer(c, r[1][0], "centrale")["quantites"],
+             "volumes et prix": c.reel["volume"][:, None] * r[2][0]}
+        for nom, m in q.items():
+            w = m * np.nan_to_num(c.reel["prix"])
+            lignes.append({"connu": nom, "achats": w.sum() / 1e6, "estimes": w[c.reel["estime"]].sum() / 1e6})
+    t = pd.DataFrame(lignes).groupby("connu", sort=False).sum()
+    print(ecrire(t.assign(part=100 * t.estimes / t.achats).reset_index(), "part_prix_information").round(2).to_string())
+
+
 ETAPES = {"equite": _equite, "rentabilite": _rentabilite, "information": _information, "prix": _prix, "cas": _cas,
-          "reperes": _reperes, "suivi": _suivi}
+          "reperes": _reperes, "suivi": _suivi, "retraits_b": _retraits_b,
+          "part_estimee": _part_estimee}
 
 if __name__ == "__main__":
     probleme = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres())

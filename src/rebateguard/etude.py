@@ -216,11 +216,11 @@ def _net(c, d, x, taux, **k):
     return ev.evaluer(x, v, b, c.pb.prix, c.reel["prix"], c.pb.admis, cap, s, taux)["net"]
 
 
-def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE):
+def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE, strategie="C"):
     """9a : sans un pays, sans un des 10 plus gros produits (parts gardées), sans un fabricant (décisions refaites)."""
     pays, det = _details(x, cas, p)
     taux, t = calcul.GRILLES[grille], []
-    parts = {c.annee: [decisions[c.annee, grille, s][0] for s in "AC"] for c in cas}
+    parts = {c.annee: [decisions[c.annee, grille, s][0] for s in ("A", strategie)] for c in cas}
 
     def ajouter(nature, nom, couples):
         a, c = np.sum(couples, axis=0)
@@ -249,7 +249,7 @@ def retraits(x, cas, decisions, p, grille="centrale", budget=calcul.SENSIBILITE)
             reel = {"volume": c.reel["volume"][u], "base": c.reel["base"][f], "prix": c.reel["prix"][np.ix_(u, f)],
                     "estime": c.reel["estime"][np.ix_(u, f)], "total": c.reel["total"]}
             essais.append((n, Cas(c.annee, pb, k, pb.capacite * (1 + 0.1 * k), reel, None)))
-    r = calcul.lancer([rg.tache(c.pb, c.capacite, grille, "C", budget) for _, c in essais])
+    r = calcul.lancer([rg.tache(c.pb, c.capacite, grille, strategie, budget) for _, c in essais])
     couples = {}
     for (n, c), (z, _, _) in zip(essais, r, strict=True):
         a = mo.regle_simple(c.pb.volumes.mean(0), c.pb.base.mean(0), c.pb.prix, c.pb.admis, c.capacite)

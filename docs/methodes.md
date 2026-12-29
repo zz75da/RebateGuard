@@ -31,6 +31,7 @@
 | Constantes modifiées, aux prix de décision | 13 combinaisons sur 27 sous 1 % ; variante (b) : 2 sur 27 | **Ne tient pas** : l'arrêt dépend des prix qui changent |
 | Déception sur les prix choisis | Plafond +0,3 %, A -0,4 % ; le hasard fait autant ou plus dans 35 et 48 % des cas | Explication **non confirmée** |
 | Biais des prix estimés | 2,0 % (entre 0,8 et 3,6 %) ; écart de 6,6 points (entre 1,8 et 14,1) | Biais présent, ampleur incertaine |
+| Retrait d'un produit ou d'un fabricant, gain de B (0,59 %) | Négatif sans l'éfavirenz, la névirapine, Hetero ou Strides | **Instable** |
 | Valeur du calcul par scénarios (C au lieu de B), dans le modèle | De -0,02 à +0,06 % selon l'année | Presque rien à gagner, même en théorie |
 | Valeur de l'information parfaite sur les volumes, face à C, dans le modèle | De 0,66 à 0,94 % selon l'année (± 0,08 à 0,12) | Sous 1 % chaque année, face à C et non face à A |
 | Écart entre C et la meilleure décision possible | @@SOLUTION@@ | @@SOLUTION_LECTURE@@ |

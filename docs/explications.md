@@ -10,7 +10,7 @@ Les résultats sont dans `outputs/phase2b/` (dossier `exploratoire/` pour le res
 
 | Point | Ce que l'on sait | Statut |
 |---|---|---|
-| Pourquoi C finit derrière B en grille centrale (0,42 % contre 0,59 %) | Dans le modèle, C n'avait presque rien à gagner sur B : de -0,02 à +0,06 % selon l'année (prouvé, `methode_information.csv`). L'écart observé, 1,0 M$, est proche de la précision du solveur. Piste : le hasard des volumes et des prix réels | **Hypothèse** pour le signe de l'écart |
+| Pourquoi C finit derrière B en grille centrale (0,42 % contre 0,59 %, ce dernier changeant de signe sans certains produits ou fabricants) | Dans le modèle, C n'avait presque rien à gagner sur B : de -0,02 à +0,06 % selon l'année (prouvé, `methode_information.csv`). L'écart observé, 1,0 M$, est proche de la précision du solveur. Piste : le hasard des volumes et des prix réels | **Hypothèse** pour le signe de l'écart |
 | Effet, sur C et D, des dépassements de capacité ignorés dans leurs scénarios | Signalé par le relecteur | **Non expliqué** |
 | Pourquoi les prix baissent entre la décision et l'achat | On mesure la baisse, pas sa cause | **Non expliqué** |
 | Pourquoi retirer le Rwanda ou Haïti annule le gain | On constate -0,16 % et -0,07 % | **Non expliqué** |
@@ -18,6 +18,12 @@ Les résultats sont dans `outputs/phase2b/` (dossier `exploratoire/` pour le res
 | Existence de telles remises sur ce marché | Aucun contrat dans les données | **Hypothèse** de départ |
 
 ## 2. Le résultat officiel et ses deux variantes
+
+**Ce que mesure le 0,63 % :** surtout l'effet d'optimiser au lieu d'appliquer la règle simple. B, une optimisation qui ne connaît rien d'avance, gagne déjà 0,59 %. Connaître les volumes n'ajoute que **0,04 point**.
+
+**Ce 0,59 % n'est pas stable.** Sans l'éfavirenz, la névirapine, Hetero ou Strides, il devient négatif (de -0,07 à -0,60 %). Aucun des 39 pays, retiré seul, ne change le signe. *Contrôle 9a appliqué à B : `controle_9a_B.csv`.*
+
+**Hypothèse de départ :** décider avec des scénarios de volume devait faire mieux. Elle n'est **pas confirmée** sur ces données et avec ces remises : C gagne 0,42 %, moins que B. Cela ne dit pas qu'elle est fausse en général.
 
 | Comparaison, grille centrale, 2009-2012 | Gain face à A | |
 |---|---|---|
@@ -46,7 +52,7 @@ Aux prix de décision, l'avantage est de 1,42 % du coût de A à ces mêmes prix
 **D'où viennent les -4,68 M$ ?** Des achats (-5,16) et des remises (+0,48).
 - **Trois produits font 5,1 des 5,2 M$ perdus sur les achats :** éfavirenz 600 mg (-2,56), lamivudine/ténofovir 300/300 mg (-1,58), lamivudine/névirapine/zidovudine (-0,98).
 - **Côté fabricants,** les pertes sont chez Aurobindo (-16,9) et Hetero (-4,6), les gains chez Mylan (+13,5) et Strides (+2,1). Ces montants se compensent, car un volume retiré à l'un va à l'autre.
-- **Prix estimés :** ils ne causent pas la perte. Ils la réduisent de 2,07 M$, dont 1,65 M$ en 2009. Ils pèsent 27,9 M$ sur 468,5 M$ d'achats arbitrés du plafond (b), soit 6 %, et 7 % pour l'officiel.
+- **Prix estimés :** ils ne causent pas la perte. Ils la réduisent de 2,07 M$, dont 1,65 M$ en 2009. Ils font 4 % des mouvements d'achats dus aux prix (7 % pour le plafond officiel), et 96 % viennent de prix observés. La conclusion « les prix qui changent réduisent le gain » ne repose donc pas surtout sur des estimations. Avec les seuls prix observés, la perte sur les achats serait plus forte : -7,23 M$. *`part_prix_estimes.csv`.* Ils pèsent 27,9 M$ sur 468,5 M$ d'achats arbitrés du plafond (b), soit 6 %, et 7 % pour l'officiel.
 
 ### Pourquoi A coûte moins cher en 2010 quand on lui impose ses capacités
 
@@ -143,7 +149,7 @@ En 2010 et 2011, l'erreur vient d'achats existants qui grandissent. En 2009 et 2
 | Gain en M$, grille centrale | Protocole | Biais moyen de 2,05 % corrigé | Écart de 6,6 points corrigé |
 |---|---|---|---|
 | Plafond | 3,75 (0,63 %) | 4,13 (0,70 %) | 4,54 (0,76 %) |
-| B | 3,50 (0,59 %) | 4,10 (0,69 %) | 4,67 (0,79 %) |
+| B, signe instable | 3,50 (0,59 %) | 4,10 (0,69 %) | 4,67 (0,79 %) |
 | C | 2,48 (0,42 %) | 3,07 (0,52 %) | 3,61 (0,61 %) |
 | D | 2,18 (0,37 %) | 2,44 (0,41 %) | 2,61 (0,44 %) |
 
@@ -164,14 +170,14 @@ Le seuil de 1 % est atteint entre 1,3 et 1,4 fois la grille centrale. **C'est un
 
 | Ce que la décision connaît d'avance | Gain face à A | Face à une optimisation qui ne connaît rien (B) |
 |---|---|---|
-| Rien (B) | 0,59 % (3,50 M$) | |
+| Rien (B) | 0,59 % (3,50 M$), signe instable | |
 | Les volumes (plafond officiel) | 0,63 % (3,75 M$) | +0,25 M$ |
 | Les prix | 1,02 % (6,05 M$) | +2,55 M$ |
 | Les volumes et les prix | 2,64 % (15,67 M$) | +12,17 M$ |
 
 **Personne ne connaît les prix futurs : c'est un potentiel, pas un gain réalisable.** Connaître les deux ensemble vaut bien plus que la somme des deux, car viser juste un palier demande le volume et le prix.
 
-**Conséquence pour notre formulation :** les 0,63 % mesurent surtout l'effet d'optimiser au lieu d'appliquer la règle simple. Connaître les volumes n'y ajoute que 0,04 point. *Prouvé : `_information`, `information.csv`.*
+**Part évaluée avec des prix estimés :** 6 % des achats de la décision qui connaît les prix, 8 % quand elle connaît aussi les volumes, contre 2 % pour A. *`part_prix_information.csv`.* *Prouvé : `_information`, `information.csv`.*
 
 ## 6. Les constantes
 

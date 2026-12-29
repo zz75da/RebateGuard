@@ -2,7 +2,7 @@
 
 **Question :** quels contrats renouveler, avec quels volumes engagés, sans compter sur des remises qu'on n'obtiendra pas ?
 
-**État :** phase 2B terminée, critère d'arrêt atteint. Avec des remises **supposées** de 2 à 5 %, connaître parfaitement les volumes n'aurait rapporté que 0,63 % sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Le test final sur 2013-2014 n'est pas lancé. Pour comprendre : [page pour un directeur des achats](docs/explique_directeur_achats.md).
+**État :** phase 2B terminée, critère d'arrêt atteint. Avec des remises **supposées** de 2 à 5 %, une optimisation qui connaît parfaitement les volumes n'aurait rapporté que 0,63 % de plus que la règle simple sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Ces 0,63 % mesurent surtout l'effet d'optimiser au lieu d'appliquer la règle simple : connaître les volumes n'y ajoute que 0,04 point. L'intérêt de décider avec des scénarios, hypothèse de départ du projet, n'est pas confirmé sur ces données et avec ces remises. Le test final sur 2013-2014 n'est pas lancé. Pour comprendre : [page pour un directeur des achats](docs/explique_directeur_achats.md).
 
 ## Données
 
