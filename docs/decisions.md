@@ -59,6 +59,8 @@ Every choice that shaped the project, with the reason behind it.
 | 51 | 2026-12-29 | Public risk page | Made-up study results, labelled as simulated, with a note pointing to the README for the real one | No real figure in `demo/`. | Approved |
 | 52 | 2026-12-29 | Catalogue names | Every country can see product and manufacturer names, without amounts | Accepted limitation. | Approved |
 | 53 | 2026-12-29 | Language | Everything in English, in a plainer, more natural tone, except the Power BI report, which stays in French | The original French wording is still in the Git history. | Approved |
+| 54 | 2026-12-29 | Prices shown | Average prices and volumes by manufacturer, product and year taken out of the explanations, and six average prices out of the independent review. The three worked decisions now use made-up data | The licence of the source data is unclear, so I only keep summary figures. | Approved |
+| 55 | 2026-12-29 | Licences | The two contradictory statements on the data are quoted as they are. MIT for the code only | State the facts and leave it there. | Approved |
 
 **A limitation to keep in view everywhere:** the data shows deliveries out of a warehouse, not purchases from the manufacturer, and those lines have no order date.
 

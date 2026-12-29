@@ -102,9 +102,16 @@ Measured on 2026-12-29. No file is left out to make the number look better.
 | The simulator's maths (`simulateur.calculer`, `neuf_cas`, `remise_nulle`, `prix_equilibre`) | Yes, against Excel. The demo also runs it on GitHub, but only prints the result |
 | The Power BI figures (`powerbi.demo`, `_assembler`) | Yes, against the real engine |
 | Writing the workbook and the slides (`classeur.construire`, `slides.construire`) | The finished files are tested, not the code that writes them |
-| The fair comparison and the study's side results (`exploratoire.equite`, `etude.sensibilites`, `etude.retraits`) | **No automated test.** `equite` checks its own totals when it runs |
-| The hidden-price check and the robustness tests (`controles.prix_caches`, `robustesse`, `methodes`) | **No automated test** |
+| The study's other side results (`etude.sensibilites`, `robustesse`, `methodes`, and most of `exploratoire`) | **No automated test** |
 | The one-off final test (`test_final.executer`) | Never run, on purpose |
+
+**Added on 2026-12-29, on made-up data, and run on GitHub too:**
+
+- **Fair comparison:** the four effects add up to the gain, and the simple rule never beats the "ceiling" at equal prices, volumes and limits.
+- **Hidden prices:** triple a real price, and the estimate for that maker doesn't move. The check isn't looking at the answer.
+- **Removals:** taking out a country or a product gives the same gain as deleting its lines. Taking out a maker leaves no trace of it in the new decision.
+
+I planted 12 errors in the code these three tests cover, in a copy, and all 12 were caught.
 
 The official 0.63% doesn't rest on the untested functions: its calculation is tested, and the reviewer got the same figure with separate code.
 
