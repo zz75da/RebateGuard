@@ -1,5 +1,7 @@
 """Phase 2B après l'étiquette : plafond, gains 2009-2012, sensibilités et contrôles B. Jamais 2013-2014.
 
+Le verdict vient du plafond seul. Tout le reste est « exploratoire, après verdict », dans un dossier à part.
+
 python -m rebateguard.phase2b [plafond | gains | sensibilites | controles]
 """
 import subprocess
@@ -63,6 +65,8 @@ def controles(x, p):
 if __name__ == "__main__":
     etiquette()
     debut = time.time()
+    if sys.argv[1] != "plafond":
+        rg.SORTIE = rg.SORTIE / "exploratoire"
     {"plafond": plafond, "gains": gains, "sensibilites": sensibilites, "controles": controles}[sys.argv[1]](
         rg.lignes(), rg.parametres())
     print(f"{time.time() - debut:.0f} s")
