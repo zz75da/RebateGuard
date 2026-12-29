@@ -107,3 +107,5 @@ Measured on 2026-12-29. No file is left out to make the number look better.
 | The one-off final test (`test_final.executer`) | Never run, on purpose |
 
 The official 0.63% doesn't rest on the untested functions: its calculation is tested, and the reviewer got the same figure with separate code.
+
+**Pillow exception, how it was checked on 2026-12-29:** `ImageMath` is mentioned nowhere in the project's code or in any installed package other than Pillow itself, and it isn't loaded after importing every module of the project (except the locked final test), python-pptx and matplotlib.

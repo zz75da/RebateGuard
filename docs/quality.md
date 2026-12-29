@@ -1,8 +1,6 @@
 # Data and code quality
 
-What could go wrong, how I tested it, and what the tests said, failures first. The headings are inspired by ISO/IEC 25012, a standard list of data quality characteristics. I only covered the ones that matter here, and nobody has audited this.
-
-All figures cover data up to 2012. The full list of checks, with the limits set in advance, is in [checks.md](checks.md).
+What could go wrong, how I tested it, and what the tests said, failures first. Inspired by ISO/IEC 25012, a standard list of data quality characteristics. I only covered the ones that matter here, and nobody has audited this. All figures cover data up to 2012. The limits set in advance are in [checks.md](checks.md).
 
 ## What failed
 
@@ -22,8 +20,7 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 | Requirement | Risk | Test | Evidence | Status |
 |---|---|---|---|---|
 | **Credibility:** the more careful optimiser (C) beats the simple rule | Reading noise as a gain | Redraw the countries 2,000 times | 90% of the draws fall between -0.23% and 2.12%. Zero is in there. | **Inconclusive** |
-| **Completeness:** order dates are filled in | Wrong lead times | Count them, direct deliveries only | 271 of 2,768 have no usable order date. I left them empty and didn't guess. | **Known gap** |
-| **Completeness:** freight costs are filled in | Undercounting the real cost | Count them | 2,356 of 6,514 lines have text instead of an amount. Freight isn't in any saving. | **Known gap** |
+| **Completeness:** order dates and freight costs are filled in | Wrong lead times, or a cost that's too low | Count them | 271 of 2,768 have no usable order date (direct deliveries). 2,356 of 6,514 lines have text for freight. I left them empty; freight isn't in any saving. | **Known gap** |
 
 ## What passed
 
@@ -33,7 +30,6 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 | **Accuracy:** the tier rules hold for any contract | A bug that only shows up on odd amounts | [Property tests](../tests/test_proprietes.py), 500 random contracts for each rule | Multiply prices and thresholds, and the cost follows. Raise the rates, and the cost never goes up. | Passed |
 | **Accuracy:** the cost calculation is right | One bug, repeated everywhere | Cost rewritten separately, without the main code | Less than 0.0001% apart | Passed |
 | **Consistency:** no line lost or counted twice | Wrong totals after a join | Totals before and after each step | 6,514 lines and $940.6M on both sides | Passed |
-| **Consistency:** one unit per product | Comparing bottles of 30 with bottles of 60 | Count the pack sizes of each product | One each | Passed |
 | **Currentness:** no peeking at the future | Results too good to be true | Change everything after the decision date | Same decisions | Passed |
 | **Traceability:** every figure says where it comes from | A simulated number passed off as a real one | Work out each label again, and plant a wrong one | Labels match, and the wrong one is caught | Passed |
 | **Confidentiality:** no real line in the demo | Leaking data | Compare the demo with the real file | No country, maker or product in common | Passed |
@@ -42,9 +38,9 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 
 ## What runs where
 
-- **On GitHub, once it's published:** code style, the demo, the demo tests with their coverage, the package check and a search for passwords and keys. See [checks.yml](../.github/workflows/checks.yml). It has never run on GitHub yet; I've only run its commands on my PC.
+- **On GitHub, once it's published:** style, demo, demo tests, package check, search for passwords. See [checks.yml](../.github/workflows/checks.yml). It has never run there yet, only on my PC.
 - **On my PC only:** anything that needs Excel, Power BI or the real data.
 
-**The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole is in Pillow's `ImageMath`, which nothing here uses: I searched the code, python-pptx and matplotlib, then loaded every module except the locked final test, and it's never called up. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.
+**The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole is in `ImageMath`, which nothing here uses: not the code, not python-pptx, not matplotlib. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.
 
-**Coverage on GitHub: 37% of the code, 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the robustness tests have **no automated test at all**, not even on my PC. The [full list](checks.md#d-what-the-github-tests-dont-run) says what's missing and where it's checked.
+**Coverage on GitHub: 37% of the code, 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the robustness tests have **no automated test at all**, not even on my PC. See the [full list](checks.md#d-what-the-github-tests-dont-run).
