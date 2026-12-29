@@ -27,6 +27,10 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 21 | 2026-12-29 | Protocole | [protocole_test.md](protocole_test.md), version 1 | Écrit avant tout calcul de stratégie. Ajustements demandés intégrés avant le code. | Validée |
 | 22 | 2026-12-29 | Taux de remise | Grilles 1/2/3, 2/3/5 et 4/7/10 %, identiques pour tous les fabricants | Exemples pédagogiques d'autres secteurs. On teste une méthode, pas l'existence de ces remises. | Validée |
 | 23 | 2026-12-29 | Mesures agrégées du protocole | Gardées dans Git en local, à lister avant toute publication | Licence à confirmer. | Validée |
+| 24 | 2026-12-29 | Arrêt de la phase 2B | Trois points du protocole sont à corriger (n° 25 à 27). **Constatés avant tout calcul de gain** : seuls ont été regardés les volumes, les capacités, les temps et les écarts du solveur, jusqu'en 2012. | Le protocole ne permet pas de les changer sans accord. | À valider |
+| 25 | 2026-12-29 | Scénarios | Proposition : diviser les rapports de chaque produit par leur moyenne, pour que le volume prévu soit la prévision retenue | La moyenne des scénarios vaut 2,3 à 2,7 fois la dernière année. | À valider |
+| 26 | 2026-12-29 | Règle A | Proposition : placer d'abord les produits ayant le moins de fabricants admissibles, puis les plus gros | Dans l'ordre actuel, A se bloque et fait relever toutes les capacités. | À valider |
+| 27 | 2026-12-29 | Nombre de scénarios | Proposition : 50 au lieu de 100 | À 100, l'écart de 0,1 % n'est pas atteint en 5 à 6 minutes par calcul. | À valider |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
