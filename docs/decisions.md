@@ -36,6 +36,8 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 30 | 2026-12-29 | Prévision | « Dernière année » gardée. WAPE moyen par produit : 0,46, contre 0,49 (moyenne de deux ans) et 0,59 (tendance). Biais de -4 % à -41 % selon l'année. | Aucune autre référence ne remplit la règle écrite. | Appliquée |
 | 31 | 2026-12-29 | Largeur | 2, la plus grande permise. Couverture P10-P90 : 72 %, sous la cible de 80 %. | La plus proche de 80 % parmi 1 ; 1,5 et 2. Les scénarios restent trop étroits. | Appliquée |
 | 32 | 2026-12-29 | Plafonnement des rapports | Déclenché par 2010 (médiane 0,73) et 2012 (0,89), appliqué une fois à toutes les années. **Presque sans effet** : les médianes restent à 0,73 et 0,89. | Le percentile 95 de l'historique vaut 5, soit la borne déjà en place. La règle ne prévoit qu'une application : aucune autre correction ajoutée. Limite à afficher. | Appliquée |
+| 33 | 2026-12-29 | Nombre de scénarios | 50 confirmé. Écart de coût entre 3 graines : au plus 0,11 % (2012), pour 0,2 % permis. Écart prouvé du solveur : au plus 0,20 %. | Fixé avant tout gain sur volumes réels. | Appliquée |
+| 34 | 2026-12-29 | Prix estimés | Les contrôles 7a et 7b ont échoué. Méthode et seuils inchangés, effet affiché à côté des résultats. | Le plan demande d'afficher, pas d'ajuster après coup. | Appliquée |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 

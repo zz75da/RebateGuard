@@ -75,7 +75,7 @@ Toutes reçoivent les mêmes prix, les mêmes fabricants admissibles et les mêm
 | Résultat principal | 20 minutes | 0,1 % | 0,25 %, affiché | Mention « fragile » |
 | Sensibilités et robustesse | 5 minutes | 0,25 % | 0,25 % | Mention « fragile » |
 
-- **Stabilité, mesurée sans les volumes réels :** les décisions C obtenues avec 3 graines sont évaluées sur un même jeu de 2 000 nouveaux scénarios, en grille centrale. L'écart de coût entre les 3 doit être d'au plus 0,2 % chaque année. Sinon, le nombre de scénarios augmente. Il est fixé avant tout calcul de gain sur volumes réels.
+- **Stabilité, mesurée sans les volumes réels :** les décisions C obtenues avec 3 graines sont évaluées sur un même jeu de 2 000 nouveaux scénarios, en grille centrale. L'écart de coût entre les 3 doit être d'au plus 0,2 % chaque année. Sinon, le nombre de scénarios augmente. Il est fixé avant tout calcul de gain sur volumes réels. **Obtenu : 0,11 % au plus avec 50 scénarios, nombre retenu.**
 
 ## 5. Prix
 
