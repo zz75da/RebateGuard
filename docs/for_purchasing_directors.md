@@ -14,7 +14,7 @@ Every year, a buyer splits volumes between several manufacturers. Some of them g
 
 ## What I compared
 
-- **The simple rule:** for each product, plan 70% with the cheapest manufacturer and give the rest to the next one. If real demand is more than everyone can deliver, the extra stays with its manufacturer, with no penalty.
+- **The simple rule:** for each product, plan most of the volume with the manufacturer that's cheapest after discount, and the rest with the next one. No manufacturer gets more than 70% of the plan: that limit is my assumption. I also assumed the same discount rates for everyone, so the cheapest after discount is simply the lowest price. If real demand is more than everyone can deliver, the extra stays with its manufacturer, with no penalty.
 - **The well-informed calculation:** it knows the year's real quantities in advance, but not the year's prices. It looks for the best balance between low prices and discounts. No tool on the market can do that. It's a benchmark.
 
 ## What came out
@@ -49,7 +49,7 @@ All three results in the table are below 1%. The decision to stop rests on the f
 
 That 1.4% is above the limit, but nobody pocketed it: it only exists at prices that didn't last.
 
-**How can a calculation beat a rule that already picks the cheapest?** The rule goes product by product. Once the cheapest manufacturer is full, the next products fall back on a more expensive one. The calculation looks at all the products together, and groups enough purchases to trigger more discounts.
+**How can a calculation beat a rule that already picks the cheapest after discount?** The rule goes product by product. Once the cheapest manufacturer is full, the next products fall back on a more expensive one. The calculation looks at all the products together, and groups enough purchases to trigger more discounts.
 
 **An example.** In 2011, the calculation aims for about 77 million with one manufacturer, just enough for the best discount. Prices then drop by about 2.4%, and the purchases are only worth about 75 million. The discount falls from 5% to 3% on the whole year. The bill still goes down a little, by 0.3 million [amounts removed before publication]. But had the threshold been reached, it would have gone down by another 1.5 million.
 
@@ -60,7 +60,7 @@ That 1.4% is above the limit, but nobody pocketed it: it only exists at prices t
 1. **Start by working out what a tool could save on your own contracts.** You'll need your thresholds, rates and volumes.
 2. **Find the contracts where you'll end up near a threshold.** Check what a price drop would do to the discount. My example isn't enough to recommend a specific safety margin.
 3. **Don't lock in prices.** For the same product and manufacturer, the price went down 86% of the time from one year to the next, by 4.5% in the middle case (2009 to 2012). With a fixed price, you'd mostly have ended up paying above the market. Go for a **price review clause** instead, and **ask for prices again just before committing volumes**.
-4. **Talk about thresholds in units rather than in dollars.** A price drop would no longer cost you the discount. It's an idea, I haven't tested it.
+4. **Talk about thresholds in units rather than in dollars.** A price drop would no longer cost you a discount tier. It's an idea, I haven't tested it.
 
 ## What this result doesn't say
 

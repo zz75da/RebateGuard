@@ -12,9 +12,10 @@ from pptx import Presentation
 
 from rebateguard import donnees as dn
 
-# The author's full name may appear in two places only, on these exact lines. Fingerprints, so the name isn't a third time here.
+# The author's full name may appear in three places only, on these exact lines. Fingerprints, so the name isn't written here too.
 SIGNATURES = {"LICENSE": "d35b278f1988b80e8a475a92003b4b5c29d6071a78a35a599d6945d1d1606746",
-              "README.md": "c86bd79d2795d10d517ff752d27f809a076f05bb775f6f2e3ac09cc50c8be8e5"}
+              "README.md": "c86bd79d2795d10d517ff752d27f809a076f05bb775f6f2e3ac09cc50c8be8e5",
+              "slides/rebateguard.pptx": "5174e94719c2fe38779bd9d937b0b8717824bf537d4e1b84e2e5b37de90aa171"}
 MOTS = dn.RACINE / "data" / "private_words.txt"
 CHIFFRES = dn.RACINE / "data" / "private_numbers.txt"
 FABRICANTS = re.compile("Aurobindo|Cipla|Emcure|Hetero|Matrix|Mylan|Ranbaxy|Strides", re.IGNORECASE)
@@ -73,8 +74,9 @@ def test_le_motif_trouve_ce_qu_il_doit():
     assert not MOTIF.search("C:\\RebateGuard pays01@exemple.test")
 
 
-def test_nom_accepte_a_deux_endroits_seulement():
-    signees = {c: next(li for li in _lignes(c) if _signature(li, c)) for c in SIGNATURES}
+def test_nom_accepte_a_trois_endroits_seulement():
+    textes = _textes()
+    signees = {c: next(li for li in textes[c].splitlines() if _signature(li, c)) for c in SIGNATURES}
     for chemin, ligne in signees.items():
         assert not chercher(ligne, chemin)
         for faux in FAUX:
