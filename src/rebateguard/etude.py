@@ -154,7 +154,9 @@ def sensibilites(d, annees, p, budget=calcul.SENSIBILITE, derniere_annee=None):
         # Décalage de 6 mois : l'année N demande les livraisons d'entrepôt de janvier à juin N+1
         retenues = [a for a in annees if not o.decalage or a < derniere_annee]
         cas = construire(pr.lignes_utiles(d, o), retenues, p, o)
-        t.append(gains(mesurer(cas, decider(cas, ["centrale"], budget))).assign(sensibilite=nom))
+        # « Même pays » : jusqu'à 94 décisions au lieu de 20. C et D dépassent le temps permis, seule B est calculée
+        d_ = decider(cas, ["centrale"], budget, "B" if o.meme_pays else "BCD")
+        t.append(gains(mesurer(cas, d_)).assign(sensibilite=nom))
         print("  sensibilité terminée :", nom, flush=True)
     return pd.concat(t, ignore_index=True)
 

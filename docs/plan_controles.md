@@ -43,7 +43,7 @@
 | 2a, 2b | Décision A et B identiques, ainsi que chaque entrée du calcul, de 2009 à 2012 | Réussi |
 | 3a à 3e | Tous les cas connus sont retrouvés | Réussi |
 | 4a, 4b | Écart inférieur à 0,0001 % de 2009 à 2012 | Réussi |
-| 5 | 11 erreurs sur 11 détectées. Au premier passage, deux ne l'étaient pas (jointure dupliquée, mauvais conditionnement) : un test a été ajouté | Réussi après ajout |
+| 5 | 11 erreurs sur 11 détectées avant l'étiquette, puis 16 sur 16 après la relecture, qui en a trouvé 4 non détectées sur le plafond. Au premier passage, deux ne l'étaient pas (jointure dupliquée, mauvais conditionnement) : un test a été ajouté | Réussi après ajout |
 | 6a | Biais total de -4 à -41 % selon l'année, couverture de 72 % | Échoué sur le biais, dans la zone 70-90 % pour la couverture |
 | 6b | Écart de corrélation d'au plus 0,07 | Réussi |
 | 7a | Biais pondéré de +2,05 % sur 145 prix cachés | **Échoué** de peu |
@@ -69,6 +69,22 @@
 - 9a : pour un pays ou un produit, les parts décidées sont gardées ; volumes, cumuls et seuils sont recalculés sans lui. Pour un fabricant, les décisions sont refaites sans lui, car ses volumes doivent aller ailleurs.
 - 9b : décisions fixées, mêmes tirages pour toutes les stratégies, seuils et paliers recalculés à chaque tirage. Un pays tiré l'est pour les quatre années. **Cet intervalle décrit la variation entre pays, pas entre années.** Aucun résultat ne sera dit « statistiquement significatif ».
 - 11 : seule la mesure principale décide du verdict.
+
+**Résultats après l'étiquette (exploratoires, après verdict) :**
+
+| N° | Obtenu | Statut |
+|---|---|---|
+| 8 | Le plafond officiel n'est pas un maximum : A dépasse ses capacités en 2010, et B fait mieux que lui en 2009 et 2012 | **Échoué** |
+| 8, à règles égales | À prix, volumes et contraintes identiques, le plafond ne coûte jamais plus que A | Réussi |
+| 8a | La décision parfaite n'est jamais plus chère que A, B, C ou D (16 cas) | Réussi |
+| 8b | Somme égale au total, sans résidu | Réussi |
+| 9a, C face à A | Signe changé sans l'éfavirenz (-0,28 %), sans la névirapine (-0,14 %) ou sans Strides (-0,84 %). Aucun des 39 pays ne change le signe, mais sans le Nigeria, le Rwanda ou la Côte d'Ivoire, plus de la moitié du gain disparaît | **Échoué** |
+| 9b, C face à A | Médiane 0,37 %, 90 % des tirages entre -0,23 et 2,12 % | **Non concluant** |
+| 9b, C face à B | 90 % des tirages entre -0,19 et 0,46 % | **Non concluant** |
+| 10 | Un déclencheur : 3,82 M$ de remises chez un seul fabricant, Cipla. Enquête dans le [registre](explications.md) : pas d'erreur trouvée, mais une dépendance aux prix estimés | Déclenché, expliqué |
+| 11 | Toutes les comparaisons calculées sont dans les fichiers de résultats, y compris défavorables. Le verdict n'en utilise qu'une | Réussi |
+
+**Écart au plan :** en 8, un échec devait bloquer. L'arrêt était déjà acquis par le critère de 1 %. La comparaison à règles égales a ensuite été demandée et vérifiée avant de continuer, à titre descriptif seulement.
 
 ## C. Relecture indépendante
 

@@ -10,7 +10,7 @@ Les résultats sont dans `outputs/phase2b/` (dossier `exploratoire/` pour le res
 
 | Point | Ce que l'on sait | Statut |
 |---|---|---|
-| Pourquoi C fait moins bien que B en grille centrale (0,42 % contre 0,59 %) | L'écart est de 1,0 M$. La précision du solveur pour C est de 0,16 % du coût, soit presque autant. Piste : les scénarios de C penchent vers des volumes faibles alors que les volumes réels ont dépassé la prévision | **Hypothèse**, non testée |
+| Pourquoi C finit derrière B en grille centrale (0,42 % contre 0,59 %) | Dans le modèle, C n'avait presque rien à gagner sur B : de -0,02 à +0,06 % selon l'année (prouvé, `methode_information.csv`). L'écart observé, 1,0 M$, est proche de la précision du solveur. Piste : le hasard des volumes et des prix réels | **Hypothèse** pour le signe de l'écart |
 | Effet, sur C et D, des dépassements de capacité ignorés dans leurs scénarios | Signalé par le relecteur | **Non expliqué** |
 | Pourquoi les prix baissent entre la décision et l'achat | On mesure la baisse, pas sa cause | **Non expliqué** |
 | Pourquoi retirer le Rwanda ou Haïti annule le gain | On constate -0,16 % et -0,07 % | **Non expliqué** |
@@ -113,6 +113,10 @@ Quatre paliers perdus en prudente et en forte, un seul en centrale : c'est pourq
 
 L'avance de C est de 1,6 M$ sur quatre ans. Elle vient de 2011 seule, où C coûte 4,0 M$ de moins. Cette année-là, C se trouve au-delà de ses paliers avec une marge, et n'en perd aucun. Le plafond, calé au dollar près, en perd quatre. Les trois autres années réunies, C fait moins bien que le plafond. *Prouvé : `exploratoire.py`, `_suivi`, `suivi_paliers.csv`.* **Limite :** une seule année, donc pas une preuve que C soit meilleure.
 
+### D'où viennent les remises gagnées par C
+
+Le contrôle 10 s'est déclenché : 3,82 M$ de remises supplémentaires viennent d'un seul fabricant, Cipla, soit plus que le gain total de C (2,48 M$). Enquête : C regroupe assez d'achats chez Cipla pour atteindre un palier élevé chaque année. A n'en atteint un qu'en 2010. **Réserve :** en 2009 et 2010, 43 et 58 % de ces achats arbitrés sont évalués avec un prix estimé. *Calcul fait à partir de `etude.evaluer` ; remises par fabricant dans `decomposition.csv`.*
+
 ### Le dépassement de 21,4 M$ de A en 2010
 
 La demande réelle, aux prix de décision, atteint 151,7 M$. La capacité supposée de tous les fabricants réunis n'est que de 136,3 M$. Personne ne pouvait donc tout placer. Le protocole laisse l'excédent chez le fabricant d'origine, sans pénalité. Presque tout est chez Mylan [amounts removed before publication] : la demande y dépasse de loin la capacité supposée, calculée sur l'année précédente. Une grande partie de ces achats était hors arbitrage : A ne pouvait donc pas les déplacer. *Prouvé : `contrats.csv`.* **Limite :** la capacité est notre hypothèse, pas une donnée.
@@ -145,7 +149,31 @@ En 2010 et 2011, l'erreur vient d'achats existants qui grandissent. En 2009 et 2
 
 Corriger augmente un peu les gains, sans atteindre 1 %. **Correction d'une crainte écrite plus tôt :** nous pensions que ce biais flattait les optimisations. Le calcul montre l'inverse. *Prouvé : `biais_prix.csv`.* **Limite :** l'erreur sur les prix jamais observés peut être différente.
 
-## 5. Les constantes
+## 5. Deux analyses pour le métier
+
+### À partir de quelles remises le plafond atteint-il 1 % ?
+
+| Grille centrale multipliée par | 0,5 | **1** | 1,2 | 1,3 | 1,4 | 1,5 | 2 | 3 |
+|---|---|---|---|---|---|---|---|---|
+| Remises | 1/1,5/2,5 | **2/3/5** | 2,4/3,6/6 | 2,6/3,9/6,5 | 2,8/4,2/7 | 3/4,5/7,5 | 4/6/10 | 6/9/15 |
+| Gain du plafond | 0,30 % | **0,63 %** | 0,87 % | 0,98 % | 1,10 % | 1,21 % | 1,80 % | 3,12 % |
+
+Le seuil de 1 % est atteint entre 1,3 et 1,4 fois la grille centrale. **C'est une courbe, pas un nouveau verdict.** 2011 reste sous 1 % même à × 3 (0,68 %). *`exploratoire.py`, `_rentabilite`, `rentabilite.csv`.*
+
+### Vaut-il mieux connaître les volumes ou les prix ?
+
+| Ce que la décision connaît d'avance | Gain face à A | Face à une optimisation qui ne connaît rien (B) |
+|---|---|---|
+| Rien (B) | 0,59 % (3,50 M$) | |
+| Les volumes (plafond officiel) | 0,63 % (3,75 M$) | +0,25 M$ |
+| Les prix | 1,02 % (6,05 M$) | +2,55 M$ |
+| Les volumes et les prix | 2,64 % (15,67 M$) | +12,17 M$ |
+
+**Personne ne connaît les prix futurs : c'est un potentiel, pas un gain réalisable.** Connaître les deux ensemble vaut bien plus que la somme des deux, car viser juste un palier demande le volume et le prix.
+
+**Conséquence pour notre formulation :** les 0,63 % mesurent surtout l'effet d'optimiser au lieu d'appliquer la règle simple. Connaître les volumes n'y ajoute que 0,04 point. *Prouvé : `_information`, `information.csv`.*
+
+## 6. Les constantes
 
 | Constante | Origine | Arbitraire ? |
 |---|---|---|
@@ -159,6 +187,6 @@ Corriger augmente un peu les gains, sans atteindre 1 %. **Correction d'une crain
 
 Avec 36 combinaisons de part maximale, de capacité et de seuils, le gain va de -0,07 à 1,00 %. 35 sont sous 1 %. *`robustesse_constantes.csv`.*
 
-## 6. Trois décisions, à refaire à la main
+## 7. Trois décisions, à refaire à la main
 
 [section removed before publication: it showed average prices and volumes by manufacturer, product and year]

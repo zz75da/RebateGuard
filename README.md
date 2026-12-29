@@ -2,7 +2,7 @@
 
 **Question :** quels contrats renouveler, avec quels volumes engagés, sans compter sur des remises qu'on n'obtiendra pas ?
 
-**État :** phase 2A (protocole de test). Aucune stratégie n'a encore été testée.
+**État :** phase 2B terminée, critère d'arrêt atteint. Avec des remises **supposées** de 2 à 5 %, connaître parfaitement les volumes n'aurait rapporté que 0,63 % sur 2009-2012, sous le seuil de 1 % fixé à l'avance. Le test final sur 2013-2014 n'est pas lancé. Pour comprendre : [page pour un directeur des achats](docs/explique_directeur_achats.md).
 
 ## Données
 
@@ -19,11 +19,15 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées jusqu'au test final. Elle demande aussi les tables de correspondance `data/reference/fournisseurs.csv` et `sites.csv`, pour l'instant hors du dépôt. Les résultats vont dans `outputs/phase2a/`.
+L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées. Elle demande aussi les tables de correspondance `data/reference/fournisseurs.csv` et `sites.csv`, pour l'instant hors du dépôt. Les résultats vont dans `outputs/phase2a/`.
 
 ## Documentation
 
 - [Journal des décisions](docs/decisions.md)
 - [Protocole du test](docs/protocole_test.md)
+- [Registre des explications](docs/explications.md)
+- [Plan de contrôles et résultats](docs/plan_controles.md)
+- [Méthodes publiées utilisées](docs/methodes.md)
+- [Relecture indépendante](docs/relecture_independante.md)
 - [Dictionnaire de données](docs/dictionnaire_donnees.md)
 - [Étude des données externes](docs/donnees_externes.md)

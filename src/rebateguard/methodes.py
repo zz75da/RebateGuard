@@ -202,6 +202,25 @@ def multivers(cas):
         part_sous_1=lambda z: 100 * (z < 1).mean()).round(2).to_string())
 
 
+def _parfait(c, v, b, capacite):
+    """Coût minimal connaissant le scénario.
+
+    HiGHS ne fournit pas de borne quand le prétraitement suffit à résoudre. Si le statut est « optimal », la borne
+    est alors la valeur trouvée. Corrigé ici, sans toucher au solveur figé par l'étiquette.
+    """
+    origine = mo.milp
+    def complet(*args, **options):
+        r = origine(*args, **options)
+        if r.status == 0 and r.mip_dual_bound is None:
+            r.mip_dual_bound = r.fun
+        return r
+    mo.milp = complet
+    try:
+        return mo.optimiser(v, b, c.pb.prix, c.pb.admis, c.pb.seuils, TAUX, capacite * (1 + 1e-6), ecart=1e-3, temps=30)[1]
+    finally:
+        mo.milp = origine
+
+
 def information(cas, n=100):
     """Birge (1982) : valeur de la solution stochastique (B - C) et de l'information parfaite, avant de connaître N.
 
@@ -214,9 +233,7 @@ def information(cas, n=100):
         v, b, p = c.juge.volumes, c.juge.base, np.nan_to_num(c.pb.prix)
         net = {s: mo.cout_net(z, v, b, p, c.pb.seuils, TAUX) for s, z in x.items()}
         # Limites élargies à ce que C fait dans chaque scénario : le coût de l'information parfaite est une borne basse
-        parfait = calcul.lancer([((v[s], b[s], c.pb.prix, c.pb.admis, c.pb.seuils, TAUX, np.maximum(
-            c.capacite, mo.cumuls(x["C"], v[s], b[s], p)) * (1 + 1e-9)), {"ecart": 1e-3, "temps": 30}) for s in range(n)])
-        ws = np.array([z[1] for z in parfait])
+        ws = np.array([_parfait(c, v[s], b[s], np.maximum(c.capacite, mo.cumuls(x["C"], v[s], b[s], p))) for s in range(n)])
         ecart = net["C"][:n] - ws
         t.append({"annee": c.annee, "cout_A": net["A"].mean(), "C_contre_A_%": 100 * (1 - net["C"].mean() / net["A"].mean()),
                   "valeur_stochastique_B_moins_C_%": 100 * (net["B"] - net["C"]).mean() / net["A"].mean(),
