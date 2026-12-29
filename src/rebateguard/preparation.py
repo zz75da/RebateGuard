@@ -122,7 +122,7 @@ def _table(x, valeur, annees):
                          ).reindex(columns=annees, fill_value=0.0)
 
 
-def preparer(h, annee, methode, largeur, n_scenarios=100, graine=0, options=None):
+def preparer(h, annee, methode, largeur, n_scenarios=50, graine=0, options=None, plafonner=False):
     """Problème de l'année `annee`. `h` ne doit contenir aucune ligne de cette année ou d'après."""
     o = options or Options()
     if h.annee.max() >= annee:
@@ -168,7 +168,7 @@ def preparer(h, annee, methode, largeur, n_scenarios=100, graine=0, options=None
 
     produits = sorted({s[0] for s in segments})
     rapports = _rapports(h, q, b, produits, fabricants, annee, methode, croissance, n_scenarios, graine)
-    rapports = np.maximum(1 + largeur * (rapports - 1), 0.0)
+    rapports = recentrer(rapports, largeur, len(produits), plafonner)
     colonne = [produits.index(s[0]) for s in segments]
     volumes, base = prevu * rapports[:, colonne], prev_b * rapports[:, len(produits):]
     if o.oms:
@@ -184,6 +184,17 @@ def preparer(h, annee, methode, largeur, n_scenarios=100, graine=0, options=None
     capacite = np.maximum(HAUSSE_MAX * cumul, PLANCHER_CAPACITE * depense) if o.capacite else np.full(nf, np.inf)
     return Probleme(annee, [s[0] for s in segments], [s[1] for s in segments], fabricants, admis, prix, volumes, base,
                     seuils, capacite, cumul)
+
+
+def recentrer(r, largeur, n_produits, plafonner=False):
+    """Moyenne 1 par colonne : les scénarios portent l'incertitude, pas la prévision."""
+    if plafonner:
+        r = np.clip(r, *np.quantile(r[:, :n_produits], [0.05, 0.95]))
+
+    def centrer(z):
+        m = z.mean(0)
+        return z / np.where(m > 0, m, 1.0)
+    return centrer(np.maximum(1 + largeur * (centrer(r) - 1), 0.0))
 
 
 def _hors_segments(x, segments):

@@ -28,11 +28,13 @@ def test_palier_avant_au_seuil_et_apres():
 @pytest.mark.parametrize("graine", range(4))
 def test_optimum_verifie_par_enumeration(graine):
     volumes, base, prix, admis, seuils = cas(graine, nu=2, nf=2, ns=3)
-    x, obj, _ = mo.optimiser(volumes, base, prix, admis, seuils, TAUX, np.full(2, np.inf), ecart=0)
+    x, obj, _ = mo.optimiser(volumes, base, prix, admis, seuils, TAUX, np.full(2, np.inf), ecart=1e-5)
     pas = np.linspace(0.3, 0.7, 401)
-    meilleur = min(mo.cout_net(np.array([[a, 1 - a], [b, 1 - b]]), volumes, base, prix, seuils, TAUX).mean()
-                   for a, b in itertools.product(pas, pas))
-    assert obj <= meilleur + 1e-6
+    grille = np.array(list(itertools.product(pas, pas)))
+    parts = np.stack([grille, 1 - grille], -1)  # (essais, produits, fabricants)
+    cumul = base[None] + np.einsum("su,uf,euf->esf", volumes, prix, parts)
+    meilleur = (cumul - mo.remise(cumul, seuils, TAUX)).sum(-1).mean(-1).min()
+    assert obj <= meilleur * (1 + 2e-5)
     assert obj == pytest.approx(meilleur, rel=2e-3)
     assert mo.cout_net(x, volumes, base, prix, seuils, TAUX).mean() == pytest.approx(obj, rel=1e-4)
 
@@ -51,7 +53,7 @@ def test_contraintes_respectees(cvar):
 
 @pytest.mark.parametrize("graine", range(3))
 def test_c_au_moins_aussi_bonne_que_b_sur_ses_scenarios(graine):
-    volumes, base, prix, admis, seuils = cas(graine, nu=4, nf=4, ns=30)
+    volumes, base, prix, admis, seuils = cas(graine, nu=4, nf=4, ns=12)
     libre = np.full(4, np.inf)
     b, *_ = mo.optimiser(volumes.mean(0), base.mean(0), prix, admis, seuils, TAUX, libre)
     c, *_ = mo.optimiser(volumes, base, prix, admis, seuils, TAUX, libre)

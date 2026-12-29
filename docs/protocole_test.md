@@ -140,6 +140,8 @@ Le rapport est borné entre 0,2 et 5. Si un produit a moins de trois pays dans l
 
 **Contrôle de la médiane :** si la médiane du volume total sort de l'intervalle 0,9 à 1,1 fois la prévision pour une seule année, les rapports tirés de l'historique sont plafonnés à leurs percentiles 5 et 95, tous produits confondus, puis recentrés. La règle s'applique alors à toutes les années, une seule fois, et la largeur est choisie de nouveau.
 
+**Réglages obtenus (2009-2012, sans aucun gain) :** prévision « dernière année », largeur 2, plafonnement appliqué. Couverture : 72 %. Le plafonnement n'a presque rien changé, car le percentile 95 des rapports est déjà la borne de 5. La médiane du volume total reste à 0,73 en 2010 et 0,89 en 2012 : **les scénarios de ces années penchent vers des volumes faibles, alors que les volumes réels ont été supérieurs à la prévision.**
+
 **Seuls réglages permis :** la référence de prévision et la largeur. Aucun ne regarde le gain des stratégies.
 
 ## 8. Produits particuliers
