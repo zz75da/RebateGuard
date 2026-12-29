@@ -10,6 +10,7 @@ from scipy.optimize import linprog
 
 from rebateguard import calcul, etude
 from rebateguard import modele as mo
+from rebateguard import preparation as pr
 from rebateguard import reglages as rg
 
 MENTION = "exploratoire, après verdict"
@@ -342,9 +343,22 @@ def _part_estimee(cas):
     print(ecrire(t.assign(part=100 * t.estimes / t.achats).reset_index(), "part_prix_information").round(2).to_string())
 
 
+def _evolution_prix(cas):
+    """Évolution annuelle des prix observés, à produit et fabricant identiques, entre N-1 et N."""
+    x = rg.lignes()
+    p = pr._prix_annuels(x)
+    achats = x[x.libre].groupby(["produit", "fabricant", "annee"]).valeur.sum().unstack("annee")
+    r = {a: pd.DataFrame({"r": p[a] / p[a - 1], "w": achats[a - 1]}).dropna() for a in rg.ANNEES}
+    r["2009-2012"] = pd.concat(r.values())
+    t = pd.DataFrame([{"annee": a, "couples": len(z), "mediane_%": 100 * (z.r.median() - 1),
+                       "ponderee_%": 100 * (np.average(z.r, weights=z.w) - 1), "part_en_baisse_%": 100 * (z.r < 1).mean()}
+                      for a, z in r.items()])
+    print(ecrire(t, "evolution_prix").round(1).to_string())
+
+
 ETAPES = {"equite": _equite, "rentabilite": _rentabilite, "information": _information, "prix": _prix, "cas": _cas,
           "reperes": _reperes, "suivi": _suivi, "retraits_b": _retraits_b,
-          "part_estimee": _part_estimee}
+          "part_estimee": _part_estimee, "evolution_prix": _evolution_prix}
 
 if __name__ == "__main__":
     probleme = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres())

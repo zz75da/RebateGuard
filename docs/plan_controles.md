@@ -80,7 +80,7 @@
 | 8b | Somme égale au total, sans résidu | Réussi |
 | 9a, C face à A | Signe changé sans l'éfavirenz (-0,28 %), sans la névirapine (-0,14 %) ou sans Strides (-0,84 %). Aucun des 39 pays ne change le signe, mais sans le Nigeria, le Rwanda ou la Côte d'Ivoire, plus de la moitié du gain disparaît | **Échoué** |
 | 9a, B face à A | Signe changé sans l'éfavirenz (-0,07 %), la névirapine (-0,10 %), Hetero (-0,07 %) ou Strides (-0,60 %) | **Échoué** |
-| 9b, C face à A | Médiane 0,37 %, 90 % des tirages entre -0,23 et 2,12 % | **Non concluant** |
+| 9b, **C face à A**, décisions fixées (2 000 tirages). Mesure différente du test du plafond, qui donne -0,23 à 2,32 % ([méthodes](methodes.md)) | Médiane 0,37 %, 90 % des tirages entre -0,23 et 2,12 % | **Non concluant** |
 | 9b, C face à B | 90 % des tirages entre -0,19 et 0,46 % | **Non concluant** |
 | 10 | Un déclencheur : 3,82 M$ de remises chez un seul fabricant, Cipla. Enquête dans le [registre](explications.md) : pas d'erreur trouvée, mais une dépendance aux prix estimés | Déclenché, expliqué |
 | 11 | Toutes les comparaisons calculées sont dans les fichiers de résultats, y compris défavorables. Le verdict n'en utilise qu'une | Réussi |

@@ -10,9 +10,9 @@ Les résultats sont dans `outputs/phase2b/` (dossier `exploratoire/` pour le res
 
 | Point | Ce que l'on sait | Statut |
 |---|---|---|
-| Pourquoi C finit derrière B en grille centrale (0,42 % contre 0,59 %, ce dernier changeant de signe sans certains produits ou fabricants) | Dans le modèle, C n'avait presque rien à gagner sur B : de -0,02 à +0,06 % selon l'année (prouvé, `methode_information.csv`). L'écart observé, 1,0 M$, est proche de la précision du solveur. Piste : le hasard des volumes et des prix réels | **Hypothèse** pour le signe de l'écart |
+| Pourquoi C finit derrière B en grille centrale (0,42 %, fragile, contre 0,59 %, ce dernier changeant de signe sans certains produits ou fabricants) | Dans le modèle, C n'avait presque rien à gagner sur B : de -0,02 à +0,06 % selon l'année (prouvé, `methode_information.csv`). L'écart observé, 1,0 M$, est proche de la précision du solveur. Piste : le hasard des volumes et des prix réels | **Hypothèse** pour le signe de l'écart |
 | Effet, sur C et D, des dépassements de capacité ignorés dans leurs scénarios | Signalé par le relecteur | **Non expliqué** |
-| Pourquoi les prix baissent entre la décision et l'achat | On mesure la baisse, pas sa cause | **Non expliqué** |
+| Pourquoi les prix baissent entre la décision et l'achat | On mesure la baisse, pas sa cause : -4,5 % par an en médiane à produit et fabricant identiques, -11,4 % en pondérant par les achats, 2009-2012 (`evolution_prix.csv`) | **Non expliqué** |
 | Pourquoi retirer le Rwanda ou Haïti annule le gain | On constate -0,16 % et -0,07 % | **Non expliqué** |
 | Prix réels des fabricants jamais choisis | Aucune observation. On ne peut que donner des bornes | **Non expliqué** |
 | Existence de telles remises sur ce marché | Aucun contrat dans les données | **Hypothèse** de départ |
@@ -23,7 +23,7 @@ Les résultats sont dans `outputs/phase2b/` (dossier `exploratoire/` pour le res
 
 **Ce 0,59 % n'est pas stable.** Sans l'éfavirenz, la névirapine, Hetero ou Strides, il devient négatif (de -0,07 à -0,60 %). Aucun des 39 pays, retiré seul, ne change le signe. *Contrôle 9a appliqué à B : `controle_9a_B.csv`.*
 
-**Hypothèse de départ :** décider avec des scénarios de volume devait faire mieux. Elle n'est **pas confirmée** sur ces données et avec ces remises : C gagne 0,42 %, moins que B. Cela ne dit pas qu'elle est fausse en général.
+**Hypothèse de départ :** décider avec des scénarios de volume devait faire mieux. Elle n'est **pas confirmée** sur ces données et avec ces remises : C gagne 0,42 % (fragile), moins que B. Cela ne dit pas qu'elle est fausse en général.
 
 | Comparaison, grille centrale, 2009-2012 | Gain face à A | |
 |---|---|---|
@@ -150,7 +150,7 @@ En 2010 et 2011, l'erreur vient d'achats existants qui grandissent. En 2009 et 2
 |---|---|---|---|
 | Plafond | 3,75 (0,63 %) | 4,13 (0,70 %) | 4,54 (0,76 %) |
 | B, signe instable | 3,50 (0,59 %) | 4,10 (0,69 %) | 4,67 (0,79 %) |
-| C | 2,48 (0,42 %) | 3,07 (0,52 %) | 3,61 (0,61 %) |
+| C, fragile | 2,48 (0,42 %) | 3,07 (0,52 %) | 3,61 (0,61 %) |
 | D | 2,18 (0,37 %) | 2,44 (0,41 %) | 2,61 (0,44 %) |
 
 Corriger augmente un peu les gains, sans atteindre 1 %. **Correction d'une crainte écrite plus tôt :** nous pensions que ce biais flattait les optimisations. Le calcul montre l'inverse. *Prouvé : `biais_prix.csv`.* **Limite :** l'erreur sur les prix jamais observés peut être différente.
@@ -161,7 +161,7 @@ Gain cumulé face à A, grille centrale, 2009-2012, une modification à la fois.
 
 | Modification | B | C | D |
 |---|---|---|---|
-| **Aucune (cas central)** | 0,59 %, négatif sans certains produits ou fabricants | 0,42 % | 0,37 % |
+| **Aucune (cas central)** | 0,59 %, négatif sans certains produits ou fabricants | 0,42 % (fragile) | 0,37 % (fragile) |
 | Direct Drop seul | **-0,29 %** | **-0,16 %** | 0,14 % |
 | FDA | **-0,15 %** | 0,30 % (fragile) | 0,08 % (fragile) |
 | Achat d'entrepôt 6 mois avant (2009-2011) | 0,24 % | 0,54 % | **-1,18 %** |
@@ -174,7 +174,7 @@ Gain cumulé face à A, grille centrale, 2009-2012, une modification à la fois.
 | Même pays | 1,02 % | non calculé | non calculé |
 
 - **Signe inversé :** pour B avec Direct Drop seul et FDA, pour C avec Direct Drop seul, pour D avec l'achat décalé de 6 mois. Les trois gains sont donc à lire comme **fragiles**.
-- **« Fragile » dans le tableau :** la précision du solveur dépasse 0,25 % au moins une année.
+- **« Fragile » dans le tableau :** la précision du calcul dépasse 0,25 % au moins une année. Pour C au cas central, c'est la borne à 95 % de `methode_solution.csv` (0,31 % en 2012). Pour les autres, c'est l'écart du solveur.
 - **Même pays :** le seul cas au-dessus de 1 %. Il vient de 2011 (4,28 %), alors que 2009 perd 3,65 %. C et D dépassent le temps de calcul permis.
 - **Non calculé :** ces modifications n'ont pas été appliquées au plafond de 0,63 %. Le verdict ne change pas.
 

@@ -149,6 +149,7 @@ Descriptif seulement, sans nouvelle optimisation. Données jusqu'en 2012.
 
 ## Phase 5 : présentation et dépôt
 
+- **Conseil sur les prix dans les slides :** clause de révision et nouvelle demande de prix avant d'engager les volumes. Ne pas conseiller un prix figé, car les prix baissaient.
 - **5 slides en anglais**, chaque chiffre avec son étiquette : la question ; la règle d'arrêt fixée avant ; le résultat ; pourquoi le gain disparaît ; ce qu'un acheteur peut faire.
 - **README en anglais, résumé en français,** avec données de démonstration synthétiques.
 - **Fiche d'entretien :** déjà écrite, à relire.

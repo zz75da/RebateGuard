@@ -19,7 +19,7 @@
 
 | Test | Résultat | Lecture |
 |---|---|---|
-| Pays tirés au hasard, décisions refaites (400 tirages) | 90 % des gains entre -0,23 et 2,32 %. 75 % sont sous 1 % | **Non concluant** au-delà de nos données |
+| Pays tirés au hasard : **plafond officiel face à A**, décisions refaites à chaque tirage (400 tirages). Mesure différente du contrôle 9b | 90 % des gains entre -0,23 et 2,32 %. 75 % sont sous 1 % | **Non concluant** au-delà de nos données |
 | Retrait d'un pays (39 essais) | De -0,16 % (sans le Rwanda) à 0,91 % (sans l'Afrique du Sud) | Sous 1 % dans tous les cas |
 | Retrait d'une année | De 0,52 à 0,87 % | Sous 1 % dans tous les cas |
 | Signes, 26 pays | Écart de -2,2 M$ au seuil ; moins de 0,1 % du hasard fait aussi bas. Variante (b) : 8 % | Va dans le sens de « sous 1 % ». Les paliers y sont fixes, ce qui sous-estime l'incertitude |
@@ -34,7 +34,7 @@
 | Retrait d'un produit ou d'un fabricant, gain de B (0,59 %) | Négatif sans l'éfavirenz, la névirapine, Hetero ou Strides | **Instable** |
 | Valeur du calcul par scénarios (C au lieu de B), dans le modèle | De -0,02 à +0,06 % selon l'année | Presque rien à gagner, même en théorie |
 | Valeur de l'information parfaite sur les volumes, face à C, dans le modèle | De 0,66 à 0,94 % selon l'année (± 0,08 à 0,12) | Sous 1 % chaque année, face à C et non face à A |
-| Écart entre C et la meilleure décision possible | En moyenne de 0,21 à 0,29 % du coût selon l'année ; au plus 0,31 % à 95 % | Dans le modèle, un meilleur calcul de C ne gagnerait qu'environ 0,3 % de plus, au maximum. Cela ne dit rien des volumes et prix réels |
+| Écart entre C et la meilleure décision possible | En moyenne de 0,21 à 0,29 % du coût selon l'année ; au plus 0,31 % à 95 % | **C est « fragile »** : 0,31 % dépasse la limite de 0,25 % du protocole. Cette borne ajoute à l'écart du solveur l'incertitude des tirages. Dans le modèle, un meilleur calcul de C ne gagnerait qu'environ 0,3 % de plus, au maximum. Cela ne dit rien des volumes et prix réels |
 
 ## Ce que ces tests permettent d'écrire
 

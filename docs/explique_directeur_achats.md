@@ -59,7 +59,8 @@ Les 1,4 % dépassent la limite, mais personne ne les a gagnés : ils n'existent 
 
 1. **Estimer d'abord ce qu'un outil pourrait rapporter sur vos propres contrats.** Il faut vos seuils, vos taux et vos volumes.
 2. **Repérer les contrats où vous finissez près d'un seuil.** Vérifier l'effet d'une baisse de prix sur la remise. Notre exemple ne suffit pas pour recommander une marge précise.
-3. **Discuter de seuils en quantité plutôt qu'en valeur.** Une baisse de prix ne ferait plus perdre la remise. C'est une piste, nous ne l'avons pas testée.
+3. **Ne pas figer les prix.** À produit et fabricant identiques, le prix a baissé dans 86 % des cas d'une année à l'autre, de 4,5 % pour le cas du milieu (2009 à 2012). Avec un prix figé, vous seriez le plus souvent resté au-dessus du marché. Prévoir plutôt une **clause de révision des prix**, et **redemander les prix juste avant d'engager les volumes**.
+4. **Discuter de seuils en quantité plutôt qu'en valeur.** Une baisse de prix ne ferait plus perdre la remise. C'est une piste, nous ne l'avons pas testée.
 
 ## Ce que ce résultat ne dit pas
 
