@@ -88,3 +88,26 @@ def test_abbott_abbvie_et_distributeurs_separes(achats):
     g = achats[achats.direct].groupby("groupe")
     assert set(achats.groupe.dropna()) >= {"Abbott (diagnostic)", "AbbVie (médicaments)"}
     assert (g.type_fournisseur.nunique() == 1).all()  # jamais un distributeur dans le groupe d'un fabricant
+
+
+def test_lecture_et_rattachement_synthetiques(tmp_path):
+    """Aucune ligne perdue ou dupliquée, conditionnements séparés, années fermées écartées."""
+    base = dict.fromkeys(dn.COLONNES, "") | {
+        "PQ First Sent to Client Date": "1-Jan-10", "PO Sent to Vendor Date": "Date Not Captured", "Brand": "Generic",
+        "Item Description": "X 10mg", "Dosage": "10mg", "Dosage Form": "Tablet", "Vendor": "V", "Pack Price": "2",
+        "Line Item Quantity": "5", "Line Item Value": "10", "Unit Price": "0.1", "Fulfill Via": "Direct Drop",
+        "Manufacturing Site": "S"}
+    lignes_ = [base | {"ID": str(i), "Unit of Measure (Per Pack)": u, **dict.fromkeys(
+        ("Scheduled Delivery Date", "Delivered to Client Date", "Delivery Recorded Date"), d)}
+        for i, (u, d) in enumerate([("30", "1-Feb-10"), ("60", "2-Feb-11"), ("30", "3-Mar-12"), ("30", "1-Jan-13")])]
+    pd.DataFrame(lignes_).to_csv(tmp_path / "brut.csv", index=False)
+    (tmp_path / "fournisseurs.csv").write_text("nom_origine;groupe;type\nV;G;fabricant\n", encoding="utf-8-sig")
+    (tmp_path / "sites.csv").write_text("site_origine;fabricant\nS;F\n", encoding="utf-8-sig")
+    brut = dn.charger(tmp_path / "brut.csv")
+    d = dn.rattacher(brut, tmp_path)
+    assert d.annee.tolist() == [2010, 2011, 2012] and d.produit.nunique() == 2
+    assert (len(d), d.valeur.sum(), d.quantite.sum()) == (3, 30, 15)
+    assert d.id.is_unique and set(d.fabricant) == {"F"} and set(d.groupe) == {"G"}
+    (tmp_path / "sites.csv").write_text("site_origine;fabricant\nS;F\nS;F\n", encoding="utf-8-sig")
+    with pytest.raises(ValueError, match="double"):
+        dn.rattacher(brut, tmp_path)

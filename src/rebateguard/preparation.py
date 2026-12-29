@@ -44,8 +44,8 @@ def lignes_utiles(d, options=None):
     o = options or Options()
     x = d[~d.prix_symbolique & (d.direct if o.direct_seul else True)].copy()
     if o.decalage:
-        x["annee"] = (x.date_livraison - x.direct.map({True: pd.DateOffset(0), False: pd.DateOffset(months=o.decalage)})
-                      ).dt.year
+        avancee = x.date_livraison - pd.DateOffset(months=o.decalage)
+        x["annee"] = x.date_livraison.where(x.direct, avancee).dt.year
     x["libre"] = ~x.accessoire & ~x.marque_proprietaire & x.fabricant.ne(an.INCONNU)
     return x
 
@@ -118,7 +118,7 @@ def _admissibles(h, annee, o):
 
 
 def _table(x, valeur, annees):
-    return x.pivot_table(index=["unite", "pays"], columns="annee", values=valeur, aggfunc="sum", fill_value=0.0
+    return x.astype({valeur: float}).pivot_table(index=["unite", "pays"], columns="annee", values=valeur, aggfunc="sum", fill_value=0.0
                          ).reindex(columns=annees, fill_value=0.0)
 
 

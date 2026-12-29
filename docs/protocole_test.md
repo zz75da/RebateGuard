@@ -68,7 +68,7 @@ Toutes reçoivent les mêmes prix, les mêmes fabricants admissibles et les mêm
 **Repère hors verdict : répartition historique.** Les parts réellement observées, avec les mêmes prix et les mêmes paliers simulés. Elle répondait à des contraintes que nous ne voyons pas (urgences, enregistrements locaux, appels d'offres) : un écart avec elle ne prouve pas une erreur des acheteurs.
 
 - **C est la stratégie candidate.** B et D servent à comprendre le résultat. On ne choisira pas la meilleure des trois après coup.
-- **Solveur :** HiGHS via `scipy.optimize.milp`. L'écart d'optimalité atteint est publié pour chaque calcul.
+- **Solveur :** séparation et évaluation sur les parts, où chaque borne est un programme linéaire résolu par HiGHS (`scipy.optimize`). Pour B et le plafond, qui n'ont qu'un scénario, HiGHS résout directement le programme en nombres entiers. L'écart d'optimalité prouvé est publié pour chaque calcul.
 
 | Calcul | Temps maximal | Écart visé | Écart accepté | Au-delà |
 |---|---|---|---|---|
@@ -161,7 +161,7 @@ Le rapport est borné entre 0,2 et 5. Si un produit a moins de trois pays dans l
 
 | Mesure | Définition |
 |---|---|
-| Gain promis | Gain face à A calculé au moment de décider, avec les volumes et prix prévus |
+| Gain promis | Gain face à A calculé au moment de décider, avec les volumes et prix prévus. Le gain moyen attendu sur 2 000 nouveaux scénarios est publié à côté |
 | Gain obtenu | Le même gain avec les volumes réels et la table de prix d'évaluation |
 | **Écart de promesse** | Gain promis - gain obtenu, en points et en M$ |
 | Paliers visés et atteints | Palier au volume prévu contre palier au volume réel, par contrat |
@@ -183,6 +183,8 @@ Tout est publié par année et par grille.
 **Règle de langage :** on ne parle de réussite des paliers que si l'écart de remise est positif et si le gain dépasse celui du cas témoin. On ne parle de réussite des scénarios que si C bat B.
 
 **Plafond :** gain face à A d'une décision qui connaît les vrais volumes de N, mais décide avec les prix connus fin N-1. Un second plafond, à titre d'information, connaît aussi les prix d'évaluation. Le premier sert de critère d'arrêt.
+- Le plafond respecte la part maximale et les capacités de l'année. Si le volume réel les rend impossibles à tenir, elles sont relevées par pas de 10 %, et ce relèvement est affiché.
+- Une stratégie exécutée au volume réel peut dépasser 70 % ou sa capacité (§ 3). Le plafond n'est donc pas toujours un maximum strict ; le contrôle 8a, plus souple, sert à cela.
 
 ## 10. Sensibilités
 

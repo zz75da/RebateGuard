@@ -37,7 +37,7 @@ def _executer(tache):
 
 def lancer(taches):
     """`taches` : liste de (arguments, options) de `modele.optimiser`. Résultats dans le même ordre."""
-    if len(taches) <= 1:
+    if len(taches) <= 1 or PROCESSUS <= 1:
         return [_executer(t) for t in taches]
     with ProcessPoolExecutor(PROCESSUS) as pool:
         return list(pool.map(_executer, taches))

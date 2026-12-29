@@ -33,6 +33,26 @@
 - 6a : les scénarios décrivent des volumes par produit, tous pays réunis. La couverture par pays n'est donc pas définie ; seuls le biais et l'erreur le sont.
 - 6 : les observations couvrent quatre années de décision. Cela ne suffit pas pour valider finement un calibrage.
 
+**Résultats obtenus avant l'étiquette (données jusqu'en 2012, aucun gain) :**
+
+| N° | Obtenu | Statut |
+|---|---|---|
+| 1a | Aucun écart sur 12 totaux | Réussi |
+| 1b | Une seule combinaison par produit | Réussi |
+| 1c | Au plus 0,72 % d'une année : un doublon possible de 1,12 M$ en 2012 | Réussi |
+| 2a, 2b | Décision A et B identiques, ainsi que chaque entrée du calcul, de 2009 à 2012 | Réussi |
+| 3a à 3e | Tous les cas connus sont retrouvés | Réussi |
+| 4a, 4b | Écart inférieur à 0,0001 % de 2009 à 2012 | Réussi |
+| 5 | 11 erreurs sur 11 détectées. Au premier passage, la jointure dupliquée ne l'était pas : un test a été ajouté | Réussi après ajout |
+| 6a | Biais total de -4 à -41 % selon l'année, couverture de 72 % | Échoué sur le biais, dans la zone 70-90 % pour la couverture |
+| 6b | Écart de corrélation d'au plus 0,07 | Réussi |
+| 7a | Biais pondéré de +2,05 % sur 145 prix cachés | **Échoué** de peu |
+| 7b | -2,3 % pour le fabricant le moins cher, +4,2 % pour les autres, soit 6,6 points | **Échoué** |
+
+**Conséquence de 7 :** un fabricant qui paraît le moins cher l'est en réalité un peu moins que prévu. Une stratégie qui cherche les bas prix peut donc sembler meilleure qu'elle n'est. La part du coût évaluée avec un prix estimé et la sensibilité à ± 5 % seront lues avec ce constat.
+
+**2a, 2b :** pour C et D, le solveur reçoit exactement les mêmes entrées dans les deux cas. La décision n'a pas été recalculée, faute de temps, car elle ne dépend que de ces entrées.
+
 ## B. Après l'étiquette, avec les gains 2009-2012
 
 | N° | Contrôle | Erreur recherchée | Attendu | Alerte | Si échec |
