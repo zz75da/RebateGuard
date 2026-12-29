@@ -1,6 +1,6 @@
 # Plan for phases 3 to 5
 
-**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README and interview questions written, waiting for my review.
+**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README and interview questions reviewed. Step 2: [quality page](quality.md), [20-line extract](../demo/extract/README.md), property tests and GitHub Actions file written, waiting for my review. Nothing published yet.
 
 The example in this plan uses the range measured on real deliveries; the public workbook uses ± 20%, SIMULATED. The workbook also differs from the plan in three ways: `INDEX` and `MATCH` instead of `XLOOKUP`, "firm price" instead of "observed price", and a stricter answer rule, written in the Decision sheet.
 
@@ -161,7 +161,7 @@ Descriptive only, no new optimisation. Data up to 2012.
 - **Interview questions:** figures compared with the result files by `tests/test_presentation.py`.
 - **Before publishing anything:** data licence, list of the aggregated figures visible in `docs/`, and my explicit go-ahead.
 
-### Added to phase 5, not built yet
+### Added to phase 5, built in step 2
 
 1. **`docs/quality.md`, 2 pages at most.** Columns: requirement, risk, test, evidence, status. Failed checks are in there too (7a and 7b on estimated prices, for example). Allowed wording: "Inspired by ISO/IEC 25012". Never "compliant" or "certified".
 2. **A demo extract of about 20 lines,** with expected results you can check by hand.

@@ -71,6 +71,25 @@ def test_fiche(c):
     assert [a for a in attendus if a not in FICHE] == []
 
 
+@reel
+def test_page_qualite(c):
+    q, e = (dn.RACINE / "docs" / "quality.md").read_text(encoding="utf-8"), "phase2b/exploratoire/"
+    prix = sl._lire("phase2b/controle_7.csv").set_index("groupe")
+    biais = prix["biais_pondere_%"]
+    prevu = -100 * sl._lire("phase2b/erreurs_prevision.csv").query("methode == 'dernière année'").biais
+    tirages = sl._lire(e + "controle_9b.csv").set_index("comparaison").loc["C_contre_A_%"]
+    d = dn.rattacher(dn.charger())
+    vides = dn.controler(d)[0].set_index("controle").lignes
+    attendus = [f"Hide {prix.couples['tous']:.0f} known prices", f"{biais['tous']:.2f}% too high",
+                (f"{-biais['choisis']:.1f}% too low for the cheapest, {biais['non choisis']:.1f}% too high for the rest: "
+                 f"{biais['non choisis'] - biais['choisis']:.1f} points"), f"by {prevu.min():.0f} to {prevu.max():.0f}%",
+                f"optimiser's {c['B']:.2f}% saving", f"between {tirages['0.05']:.2f}% and {tirages['0.95']:.2f}%",
+                f"{vides['Date de commande en texte (Direct Drop)']} of {d.direct.sum():,} have no usable",
+                f"{vides['Fret en texte']:,} of {len(d):,} lines", f"{len(d):,} lines and ${d.valeur.sum() / 1e6:.1f}M"]
+    assert [a for a in attendus if a not in q] == []
+    assert prevu.min() > 0 and len(q.split()) < 1100
+
+
 def test_nombre_de_decisions():
     lignes = [li for li in (dn.RACINE / "docs/decisions.md").read_text(encoding="utf-8").splitlines() if re.match(r"\| \d+ \|", li)]
     validees = sum(li.split("|")[-2].strip().startswith("Approved") for li in lignes)

@@ -28,7 +28,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m rebateguard.demo
 ```
 
-You'll get the simulator's answer for one invented contract, then a price-volume-mix breakdown of invented purchases.
+You'll get the simulator's answer for one invented contract, a price-volume-mix breakdown of invented purchases, and [20 invented lines](demo/extract/README.md) worked out by hand next to the code's answers.
 
 ## What's real and what isn't
 
@@ -75,13 +75,13 @@ The `Pays` role only shows purchases for the user's own country, and hides tiers
 .venv\Scripts\python -m pytest --ignore=tests/test_classeur.py --ignore=tests/test_powerbi.py
 ```
 
-Tests that need the real data are skipped if it isn't there. The two files left out need Excel, PowerShell 7 or Power BI Desktop, so they only run on a Windows PC that has them. The Power BI test opens its own window on a copy, then closes it.
+Tests that need the real data are skipped if it isn't there. The two files left out need Excel, PowerShell 7 or Power BI Desktop, so they only run on a Windows PC that has them, never on GitHub. The Power BI test opens its own window on a copy, then closes it.
 
 **You can't rerun the real study from this repo alone:** it also needs the manufacturer matching tables, which aren't included. Only the demo runs from a fresh copy.
 
 ## Going deeper
 
-- **How it was tested:** [test protocol](docs/test_protocol.md), [checks, including the ones that failed](docs/checks.md), [review by a second AI agent](docs/independent_review.md)
+- **How it was tested:** [quality page, failures first](docs/quality.md), [test protocol](docs/test_protocol.md), [checks, including the ones that failed](docs/checks.md), [review by a second AI agent](docs/independent_review.md)
 - **Why the numbers look like this:** [explanations](docs/explanations.md), [published methods](docs/methods.md), [tough interview questions](docs/interview_questions.md)
 - **Data:** [data dictionary](docs/data_dictionary.md), [external sources considered](docs/external_data.md)
 - **Plan and ideas:** [phases 3 to 5](docs/plan_phases_3_to_5.md), [Power BI pages](docs/powerbi_pages.md), [version 2](docs/version_2.md)
