@@ -13,7 +13,7 @@ What could go wrong, how I tested it, and what the tests said, failures first. I
 | **Credibility:** the gain doesn't hang on one product or supplier | One lucky contract makes the whole result | Take them out one at a time | The optimiser's 0.59% saving turns into a loss without efavirenz, nevirapine, Hetero or Strides. | **Failed** |
 | **Security:** no known holes in the packages | Someone exploits an old bug | pip-audit, 2026-12-29 | One, in Pillow 13.0.0 ([CVE-2026-137940](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9)), with no fix out yet | **Failed**, exception until 31 January 2027 (see below) |
 
-**What I did about it:** no limit changed and no check dropped, apart from the Pillow exception. These failures are why estimated prices are shown as a range, and why I say the gain is shaky.
+**So:** no limit changed, no check dropped except for Pillow. Estimated prices are shown as a range, and I call the gain shaky.
 
 ## What I can't tell
 
@@ -32,15 +32,11 @@ What could go wrong, how I tested it, and what the tests said, failures first. I
 | **Consistency:** no line lost or counted twice | Wrong totals after a join | Totals before and after each step | 6,514 lines and $940.6M on both sides | Passed |
 | **Currentness:** no peeking at the future | Results too good to be true | Change everything after the decision date | Same decisions | Passed |
 | **Traceability:** every figure says where it comes from | A simulated number passed off as a real one | Work out each label again, and plant a wrong one | Labels match, and the wrong one is caught | Passed |
-| **Confidentiality:** no real line in the demo | Leaking data | Compare the demo with the real file | No country, maker or product in common | Passed |
-| **Confidentiality:** a country only sees its own purchases | Showing one country's amounts to another | Open the Power BI model as a country user | Only its own lines | Passed |
+| **Confidentiality:** nothing real in the demo, and a country only sees its own purchases | Leaking data | Compare the demo with the real file; open Power BI as a country user | No country, maker or product in common; only that country's lines | Passed |
 | **The tests themselves** | Tests that never fail | Plant 16 errors in a copy of the code | 16 out of 16 caught | Passed |
 
 ## What runs where
 
-- **On GitHub, once it's published:** style, demo, demo tests, package check, search for passwords. See [checks.yml](../.github/workflows/checks.yml). It has never run there yet, only on my PC.
-- **On my PC only:** anything that needs Excel, Power BI or the real data.
+GitHub will run the style check, the demo and its tests, the package check and the search for passwords ([checks.yml](../.github/workflows/checks.yml)). It has never run there yet. Excel, Power BI and real-data tests stay on my PC. **Coverage on GitHub: 37%, or 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the robustness tests have **no automated test**, even on my PC. See the [full list](checks.md#d-what-the-github-tests-dont-run).
 
 **The Pillow exception (29 December 2026).** The package check ignores that one advisory and still fails on any other. The hole is in `ImageMath`, which nothing here uses: not the code, not python-pptx, not matplotlib. **Review by 31 January 2027.** The exception goes as soon as a fixed version is out.
-
-**Coverage on GitHub: 37% of the code, 74% for the modules the demo loads.** The fair comparison, the hidden-price check and the robustness tests have **no automated test at all**, not even on my PC. See the [full list](checks.md#d-what-the-github-tests-dont-run).
