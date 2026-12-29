@@ -1,6 +1,8 @@
 # Protocole du test
 
-**Version 1, 2026-12-29. Statut : validé avec ajustements. Écrit avant tout calcul de stratégie.**
+**Version 1, 2026-12-29. Statut : validé avec ajustements. Écrit avant tout calcul de gain.**
+
+**Corrections du 2026-12-29, décidées sans avoir vu aucun gain :** scénarios recentrés (§ 7), ordre de la règle A (§ 4), nombre de scénarios et critère de stabilité (§ 4 et 7). Elles viennent de l'examen des volumes, des capacités et des temps de calcul jusqu'en 2012.
 
 Question : une optimisation qui tient compte de l'incertitude des volumes fait-elle mieux qu'une règle simple, une fois les volumes réels connus ?
 
@@ -32,7 +34,7 @@ Question : une optimisation qui tient compte de l'incertitude des volumes fait-e
 
 ## 3. Décision et contraintes
 
-La décision est une **part par produit et par fabricant**, comprise entre 0 et 70 %. Pour un produit, les parts totalisent 100 %. Le volume engagé vaut part × volume prévu, et le volume prévu est la moyenne des scénarios. Il n'y a pas de pénalité pour volume non atteint, en dehors de la remise perdue.
+La décision est une **part par produit et par fabricant**, comprise entre 0 et 70 %. Pour un produit, les parts totalisent 100 %. Le volume engagé vaut part × volume prévu. Le volume prévu est la prévision retenue (§ 7), et les scénarios ont cette même moyenne. Il n'y a pas de pénalité pour volume non atteint, en dehors de la remise perdue.
 
 | Contrainte | Valeur | Justification |
 |---|---|---|
@@ -50,7 +52,7 @@ La décision est une **part par produit et par fabricant**, comprise entre 0 et 
 | La demande réelle s'écarte du prévu | Les parts décidées s'appliquent au volume réel. Pas de nouvelle décision en cours d'année |
 | Au volume réel, un fabricant dépasse sa capacité | L'excédent est retiré de ses produits arbitrables au prorata, puis confié aux autres fabricants admissibles, du moins cher au plus cher au prix de décision, dans la limite de leur capacité. La part de 70 % peut alors être dépassée |
 | Personne ne peut prendre l'excédent | Il reste chez le fabricant d'origine, et le montant est publié |
-| Aucune décision ne respecte les contraintes | Toutes les capacités sont relevées par pas de 10 %, jusqu'à ce que A et l'optimisation aient une solution. Le relèvement est commun aux quatre stratégies et publié |
+| Aucune décision ne respecte les contraintes | Toutes les capacités sont relevées par pas de 10 %, jusqu'à ce que A et l'optimisation aient une solution. Le relèvement est commun aux quatre stratégies et affiché à côté du résultat de l'année |
 
 ## 4. Stratégies
 
@@ -58,7 +60,7 @@ Toutes reçoivent les mêmes prix, les mêmes fabricants admissibles et les mêm
 
 | | Stratégie | Règle |
 |---|---|---|
-| **A** | Règle simple | Produit par produit, du plus gros au plus petit : 70 % au meilleur prix remisé affiché, le reste au suivant. Le prix affiché suppose le palier le plus haut. Si la capacité est atteinte, on passe au suivant. |
+| **A** | Règle simple | Produit par produit, d'abord ceux qui ont le moins de fabricants admissibles, puis du plus gros au plus petit : 70 % au meilleur prix remisé affiché, le reste au suivant. Le prix affiché suppose le palier le plus haut. Si la capacité est atteinte, on passe au suivant. |
 | **B** | Volume moyen | Minimise le coût net pour la moyenne des scénarios |
 | **C** | Scénarios | Minimise le coût net moyen sur tous les scénarios |
 | **D** | Scénarios prudents | Minimise 50 % du coût moyen + 50 % de la CVaR 90 % (moyenne des 10 % pires scénarios) |
@@ -66,8 +68,14 @@ Toutes reçoivent les mêmes prix, les mêmes fabricants admissibles et les mêm
 **Repère hors verdict : répartition historique.** Les parts réellement observées, avec les mêmes prix et les mêmes paliers simulés. Elle répondait à des contraintes que nous ne voyons pas (urgences, enregistrements locaux, appels d'offres) : un écart avec elle ne prouve pas une erreur des acheteurs.
 
 - **C est la stratégie candidate.** B et D servent à comprendre le résultat. On ne choisira pas la meilleure des trois après coup.
-- **Solveur :** HiGHS via `scipy.optimize.milp`, écart d'optimalité de 0,1 % au plus. L'écart atteint est publié pour chaque calcul. Un calcul qui n'y parvient pas est signalé, jamais accepté en silence.
-- **Stabilité :** C est refaite avec 3 graines. Si le gain cumulé 2009-2012 en grille centrale varie de plus de 0,2 point, le nombre de scénarios est doublé, puis revérifié. Cela se fait avant le test final, jamais après.
+- **Solveur :** HiGHS via `scipy.optimize.milp`. L'écart d'optimalité atteint est publié pour chaque calcul.
+
+| Calcul | Temps maximal | Écart visé | Écart accepté | Au-delà |
+|---|---|---|---|---|
+| Résultat principal | 20 minutes | 0,1 % | 0,25 %, affiché | Mention « fragile » |
+| Sensibilités et robustesse | 5 minutes | 0,25 % | 0,25 % | Mention « fragile » |
+
+- **Stabilité, mesurée sans les volumes réels :** les décisions C obtenues avec 3 graines sont évaluées sur un même jeu de 2 000 nouveaux scénarios, en grille centrale. L'écart de coût entre les 3 doit être d'au plus 0,2 % chaque année. Sinon, le nombre de scénarios augmente. Il est fixé avant tout calcul de gain sur volumes réels.
 
 ## 5. Prix
 
@@ -113,20 +121,24 @@ Les taux sont les mêmes pour tous les fabricants. Les seuils varient, car ils d
 
 La référence 1 est gardée par défaut. Une autre la remplace seulement si son erreur absolue pondérée (WAPE) est plus basse d'au moins 5 % en moyenne sur 2009-2012, et plus basse dans au moins 3 années sur 4. Aucun autre modèle ne sera essayé. Les volumes non arbitrables suivent la même méthode.
 
-**Scénarios : 100 par décision, graine fixe.** Pour chaque scénario :
+**Scénarios : 50 par décision au départ, graine fixe.** Pour chaque scénario :
 1. tirer une transition passée (par exemple 2009 à 2010), connue fin N-1 ;
 2. tirer les pays avec remise, et garder ensemble tous les produits d'un même pays ;
 3. calculer pour chaque produit le rapport entre volume réel et volume prévu sur ces pays ;
 4. appliquer ce rapport à la prévision de l'année N.
 
-Le rapport est borné entre 0,2 et 5 avant la correction de largeur. Si un produit a moins de trois pays dans la transition tirée, on utilise le rapport de l'ensemble des médicaments. Tirer des pays entiers conserve le lien entre produits et pays.
+Le rapport est borné entre 0,2 et 5. Si un produit a moins de trois pays dans la transition tirée, on utilise le rapport de l'ensemble des médicaments. Tirer des pays entiers conserve le lien entre produits et pays.
 
 **D'où vient l'incertitude :**
 - surtout des différences **entre pays et produits**, nombreuses ;
 - très peu des chocs **entre années** : 1 transition pour 2009, 4 pour 2012, 5 ou 6 pour le test. Un choc commun jamais vu ne sera pas représenté.
 - Elle est très large : de 2009 à 2012, la moitié des volumes par produit a évolué hors de l'intervalle × 0,73 à × 2,38.
 
-**Correction de largeur :** le rapport devient 1 + largeur × (rapport - 1), sans descendre sous zéro, avec une largeur de 1, 1,5 ou 2. On retient la plus petite valeur pour laquelle l'intervalle à 80 % contient au moins 70 % des volumes réels de 2009-2012. Si aucune n'y parvient, on garde 2 et on l'écrit.
+**Recentrage :** les rapports de chaque produit sont divisés par leur moyenne sur les scénarios. Rapports et moyennes n'utilisent que l'historique disponible fin N-1. Sans ce recentrage, la moyenne des scénarios valait 2,3 à 2,7 fois la dernière année.
+
+**Largeur :** le rapport recentré r devient 1 + largeur × (r - 1), sans descendre sous zéro, puis est recentré une dernière fois. Largeurs possibles : 1, 1,5 ou 2. On retient celle dont la couverture (part des volumes réels de 2009-2012 situés entre P10 et P90) est la plus proche de 80 %.
+
+**Contrôle de la médiane :** si la médiane du volume total sort de l'intervalle 0,9 à 1,1 fois la prévision pour une seule année, les rapports tirés de l'historique sont plafonnés à leurs percentiles 5 et 95, tous produits confondus, puis recentrés. La règle s'applique alors à toutes les années, une seule fois, et la largeur est choisie de nouveau.
 
 **Seuls réglages permis :** la référence de prévision et la largeur. Aucun ne regarde le gain des stratégies.
 
@@ -228,6 +240,8 @@ Sur 2013-2014 cumulées, stratégie C face à A :
 - Plafond cumulé 2009-2012 **inférieur à 1 %** en grille centrale : le test final n'est pas lancé et une suite est proposée.
 - Plafond **d'au moins 1 %** : les résultats 2009-2012 sont présentés comme optimistes, car ces années ont servi aux choix.
 - Aucune hypothèse ne change après la lecture de ces gains. Une erreur de code corrigée est consignée avec le résultat avant et après.
+
+Les contrôles contre les erreurs sont fixés dans [plan_controles.md](plan_controles.md), écrit avant tout gain.
 
 ## 14. Exécution unique
 

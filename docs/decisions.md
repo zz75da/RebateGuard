@@ -27,10 +27,12 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 21 | 2026-12-29 | Protocole | [protocole_test.md](protocole_test.md), version 1 | Écrit avant tout calcul de stratégie. Ajustements demandés intégrés avant le code. | Validée |
 | 22 | 2026-12-29 | Taux de remise | Grilles 1/2/3, 2/3/5 et 4/7/10 %, identiques pour tous les fabricants | Exemples pédagogiques d'autres secteurs. On teste une méthode, pas l'existence de ces remises. | Validée |
 | 23 | 2026-12-29 | Mesures agrégées du protocole | Gardées dans Git en local, à lister avant toute publication | Licence à confirmer. | Validée |
-| 24 | 2026-12-29 | Arrêt de la phase 2B | Trois points du protocole sont à corriger (n° 25 à 27). **Constatés avant tout calcul de gain** : seuls ont été regardés les volumes, les capacités, les temps et les écarts du solveur, jusqu'en 2012. | Le protocole ne permet pas de les changer sans accord. | À valider |
-| 25 | 2026-12-29 | Scénarios | Proposition : diviser les rapports de chaque produit par leur moyenne, pour que le volume prévu soit la prévision retenue | La moyenne des scénarios vaut 2,3 à 2,7 fois la dernière année. | À valider |
-| 26 | 2026-12-29 | Règle A | Proposition : placer d'abord les produits ayant le moins de fabricants admissibles, puis les plus gros | Dans l'ordre actuel, A se bloque et fait relever toutes les capacités. | À valider |
-| 27 | 2026-12-29 | Nombre de scénarios | Proposition : 50 au lieu de 100 | À 100, l'écart de 0,1 % n'est pas atteint en 5 à 6 minutes par calcul. | À valider |
+| 24 | 2026-12-29 | Arrêt de la phase 2B | Trois points du protocole corrigés (n° 25 à 27). **Constatés et décidés sans avoir vu aucun gain** : seuls ont été regardés les volumes, les capacités, les temps et les écarts du solveur, jusqu'en 2012. | Ils étaient inapplicables en pratique. | Validée |
+| 25 | 2026-12-29 | Scénarios recentrés | Rapports divisés par leur moyenne, avec contrôle de la médiane et plafonnement si besoin | La moyenne des scénarios valait 2,3 à 2,7 fois la dernière année. | Validée |
+| 26 | 2026-12-29 | Règle A | Produits ayant le moins de fabricants admissibles d'abord, puis les plus gros. Relèvement commun à A, B, C et D. | Dans l'ordre précédent, A se bloquait. | Validée |
+| 27 | 2026-12-29 | Nombre de scénarios | 50 au départ. Stabilité mesurée sur 2 000 nouveaux scénarios, écart de coût d'au plus 0,2 %. | À 100, l'écart de 0,1 % n'était pas atteint en 5 à 6 minutes. | Validée |
+| 28 | 2026-12-29 | Largeur | Couverture la plus proche de 80 %, au lieu de la plus petite largeur atteignant 70 % | Demande de se rapprocher de 80 %. Des couvertures provisoires avaient été vues, aucun gain. | Retenue |
+| 29 | 2026-12-29 | Contrôles contre les erreurs | [plan_controles.md](plan_controles.md) | Chercher à réfuter nos propres résultats. | Validée |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
