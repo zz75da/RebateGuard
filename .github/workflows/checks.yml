@@ -1,0 +1,60 @@
+# Runs on the made-up demo data only. Excel, Power BI and real-data tests stay on my PC.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest  # the system the project was built on
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -e .
+      - name: Code style
+        run: ruff check src tests outils
+      - name: Demo, as in the README
+        run: python -m rebateguard.demo
+        env:
+          PYTHONIOENCODING: utf-8
+      - name: Tests, with coverage shown
+        run: python -m pytest -rs --cov=rebateguard --cov-report=term --ignore=tests/test_classeur.py --ignore=tests/test_powerbi.py
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Search for known security holes  # a failure stays visible, see docs/quality.md
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit -r requirements.txt --no-deps --disable-pip
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # the whole history, not just the latest version
+          persist-credentials: false
+      - name: Search for passwords and keys
+        run: |
+          curl -sSfLo gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --no-banner .
