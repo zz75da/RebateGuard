@@ -90,3 +90,20 @@ Planned on 2026-12-29, before the `protocole-v1` tag and before any saving on re
 ## C. Independent review
 
 A sub-agent that didn't write the code gets the protocol, the code and the data up to 2012, without our conclusions. Its job is to find mistakes. Its criticisms are reported as they are, with an answer to each one.
+
+## D. What the GitHub tests don't run
+
+Measured on 2026-12-29. No file is left out to make the number look better.
+
+**How much of the code the GitHub tests run: 37%.** For the nine modules the demo loads, it's 74%. What they miss:
+
+| Not run by the GitHub tests | Tested on my PC? |
+|---|---|
+| The simulator's maths (`simulateur.calculer`, `neuf_cas`, `remise_nulle`, `prix_equilibre`) | Yes, against Excel. The demo also runs it on GitHub, but only prints the result |
+| The Power BI figures (`powerbi.demo`, `_assembler`) | Yes, against the real engine |
+| Writing the workbook and the slides (`classeur.construire`, `slides.construire`) | The finished files are tested, not the code that writes them |
+| The fair comparison and the study's side results (`exploratoire.equite`, `etude.sensibilites`, `etude.retraits`) | **No automated test.** `equite` checks its own totals when it runs |
+| The hidden-price check and the robustness tests (`controles.prix_caches`, `robustesse`, `methodes`) | **No automated test** |
+| The one-off final test (`test_final.executer`) | Never run, on purpose |
+
+The official 0.63% doesn't rest on the untested functions: its calculation is tested, and the reviewer got the same figure with separate code.
