@@ -1,0 +1,24 @@
+figure,expected,by hand
+Lines in the file,20,Count them
+Lines kept,19,"Line 20 is from 2013, a closed year"
+2010 purchases,9600,"A 3,600 + B 4,000 + C 2,000"
+2011 purchases,14100.5,"A 7,200 + B 6,600 + D 300 + token 0.50"
+Price effect,-300,A: 900 x (8 - 9) = -900. B: 300 x (22 - 20) = +600
+Volume effect,7600,"A and B go from 600 to 1,200 packs, twice as many: 7,600 x (2 - 1)"
+Mix effect,-1100,"A: (900 - 800) x 9 = +900. B: (300 - 400) x 20 = -2,000"
+New products,300,D
+Stopped products,-2000,C
+Token prices,0.5,50 packs at 0.01
+Total change,4500.5,"-300 + 7,600 - 1,100 + 300 - 2,000 + 0.50 = 14,100.50 - 9,600"
+2011 purchases open to choice,13800,A and B only: both makers had delivered them before 2011
+North 2011 purchases,6000,"A 2,700 + B 3,300"
+North tier,3,"Top threshold: 1.5 x 4,000 = 6,000. Lands exactly on it, so it counts"
+North discount,300,"5% x 6,000"
+South 2011 purchases,8100.5,"A 4,500 + B 3,300 + D 300 + token 0.50"
+South tier,2,"Top threshold: 1.5 x 5,600 = 8,400. Misses it by 299.50, stays on the 1.2 x 5,600 = 6,720 tier"
+South discount,243.015,"3% x 8,100.50"
+Possible duplicates,1,"Line 12: kept, but flagged"
+Token-price lines,1,Line 19
+Orders dated after delivery,1,Line 16
+Missing order dates,1,Line 14
+Freight given as text,1,Line 10

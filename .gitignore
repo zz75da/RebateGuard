@@ -14,6 +14,7 @@
 # Only exception: the fully synthetic demo data
 !/demo/*.csv
 !/demo/powerbi/*.csv
+!/demo/extract/*.csv
 !/demo/discount_simulator.xlsx
 
 # Secrets
@@ -26,6 +27,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.hypothesis/
+.coverage
 .ruff_cache/
 
 # Office temporary files

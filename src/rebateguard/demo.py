@@ -3,6 +3,7 @@
 import pandas as pd
 
 from rebateguard import analyses as an
+from rebateguard import extrait
 from rebateguard import powerbi as pb
 from rebateguard import simulateur as sim
 
@@ -29,6 +30,11 @@ def main():
     t = effets().round(0).astype(int)
     t.columns = ["price", "volume", "mix", "new", "stopped", "symbolic", "total"]
     print(t.rename_axis("year").to_string())
+    print("\n3. Twenty made-up lines you can check by hand (demo/extract)")
+    t = extrait.comparer()
+    print(t[["expected", "code", "same"]].rename(columns={"expected": "by hand"}).to_string(
+        float_format=lambda v: f"{v:,.3f}".rstrip("0").rstrip(".")))
+    print(f"   {t.same.sum()} of {len(t)} match")
 
 
 if __name__ == "__main__":
