@@ -34,7 +34,7 @@
 | Retrait d'un produit ou d'un fabricant, gain de B (0,59 %) | Négatif sans l'éfavirenz, la névirapine, Hetero ou Strides | **Instable** |
 | Valeur du calcul par scénarios (C au lieu de B), dans le modèle | De -0,02 à +0,06 % selon l'année | Presque rien à gagner, même en théorie |
 | Valeur de l'information parfaite sur les volumes, face à C, dans le modèle | De 0,66 à 0,94 % selon l'année (± 0,08 à 0,12) | Sous 1 % chaque année, face à C et non face à A |
-| Écart entre C et la meilleure décision possible | @@SOLUTION@@ | @@SOLUTION_LECTURE@@ |
+| Écart entre C et la meilleure décision possible | En moyenne de 0,21 à 0,29 % du coût selon l'année ; au plus 0,31 % à 95 % | Dans le modèle, un meilleur calcul de C ne gagnerait qu'environ 0,3 % de plus, au maximum. Cela ne dit rien des volumes et prix réels |
 
 ## Ce que ces tests permettent d'écrire
 

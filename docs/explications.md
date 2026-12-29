@@ -155,7 +155,30 @@ En 2010 et 2011, l'erreur vient d'achats existants qui grandissent. En 2009 et 2
 
 Corriger augmente un peu les gains, sans atteindre 1 %. **Correction d'une crainte écrite plus tôt :** nous pensions que ce biais flattait les optimisations. Le calcul montre l'inverse. *Prouvé : `biais_prix.csv`.* **Limite :** l'erreur sur les prix jamais observés peut être différente.
 
-## 5. Deux analyses pour le métier
+## 5. Sensibilités : le signe des gains n'est pas stable
+
+Gain cumulé face à A, grille centrale, 2009-2012, une modification à la fois. *Source : `sensibilites.csv`.*
+
+| Modification | B | C | D |
+|---|---|---|---|
+| **Aucune (cas central)** | 0,59 %, négatif sans certains produits ou fabricants | 0,42 % | 0,37 % |
+| Direct Drop seul | **-0,29 %** | **-0,16 %** | 0,14 % |
+| FDA | **-0,15 %** | 0,30 % (fragile) | 0,08 % (fragile) |
+| Achat d'entrepôt 6 mois avant (2009-2011) | 0,24 % | 0,54 % | **-1,18 %** |
+| Seuils en dollars | 0,26 % | 0,21 % | 0,11 % |
+| Prix estimés +5 % | 0,34 % | 0,17 % | 0,30 % (fragile) |
+| Prix estimés -5 % | 0,84 % | 0,67 % | 0,47 % (fragile) |
+| Sans limite de capacité | 0,70 % | 0,67 % | 0,71 % |
+| OMS 15 % | 0,50 % | 0,38 % (fragile) | 0,13 % (fragile) |
+| OMS 30 % | 0,47 % | 0,44 % | 0,03 % (fragile) |
+| Même pays | 1,02 % | non calculé | non calculé |
+
+- **Signe inversé :** pour B avec Direct Drop seul et FDA, pour C avec Direct Drop seul, pour D avec l'achat décalé de 6 mois. Les trois gains sont donc à lire comme **fragiles**.
+- **« Fragile » dans le tableau :** la précision du solveur dépasse 0,25 % au moins une année.
+- **Même pays :** le seul cas au-dessus de 1 %. Il vient de 2011 (4,28 %), alors que 2009 perd 3,65 %. C et D dépassent le temps de calcul permis.
+- **Non calculé :** ces modifications n'ont pas été appliquées au plafond de 0,63 %. Le verdict ne change pas.
+
+## 6. Deux analyses pour le métier
 
 ### À partir de quelles remises le plafond atteint-il 1 % ?
 
@@ -179,7 +202,7 @@ Le seuil de 1 % est atteint entre 1,3 et 1,4 fois la grille centrale. **C'est un
 
 **Part évaluée avec des prix estimés :** 6 % des achats de la décision qui connaît les prix, 8 % quand elle connaît aussi les volumes, contre 2 % pour A. *`part_prix_information.csv`.* *Prouvé : `_information`, `information.csv`.*
 
-## 6. Les constantes
+## 7. Les constantes
 
 | Constante | Origine | Arbitraire ? |
 |---|---|---|
@@ -193,6 +216,6 @@ Le seuil de 1 % est atteint entre 1,3 et 1,4 fois la grille centrale. **C'est un
 
 Avec 36 combinaisons de part maximale, de capacité et de seuils, le gain va de -0,07 à 1,00 %. 35 sont sous 1 %. *`robustesse_constantes.csv`.*
 
-## 7. Trois décisions, à refaire à la main
+## 8. Trois décisions, à refaire à la main
 
 [section removed before publication: it showed average prices and volumes by manufacturer, product and year]

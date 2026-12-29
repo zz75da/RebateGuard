@@ -31,3 +31,5 @@ L'analyse porte sur les années jusqu'à 2012 : 2013 et 2014 restent fermées. E
 - [Relecture indépendante](docs/relecture_independante.md)
 - [Dictionnaire de données](docs/dictionnaire_donnees.md)
 - [Étude des données externes](docs/donnees_externes.md)
+- [Plan des phases 3 à 5](docs/phases_3_a_5.md)
+- [Idées pour une version 2](docs/v2.md)

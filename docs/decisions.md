@@ -42,6 +42,11 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 36 | 2026-12-29 | Fin de 2B à titre descriptif | Gains, contrôles, sensibilités et tests ajoutés, tous marqués « exploratoire, après verdict » | Comprendre le résultat sans le modifier | Validée |
 | 37 | 2026-12-29 | Sensibilité « même pays » | B seule. C et D non calculées. | Jusqu'à 94 décisions au lieu de 20 : le solveur dépasse sa limite de temps. | Retenue |
 | 38 | 2026-12-29 | Méthodes publiées | [Huit références](methodes.md) appliquées au résultat | Demande de vérifier la méthode, les tests et la conclusion | Validée |
+| 39 | 2026-12-29 | Périmètre | Excel, Power BI, 5 slides, dépôt propre. Plateforme, API et jumeau numérique refusés. | Faire simple. | Validée |
+| 40 | 2026-12-29 | Provenance | Cinq étiquettes sur chaque chiffre affiché ; un mélange prend la plus fragile : simulé, prédit, externe, calculé, observé | Ne jamais montrer un chiffre simulé comme observé. | Validée |
+| 41 | 2026-12-29 | Affichage des prix estimés | Une fourchette et le nombre d'observations. Bornes P5-P95 du contrôle 7 proposées. | Un seul chiffre cacherait l'erreur mesurée. | Demande validée, bornes à valider |
+| 42 | 2026-12-29 | Délais de livraison | Phase 4, jusqu'en 2012, `Direct Drop` et `From RDC` séparés, pas de rang sous 30 lignes, descriptif seulement | Un retard d'entrepôt n'est pas un retard du fabricant. | Validée |
+| 43 | 2026-12-29 | Version 2 | GPRM et préqualification OMS [notés](v2.md), non développés | Hors du périmètre. | Validée |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
