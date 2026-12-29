@@ -142,7 +142,149 @@ def _equite(cas):
     print("Test d'équité : le plafond coûte au plus autant que A dans tous les cas.")
 
 
-ETAPES = {"equite": _equite}
+def _rentabilite(cas, facteurs=(0.5, 1, 1.2, 1.3, 1.4, 1.5, 2, 3)):
+    """Plafond officiel avec la grille centrale multipliée. Une courbe, pas un nouveau verdict."""
+    cles = [(c, m) for c in cas for m in facteurs]
+    r = calcul.lancer([plafond(c, m * np.array(calcul.GRILLES["centrale"])) for c, m in cles])
+    t = []
+    for (c, m), (x, _, _) in zip(cles, r, strict=True):
+        taux = m * np.array(calcul.GRILLES["centrale"])
+        qa = etude.evaluer(c, regle_a(c), "centrale")["quantites"]
+        t.append({"facteur": m, "annee": c.annee, "taux": " / ".join(f"{100 * v:.1f}" for v in taux[1:]) + " %",
+                  "net_A": facture(c, qa, taux, c.reel["prix"])["net"],
+                  "net": facture(c, c.reel["volume"][:, None] * x, taux, c.reel["prix"])["net"]})
+    t = ecrire(etude.avec_cumul(pd.DataFrame(t), ["facteur", "taux"]), "rentabilite")
+    print(t.pivot(index=["facteur", "taux"], columns="annee", values="gain_%").round(3).to_string())
+
+
+def _information(cas):
+    """Valeur de connaître les volumes, les prix, ou les deux. Personne ne connaît les prix futurs."""
+    cles, taches = [], []
+    for c in cas:
+        v, b = c.pb.volumes.mean(0), c.pb.base.mean(0)
+        k = mo.relever(v, b, c.reel["prix"], c.pb.admis, c.capacite)
+        for g in etude.GRILLES:
+            taux = calcul.GRILLES[g]
+            cles.append((c, g))
+            taches += [rg.tache(c.pb, c.capacite, g, "B", calcul.PRINCIPAL), plafond(c, taux),
+                       ((v, b, c.reel["prix"], c.pb.admis, c.pb.seuils, taux, c.capacite * (1 + 0.1 * k)), OPTIMUM),
+                       plafond(c, taux, c.reel["prix"])]
+    r, t = calcul.lancer(taches), []
+    for i, (c, g) in enumerate(cles):
+        ni, vol, prix, deux = (r[4 * i + j][0] for j in range(4))
+        def au_reel(x, c=c, g=g):
+            return facture(c, c.reel["volume"][:, None] * x, calcul.GRILLES[g], c.reel["prix"])["net"]
+        a = etude.evaluer(c, regle_a(c), g)["net"]
+        for nom, n in (("rien (B)", etude.evaluer(c, ni, g)["net"]), ("volumes", au_reel(vol)),
+                       ("prix", etude.evaluer(c, prix, g)["net"]), ("volumes et prix", au_reel(deux))):
+            t.append({"annee": c.annee, "grille": g, "connu": nom, "net_A": a, "net": n})
+    t = etude.avec_cumul(pd.DataFrame(t), ["grille", "connu"])
+    sans = t[t.connu == "rien (B)"].set_index(["annee", "grille"]).net
+    t["valeur_information_M$"] = (sans.reindex(pd.MultiIndex.from_frame(t[["annee", "grille"]])).to_numpy() - t.net) / 1e6
+    ecrire(t, "information")
+    print(t[t.annee.eq("cumul") | t.grille.eq("centrale")].drop(columns=["net_A", "net"]).round(3).to_string())
+
+
+def _prix(cas):
+    """Gains recalculés après correction des biais de prix estimés mesurés aux contrôles 7a et 7b."""
+    t = pd.read_csv(rg.SORTIE / "controle_7.csv", sep=";", decimal=",").set_index("groupe")["biais_pondere_%"] / 100
+    d = {k: v for k, v in etude.decider(cas, etude.GRILLES, calcul.PRINCIPAL).items() if k[1] == "centrale"}
+    parfaits = calcul.lancer([plafond(c, calcul.GRILLES["centrale"]) for c in cas])
+    lignes = []
+    for nom in ("prix du protocole", "7a : biais moyen corrigé", "7b : moins cher et autres corrigés"):
+        for c, (x, _, _) in zip(cas, parfaits, strict=True):
+            bas = c.pb.prix == np.nanmin(c.pb.prix, axis=1, keepdims=True)
+            f = {"p": 1.0, "7a": 1 + t["tous"], "7b": np.where(bas, 1 + t["choisis"], 1 + t["non choisis"])}[
+                nom.split(" ")[0] if nom[0] == "7" else "p"]
+            prix = np.where(c.reel["estime"], c.reel["prix"] / f, c.reel["prix"])
+            a = etude.evaluer(c, d[c.annee, "centrale", "A"][0], "centrale", prix)
+            for s in "BCD":
+                lignes.append((nom, s, c.annee, a["net"], etude.evaluer(c, d[c.annee, "centrale", s][0], "centrale",
+                                                                        prix)["net"]))
+            z = facture(c, c.reel["volume"][:, None] * x, calcul.GRILLES["centrale"], prix)["net"]
+            lignes.append((nom, "plafond", c.annee, a["net"], z))
+    t = etude.avec_cumul(pd.DataFrame(lignes, columns=["prix", "decision", "annee", "net_A", "net"]), ["prix", "decision"])
+    ecrire(t, "biais_prix")
+    print(t.pivot(index=["prix", "decision"], columns="annee", values="gain_%").round(3).to_string())
+    print(t[t.annee.eq("cumul")].drop(columns="annee").round(3).to_string())
+
+
+def _cas(cas):
+    """Trois cas réels. Un cas : un produit et une année, tous les autres choix étant ceux du plafond."""
+    taux, tous = calcul.GRILLES["centrale"], []
+    r = calcul.lancer([plafond(c, taux) for c in cas])
+    for c, (x, _, _) in zip(cas, r, strict=True):
+        qa = etude.evaluer(c, regle_a(c), "centrale")["quantites"]
+        qp, prix = c.reel["volume"][:, None] * x, c.reel["prix"]
+        net = facture(c, qp, taux, prix)["net"]
+        for u, produit in enumerate(c.pb.produits):
+            avec_a = qp.copy()
+            avec_a[u] = qa[u]
+            valeur = (qp[u] * np.nan_to_num(prix[u])).sum()
+            tous.append({"cas": c, "u": u, "annee": c.annee, "produit": produit, "qa": qa, "qp": qp, "valeur": valeur,
+                         "gain": facture(c, avec_a, taux, prix)["net"] - net,
+                         "deplace": np.abs(qa[u] - qp[u]).sum() / 2 / max(c.reel["volume"][u], 1e-9)})
+    t = pd.DataFrame(tous)
+    ecrire(t.drop(columns=["cas", "u", "qa", "qp"]).sort_values("gain", ascending=False), "cas_tous")
+    differents = t[(t.deplace > 0.1) & (t.valeur > 1e6)]
+    choix = {"gagne": t.gain.idxmax(), "perd": t.gain.idxmin(),
+             "neutre": (differents.gain.abs() / differents.valeur).idxmin()}
+    for nom, i in choix.items():
+        z = t.loc[i]
+        c, u, prix = z.cas, z.u, np.nan_to_num(z.cas.reel["prix"])
+        autres = c.reel["base"] + (z.qp * prix).sum(0) - z.qp[u] * prix[u]
+        d = pd.DataFrame({"fabricant": c.pb.fabricants, "admissible": c.pb.admis[u], "prix_decision": c.pb.prix[u],
+                          "prix_achat": c.reel["prix"][u], "prix_achat_estime": c.reel["estime"][u],
+                          "volume_prevu": c.pb.volumes[:, u].mean(), "volume_reel": c.reel["volume"][u],
+                          "seuil_1": c.pb.seuils[:, 0], "seuil_2": c.pb.seuils[:, 1], "seuil_3": c.pb.seuils[:, 2],
+                          "autres_achats": autres})
+        for s, q in (("A", z.qa[u]), ("plafond", z.qp[u])):
+            cumul = autres + q * prix[u]
+            pal = mo.palier(cumul, c.pb.seuils)
+            d[f"quantite_{s}"], d[f"cumul_{s}"], d[f"palier_{s}"] = q, cumul, pal
+            d[f"taux_{s}"] = np.array(taux)[pal]
+            d[f"remise_{s}"] = cumul * d[f"taux_{s}"]
+            d[f"cout_{s}"] = cumul - d[f"remise_{s}"]
+        assert np.isclose(d.cout_A.sum() - d.cout_plafond.sum(), z.gain, atol=1e-3)
+        ecrire(d.assign(annee=z.annee, produit=z.produit), f"cas_{nom}")
+        print(f"\n{nom} : {z.annee}, {z.produit}, gain {z.gain:,.0f} $, valeur {z.valeur:,.0f} $")
+        utile = d.admissible | (d.cout_A != d.cout_plafond)
+        print(d[utile].T.to_string())
+
+
+def _reperes(cas):
+    """Dénominateurs, biais de prévision par année et origine de ce biais."""
+    x, p = rg.lignes(), rg.parametres()
+    t = []
+    for c in cas:
+        reel = x[(x.annee == c.annee)]
+        arb = reel[reel.libre & reel.produit.isin(c.pb.produits)].valeur.sum()
+        a = etude.evaluer(c, regle_a(c), "centrale")
+        t.append({"annee": c.annee, "total_perimetre": reel.valeur.sum(), "arbitrable_reel": arb,
+                  "arbitrable_A": a["brut_produit"].sum(), "hors_arbitrage_sous_contrat": c.reel["base"].sum(),
+                  "remises_A": a["remise"], "cout_net_A": a["net"], "capacite_totale": c.capacite.sum()})
+    t = pd.DataFrame(t)
+    t = pd.concat([t, t.sum().to_frame().T.assign(annee="cumul")], ignore_index=True)
+    print((ecrire(t, "denominateurs").set_index("annee") / 1e6).round(2).to_string())
+    origines, produits = [], []
+    for a in rg.ANNEES:
+        z = rg.previsions(x, a, p["methode"])
+        g = z.groupby("produit")[["prevu", "reel"]].sum()
+        nouveau, arrete = (z.prevu == 0) & (z.reel > 0), (z.reel == 0) & (z.prevu > 0)
+        origines.append({"annee": a, "prevu": z.prevu.sum(), "reel": z.reel.sum(),
+                         "biais_%": 100 * (z.prevu.sum() / z.reel.sum() - 1),
+                         "couples_nouveaux_ou_repris": -z.reel[nouveau].sum(), "couples_arretes": z.prevu[arrete].sum(),
+                         "couples_poursuivis": (z.prevu - z.reel)[~nouveau & ~arrete].sum()})
+        e = (g.prevu - g.reel).sort_values()
+        produits += [{"annee": a, "produit": n, "prevu_moins_reel": v} for n, v in pd.concat([e.head(3), e.tail(2)]).items()]
+    print(ecrire(pd.DataFrame(origines), "biais_prevision").round(1).to_string())
+    print(ecrire(pd.DataFrame(produits), "biais_prevision_produits").round(0).to_string())
+
+
+ETAPES = {"equite": _equite, "rentabilite": _rentabilite, "information": _information, "prix": _prix, "cas": _cas,
+          "reperes": _reperes}
 
 if __name__ == "__main__":
-    ETAPES[sys.argv[1]](etude.construire(rg.lignes(), rg.ANNEES, rg.parametres()))
+    probleme = etude.construire(rg.lignes(), rg.ANNEES, rg.parametres())
+    for etape in sys.argv[1:]:
+        ETAPES[etape](probleme)
