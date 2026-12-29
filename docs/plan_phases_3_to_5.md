@@ -1,6 +1,6 @@
 # Plan for phases 3 to 5
 
-**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README and interview questions reviewed. Step 2: [quality page](quality.md), [20-line extract](../demo/extract/README.md), property tests and GitHub Actions file written, waiting for my review. Nothing published yet.
+**Where things stand:** phase 3 built on 2026-12-29 ([discount_simulator.xlsx](../demo/discount_simulator.xlsx)). Phase 4 built the same day: model, measures, tests and [three pages](powerbi_pages.md). Phase 5, step 1: [5 slides](../slides/rebateguard.pptx), README reviewed. Step 2: [quality page](quality.md), [20-line extract](../demo/extract/README.md), property tests and GitHub Actions file written, waiting for my review. Nothing published yet.
 
 The example in this plan uses the range measured on real deliveries; the public workbook uses ± 20%, SIMULATED. The workbook also differs from the plan in three ways: `INDEX` and `MATCH` instead of `XLOOKUP`, "firm price" instead of "observed price", and a stricter answer rule, written in the Decision sheet.
 
@@ -158,7 +158,7 @@ Descriptive only, no new optimisation. Data up to 2012.
 - **Advice on prices in the slides:** a review clause and a fresh quote before committing volumes. Don't recommend a fixed price, because prices were falling.
 - **5 slides in English,** each showing where its figures come from: the recommendation; the problem and the data; the evidence; risks and limits; next steps and the simulator.
 - **README in English,** with made-up demo data.
-- **Interview questions:** figures compared with the result files by `tests/test_presentation.py`.
+- **README and slides:** figures compared with the result files by `tests/test_presentation.py`.
 - **Before publishing anything:** data licence, list of the aggregated figures visible in `docs/`, and my explicit go-ahead.
 
 ### Added to phase 5, built in step 2

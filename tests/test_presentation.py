@@ -1,6 +1,4 @@
-"""Slides, README and interview questions: same figures as the result files."""
-
-import re
+"""Slides, README and quality page: same figures as the result files."""
 
 import pytest
 from pptx import Presentation
@@ -9,7 +7,6 @@ from rebateguard import donnees as dn
 from rebateguard import slides as sl
 
 README = (dn.RACINE / "README.md").read_text(encoding="utf-8")
-FICHE = (dn.RACINE / "docs" / "interview_questions.md").read_text(encoding="utf-8")
 reel = pytest.mark.skipif(not (dn.RACINE / "outputs/phase2b/exploratoire/equite.csv").exists(),
                           reason="real results not available")
 
@@ -56,22 +53,6 @@ def test_readme(c):
 
 
 @reel
-def test_fiche(c):
-    e = "phase2b/exploratoire/"
-    contre_b = sl._lire(e + "gains_contre_B.csv").query("annee == 'cumul' and grille == 'centrale' and strategie == 'C'")
-    face_a = sl._lire(e + "gains.csv").query("annee == 'cumul' and grille == 'centrale' and strategie == 'C'")
-    biais = sl._lire(e + "biais_prix.csv").query("annee == 'cumul' and decision == 'plafond'")
-    pays = sl._lire(e + "robustesse_pays.csv").iloc[0]
-    attendus = [f"{c['officiel']:.2f}%, or ${c['officiel_M']:.2f}M", f"{c['officiel']:.2f}%, {c['gain_a']:.2f}% and {c['gain_b']:.2f}%",
-                f"{contre_b['gain_%'].iloc[0]:.2f}% for C against B", f"C saves {face_a['gain_%'].iloc[0]:.2f}%", f"saves {c['B']:.2f}%",
-                f"a ${c['avantage_M']:.1f}M advantage at decision prices shrinks to ${c['gain_b_M']:.1f}M",
-                f"-${-c['effet_prix_M']:.1f}M and {c['prix_median']:.1f}% a year", f"from {c['officiel']:.2f} to {biais['gain_%'].max():.2f}% at most",
-                f"from {c['bas']:.1f} to {c['haut']:.1f}%", f"{c['estimes']:.0f}% of the purchases allocated",
-                f"between {pays['P5_%']:.2f} and {pays['P95_%']:.2f}%", f"{c['x13']:.2f}% at × 1.3 and {c['x14']:.2f}% at × 1.4"]
-    assert [a for a in attendus if a not in FICHE] == []
-
-
-@reel
 def test_page_qualite(c):
     q, e = (dn.RACINE / "docs" / "quality.md").read_text(encoding="utf-8"), "phase2b/exploratoire/"
     prix = sl._lire("phase2b/controle_7.csv").set_index("groupe")
@@ -88,12 +69,3 @@ def test_page_qualite(c):
                 f"{vides['Fret en texte']:,} of {len(d):,} lines", f"{len(d):,} lines and ${d.valeur.sum() / 1e6:.1f}M"]
     assert [a for a in attendus if a not in q] == []
     assert prevu.min() > 0 and len(q.split()) < 1100
-
-
-def test_nombre_de_decisions():
-    lignes = [li for li in (dn.RACINE / "docs/decisions.md").read_text(encoding="utf-8").splitlines() if re.match(r"\| \d+ \|", li)]
-    validees = sum(li.split("|")[-2].strip().startswith("Approved") for li in lignes)
-    annulees = sum("**Cancelled" in li for li in lignes)
-    autres = len(lignes) - validees - annulees
-    assert f"{len(lignes)} decisions on record: {validees} approved by me, {autres} defaults" in FICHE
-    assert annulees == 1

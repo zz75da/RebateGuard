@@ -29,7 +29,7 @@ def _lire(nom):
 
 
 def chiffres():
-    """Every value quoted in the slides, the README and the interview questions."""
+    """Every value quoted in the slides and the README."""
     e = "phase2b/exploratoire/"
     p = _lire("phase2b/plafonds.csv").query("plafond == 1 and grille == 'centrale'").set_index("annee")
     q = _lire(e + "equite.csv").query("grille == 'centrale' and annee == 'cumul'").iloc[0]
