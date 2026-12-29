@@ -43,5 +43,5 @@ All figures cover data up to 2012. The full list of checks, with the limits set 
 ## What runs where
 
 - **On GitHub, once it's published:** code style, the demo, the demo tests with their coverage, the package check and a search for passwords and keys. It's all in [checks.yml](../.github/workflows/checks.yml). I've run these commands on my PC, but the workflow itself has never run on GitHub.
-- **On my PC only:** anything that needs Excel, Power BI or the real data.
+- **On my PC only:** anything that needs Excel, Power BI or the real data. That leaves out most of the study scripts, so the coverage shown on GitHub will look low.
 - **Expect one red cross:** the package check will fail until Pillow is fixed. I'd rather leave it red than mute it.
