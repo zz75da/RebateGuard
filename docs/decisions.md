@@ -38,6 +38,7 @@ Statuts : **validée** (accord explicite), **retenue** (option prudente choisie 
 | 32 | 2026-12-29 | Plafonnement des rapports | Déclenché par 2010 (médiane 0,73) et 2012 (0,89), appliqué une fois à toutes les années. **Presque sans effet** : les médianes restent à 0,73 et 0,89. | Le percentile 95 de l'historique vaut 5, soit la borne déjà en place. La règle ne prévoit qu'une application : aucune autre correction ajoutée. Limite à afficher. | Appliquée |
 | 33 | 2026-12-29 | Nombre de scénarios | 50 confirmé. Écart de coût entre 3 graines : au plus 0,11 % (2012), pour 0,2 % permis. Écart prouvé du solveur : au plus 0,20 %. | Fixé avant tout gain sur volumes réels. | Appliquée |
 | 34 | 2026-12-29 | Prix estimés | Les contrôles 7a et 7b ont échoué. Méthode et seuils inchangés, effet affiché à côté des résultats. | Le plan demande d'afficher, pas d'ajuster après coup. | Appliquée |
+| 35 | 2026-12-29 | **Critère d'arrêt atteint** | Plafond 2009-2012 en grille centrale : **0,63 %** (3,75 M$ sur 593,6 M$), sous le seuil de 1 %. Le test final n'est pas lancé. Les gains de B, C et D sur volumes réels n'ont pas été calculés. | Règle écrite avant le calcul (§ 13 du protocole). Coût vérifié par le calcul indépendant. | Appliquée ; suite à valider |
 
 **Limite à afficher partout :** on observe des livraisons depuis l'entrepôt, pas des achats au fabricant, et ces lignes n'ont pas de date de commande.
 
